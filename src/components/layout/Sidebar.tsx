@@ -18,11 +18,11 @@ import { BounceSidebar, BounceSidebarItem } from '@/components/ui/bounce-sidebar
 import { cn } from '@/utils/cn';
 
 interface SidebarProps {
-  isOpen?: boolean; // mobile drawer
+  isOpen?: boolean;
   onClose?: () => void;
-  isCollapsed?: boolean; // desktop collapse
+  isCollapsed?: boolean;
   onToggleCollapse?: () => void;
-  onCollapse?: () => void; // thu hồi sidebar về chỗ cũ
+  onCollapse?: () => void;
   isHeaderVisible?: boolean;
 }
 
@@ -38,23 +38,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
   const asideRef = useRef<HTMLElement>(null);
 
-  // Xử lý đóng menu trên mobile khi click chọn mục điều hướng (giữ nguyên desktop để trải nghiệm lướt mượt mà)
   const handleNavSelect = () => {
     onClose?.();
   };
 
-  // Tự động đóng mobile drawer khi click ra ngoài
   useEffect(() => {
     if (!isOpen) return;
 
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (asideRef.current && asideRef.current.contains(target)) {
-        return;
-      }
-      if (target.closest('#mobile-sidebar-toggle') || target.closest('#desktop-sidebar-toggle')) {
-        return;
-      }
+      if (asideRef.current && asideRef.current.contains(target)) return;
+      if (target.closest('#mobile-sidebar-toggle') || target.closest('#desktop-sidebar-toggle')) return;
       onClose?.();
     };
 
@@ -92,9 +86,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: '/admin', label: 'Bảng điều khiển Admin', icon: <Shield className="w-4 h-4" /> },
   ];
 
+  const showExpandedContent = isOpen || !isCollapsed;
+
   return (
     <>
-      {/* Backdrop trên Mobile (Drawer mode) */}
       {isOpen && (
         <div
           onClick={onClose}
@@ -102,24 +97,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
       )}
 
-      {/* Thanh Sidebar: Cố định 100% khi lướt trang, siêu trong suốt */}
       <aside
         ref={asideRef}
         className={cn(
           'fixed left-0 top-0 h-screen z-40 shrink-0 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
-          // Trong suốt hoàn toàn khi thu gọn để nhìn thấu 100% hạt sao và cực quang
-          isCollapsed
-            ? 'bg-transparent md:bg-transparent backdrop-blur-none border-r border-white/[0.02] w-[72px] p-2.5'
-            : 'bg-slate-950/30 md:bg-[#060913]/40 backdrop-blur-xl border-r border-white/[0.04] w-64 p-4 shadow-2xl shadow-black/40',
           isOpen
             ? 'translate-x-0 w-64 p-4 bg-[#060913]/95 backdrop-blur-2xl shadow-2xl shadow-black/50 z-50'
-            : '-translate-x-full md:translate-x-0'
+            : '-translate-x-full md:translate-x-0',
+          !isOpen && isCollapsed
+            ? 'bg-transparent md:bg-transparent backdrop-blur-none border-r border-white/[0.02] w-[72px] p-2.5'
+            : 'md:bg-[#060913]/40 md:backdrop-blur-xl md:border-r md:border-white/[0.04] md:w-64 md:p-4 md:shadow-2xl md:shadow-black/40'
         )}
       >
         <div className="space-y-4">
-          {/* Hàng trên cùng: Nút Toggle cố định trên Desktop & Nút đóng trên Mobile */}
           <div className="flex items-center min-h-[44px]">
-            {/* Desktop Toggle Button: Luôn nằm cố định ở đỉnh Sidebar */}
             <div className={cn('hidden md:flex w-full', isCollapsed ? 'justify-center' : 'justify-between items-center px-1')}>
               {!isCollapsed && (
                 <div className="flex items-center gap-2">
@@ -144,15 +135,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 )}
                 title={isCollapsed ? 'Mở rộng thanh menu bên' : 'Thu gọn thanh menu bên'}
               >
-                {isCollapsed ? (
-                  <PanelLeftOpen className="w-4 h-4 text-cyan-300" />
-                ) : (
-                  <PanelLeftClose className="w-4 h-4 text-slate-300" />
-                )}
+                {isCollapsed ? <PanelLeftOpen className="w-4 h-4 text-cyan-300" /> : <PanelLeftClose className="w-4 h-4 text-slate-300" />}
               </button>
             </div>
 
-            {/* Mobile close button */}
             {isOpen && (
               <div className="md:hidden w-full flex items-center justify-between px-1">
                 <span className="text-xs font-bold text-white">Menu lớp 11A10</span>
@@ -168,8 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
-          {/* Navigation Links: BounceSidebar khi mở rộng, Icon Rail khi thu gọn */}
-          {!isCollapsed ? (
+          {showExpandedContent ? (
             <div className="space-y-3">
               <BounceSidebar
                 items={bounceNavItems}
@@ -184,16 +169,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 indicatorClassName="bg-cyan-400 shadow-[0_0_10px_#06b6d4]"
               />
 
-              {/* Admin Command Link nếu là Admin */}
               {isAdmin && (
                 <div className="pt-3 border-t border-white/5 space-y-2">
                   <div className="px-3 flex items-center justify-between">
-                    <p className="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400">
-                      QUẢN TRỊ
-                    </p>
-                    <span className="text-[9px] text-amber-300 font-mono font-medium">
-                      BAN CÁN SỰ
-                    </span>
+                    <p className="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-400">QUẢN TRỊ</p>
+                    <span className="text-[9px] text-amber-300 font-mono font-medium">BAN CÁN SỰ</span>
                   </div>
                   <BounceSidebar
                     items={adminBounceNavItems}
@@ -256,8 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* Thẻ Lớp 11A10 cuối sidebar với Logo chính thức */}
-        {!isCollapsed ? (
+        {showExpandedContent ? (
           <div className="p-3 rounded-2xl bg-white/[0.02] border border-white/5 text-xs relative overflow-hidden group">
             <div className="flex items-center gap-2.5 text-white font-semibold mb-1">
               <div className="w-8 h-8 rounded-xl overflow-hidden border border-amber-500/30 shrink-0 shadow-sm bg-slate-900">
@@ -268,15 +247,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="text-[10px] text-amber-300/90 font-mono block truncate">Gắn kết &amp; Vươn xa</span>
               </div>
             </div>
-            <p className="text-slate-400 text-[11px] leading-relaxed mt-1">
-              THPT Cát Tiên • Lâm Đồng
-            </p>
+            <p className="text-slate-400 text-[11px] leading-relaxed mt-1">THPT Cát Tiên • Lâm Đồng</p>
           </div>
         ) : (
-          <div
-            className="w-10 h-10 mx-auto rounded-xl overflow-hidden border border-amber-500/30 flex items-center justify-center p-0.5 bg-slate-900/40 backdrop-blur-xs"
-            title="Lớp 11A10 - Gắn kết & Vươn xa"
-          >
+          <div className="w-10 h-10 mx-auto rounded-xl overflow-hidden border border-amber-500/30 flex items-center justify-center p-0.5 bg-slate-900/40 backdrop-blur-xs" title="Lớp 11A10 - Gắn kết & Vươn xa">
             <img src="/logo-11a10.jpg" alt="Logo 11A10" className="w-full h-full object-cover rounded-lg" />
           </div>
         )}
