@@ -62,11 +62,14 @@ export async function fetchLibraryFromSupabase(): Promise<LibraryItem[]> {
       name: row.name,
       category: row.category || 'Tài liệu',
       subject: row.subject || 'Chung',
-      size: row.size || '—',
       fileUrl: row.file_url || '',
+      storagePath: `library/${row.category || 'Tài liệu'}/${row.name}`,
+      fileType: row.name?.split('.').pop() || 'pdf',
+      fileSize: Number(row.size) || 0,
       description: row.description || '',
       uploadedBy: row.uploaded_by || 'Ban Cán Sự 11A10',
-      uploadedAt: row.uploaded_at,
+      uploadedAt: row.uploaded_at || '',
+      downloads: 0,
     }));
 
     saveLibraryToStorage(mapped);
@@ -89,11 +92,11 @@ export function addLibraryItemToStorage(item: LibraryItem): LibraryItem[] {
         name: item.name,
         category: item.category,
         subject: item.subject,
-        size: item.size,
+        size: String(item.fileSize || 0),
         file_url: item.fileUrl || '',
         description: item.description || '',
         uploaded_by: item.uploadedBy,
-        uploaded_at: item.uploadedAt,
+        uploaded_at: String(item.uploadedAt),
       })
       .then(({ error }) => {
         if (error) console.warn('Lỗi lưu tài liệu lên Supabase:', error.message);

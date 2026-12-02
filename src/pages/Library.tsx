@@ -439,7 +439,7 @@ export const LibraryPage: React.FC = () => {
                   <div className="min-w-0">
                     <h3 className="font-bold text-white text-sm sm:text-base truncate">{doc.name}</h3>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      {doc.subject} • {doc.category} • Đăng bởi {doc.uploadedBy} ({doc.uploadedAt})
+                      {doc.subject} • {doc.category} • Đăng bởi {doc.uploadedBy} ({String(doc.uploadedAt)})
                     </p>
                     {doc.description && (
                       <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">{doc.description}</p>

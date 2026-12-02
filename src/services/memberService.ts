@@ -217,7 +217,7 @@ export async function fetchMembersFromSupabase(): Promise<Member[]> {
       email: row.email || undefined,
       quote: row.quote || undefined,
       hobbies: Array.isArray(row.hobbies) ? row.hobbies : [],
-      avatarUrl: row.avatar_url || undefined,
+      avatar: row.avatar_url || undefined,
     }));
     saveMembersToStorage(mapped);
     return mapped;
@@ -239,7 +239,7 @@ export async function upsertMemberToSupabase(m: Member): Promise<void> {
       email: m.email || null,
       quote: m.quote || null,
       hobbies: m.hobbies || [],
-      avatar_url: m.avatarUrl || null,
+      avatar_url: m.avatar || null,
     });
   } catch (err) {
     console.warn('Lỗi đồng bộ thành viên lên Supabase:', err);
@@ -259,7 +259,7 @@ export async function syncAllMembersToSupabase(members: Member[]): Promise<void>
       email: m.email || null,
       quote: m.quote || null,
       hobbies: m.hobbies || [],
-      avatar_url: m.avatarUrl || null,
+      avatar_url: m.avatar || null,
     }));
     await supabase.from('members').upsert(payload);
   } catch (err) {
