@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 
@@ -29,7 +29,6 @@ import { AdminMembersPage } from '@/pages/admin/AdminMembers';
 import { AdminLibraryPage } from '@/pages/admin/AdminLibrary';
 import { AdminTimetablePage } from '@/pages/admin/AdminTimetable';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettings';
-import { ConveyorLoop } from '@/components/ui/conveyor-loop';
 import { NotFound } from '@/components/ui/not-found-2';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -37,23 +36,7 @@ export const App: React.FC = () => {
   // Đồng bộ phiên đăng nhập toàn cục liên tục trong suốt vòng đời ứng dụng
   useAuth();
 
-  const [showIntro, setShowIntro] = React.useState(() => {
-    // Chỉ hiển thị intro 1 lần trong mỗi phiên mở trình duyệt để tránh load lâu
-    return !sessionStorage.getItem('11a10_intro_viewed');
-  });
-
-  React.useEffect(() => {
-    if (!showIntro) return;
-
-    const timeoutId = window.setTimeout(() => {
-      sessionStorage.setItem('11a10_intro_viewed', 'true');
-      setShowIntro(false);
-    }, 1200);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [showIntro]);
-
-  const appRouter = (
+  return (
     <BrowserRouter>
       {/* Toast thông báo sonner */}
       <Toaster position="top-right" richColors />
@@ -104,22 +87,6 @@ export const App: React.FC = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
-  );
-
-  if (!showIntro) {
-    return appRouter;
-  }
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-[#060913] text-foreground">
-      <span className="inline-flex items-center font-mono text-xl text-foreground">
-        <ConveyorLoop
-          className="mr-2"
-          style={{ '--mask-color': 'hsl(var(--background))' } as React.CSSProperties}
-        />
-        Đang tải
-      </span>
-    </div>
   );
 };
 

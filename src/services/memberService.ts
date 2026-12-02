@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { supabase, isSupabaseConfigured } from '@/supabase/config';
 import { Member } from '@/types';
 import { INITIAL_MEMBERS } from '@/data/mockData';
 
@@ -193,4 +194,84 @@ export async function parseMembersFromExcel(file: File): Promise<Member[]> {
   }
 
   return result;
+}
+
+
+export async function fetchMembersFromSupabase(): Promise<Member[]> {
+  const local = loadMembersFromStorage();
+  if (!isSupabaseConfigured) return local;
+  try {
+    const { data, error } = await supabase
+      .from('members')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error || !data || data.length === 0) return local;
+
+    const mapped: Member[] = data.map((row: any) => ({
+      id: row.id,
+      fullName: row.full_name,
+      role: row.role || 'Thành viên',
+      position: row.position || 'Học sinh',
+      birthDate: row.birth_date || '2010',
+      phone: row.phone || undefined,
+      email: row.email || undefined,
+      quote: row.quote || undefined,
+      hobbies: Array.isArray(row.hobbies) ? row.hobbies : [],
+      avatarUrl: row.avatar_url || undefined,
+    }));
+    saveMembersToStorage(mapped);
+    return mapped;
+  } catch {
+    return local;
+  }
+}
+
+export async function upsertMemberToSupabase(m: Member): Promise<void> {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.from('members').upsert({
+      id: m.id,
+      full_name: m.fullName,
+      role: m.role || 'Thành viên',
+      position: m.position || 'Học sinh',
+      birth_date: m.birthDate || null,
+      phone: m.phone || null,
+      email: m.email || null,
+      quote: m.quote || null,
+      hobbies: m.hobbies || [],
+      avatar_url: m.avatarUrl || null,
+    });
+  } catch (err) {
+    console.warn('Lỗi đồng bộ thành viên lên Supabase:', err);
+  }
+}
+
+export async function syncAllMembersToSupabase(members: Member[]): Promise<void> {
+  if (!isSupabaseConfigured || members.length === 0) return;
+  try {
+    const payload = members.map((m) => ({
+      id: m.id,
+      full_name: m.fullName,
+      role: m.role || 'Thành viên',
+      position: m.position || 'Học sinh',
+      birth_date: m.birthDate || null,
+      phone: m.phone || null,
+      email: m.email || null,
+      quote: m.quote || null,
+      hobbies: m.hobbies || [],
+      avatar_url: m.avatarUrl || null,
+    }));
+    await supabase.from('members').upsert(payload);
+  } catch (err) {
+    console.warn('Lỗi đồng bộ danh sách thành viên lên Supabase:', err);
+  }
+}
+
+export async function deleteMemberFromSupabase(id: string): Promise<void> {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.from('members').delete().eq('id', id);
+  } catch (err) {
+    console.warn('Lỗi xóa thành viên trên Supabase:', err);
+  }
 }

@@ -22,6 +22,13 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getGivenName } from '@/utils/nameUtils';
+import { LibraryItem } from '@/types';
+import {
+  loadLibraryFromStorage,
+  fetchLibraryFromSupabase,
+  triggerDocumentDownload,
+} from '@/services/libraryService';
+import { BookOpen, Download, FileText } from 'lucide-react';
 
 interface PostComment {
   id: string;
@@ -71,6 +78,13 @@ export const LibraryPage: React.FC = () => {
     }
     return [];
   });
+
+  const [activeTab, setActiveTab] = useState<'photos' | 'documents'>('photos');
+  const [libraryItems, setLibraryItems] = useState<LibraryItem[]>(() => loadLibraryFromStorage());
+
+  useEffect(() => {
+    fetchLibraryFromSupabase().then(setLibraryItems);
+  }, []);
 
   // State tạo bài viết mới
   const [newCaption, setNewCaption] = useState('');
@@ -389,6 +403,66 @@ export const LibraryPage: React.FC = () => {
         )}
       </Card>
 
+      {/* Chuyển đổi giữa Kỷ yếu ảnh và Kho tài liệu học tập */}
+      <div className="flex items-center gap-2">
+        <GlassButton
+          size="sm"
+          variant={activeTab === 'photos' ? 'primary' : 'secondary'}
+          onClick={() => setActiveTab('photos')}
+        >
+          <Camera className="w-3.5 h-3.5" />
+          <span>Kỷ yếu &amp; Ảnh lớp ({posts.length})</span>
+        </GlassButton>
+        <GlassButton
+          size="sm"
+          variant={activeTab === 'documents' ? 'primary' : 'secondary'}
+          onClick={() => setActiveTab('documents')}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>Tài liệu học tập ({libraryItems.length})</span>
+        </GlassButton>
+      </div>
+
+      {activeTab === 'documents' ? (
+        <div className="space-y-4">
+          {libraryItems.length === 0 ? (
+            <Card className="p-12 text-center text-slate-400 rounded-3xl">
+              Chưa có tài liệu học tập nào được Ban Cán Sự đăng tải.
+            </Card>
+          ) : (
+            libraryItems.map((doc) => (
+              <Card key={doc.id} className="p-5 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="p-3 rounded-2xl bg-blue-500/15 text-blue-300 border border-blue-500/20 shrink-0">
+                    <FileText className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-white text-sm sm:text-base truncate">{doc.name}</h3>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      {doc.subject} • {doc.category} • Đăng bởi {doc.uploadedBy} ({doc.uploadedAt})
+                    </p>
+                    {doc.description && (
+                      <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">{doc.description}</p>
+                    )}
+                  </div>
+                </div>
+                <GlassButton
+                  size="sm"
+                  variant="primary"
+                  onClick={() => {
+                    triggerDocumentDownload(doc);
+                    toast.success(`Đang tải xuống: ${doc.name}`);
+                  }}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Tải xuống</span>
+                </GlassButton>
+              </Card>
+            ))
+          )}
+        </div>
+      ) : (
+        <>
       {/* Hộp tạo bài viết phong cách Facebook */}
       <Card className="p-5 sm:p-6 rounded-3xl space-y-4">
         <div className="flex items-start gap-3.5">
@@ -709,6 +783,8 @@ export const LibraryPage: React.FC = () => {
             {activeLightbox.currentIndex + 1} / {activeLightbox.images.length}
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

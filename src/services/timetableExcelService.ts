@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { supabase, isSupabaseConfigured } from '@/supabase/config';
 import { Timetable, ScheduleSlot } from '@/types';
 
 export const PERIOD_TIMES_MORNING: Record<string, string> = {
@@ -1298,5 +1299,48 @@ export function loadTimetableFromStorage(): Timetable | null {
     return data;
   } catch {
     return null;
+  }
+}
+
+
+export async function fetchTimetableFromSupabase(): Promise<Timetable | null> {
+  const local = loadTimetableFromStorage();
+  if (!isSupabaseConfigured) return local;
+  try {
+    const { data, error } = await supabase
+      .from('timetables')
+      .select('*')
+      .eq('id', '11A10')
+      .maybeSingle();
+    if (error || !data || !data.schedule) return local;
+
+    const remote: Timetable = {
+      classId: data.class_id || '11A10',
+      fileName: data.file_name || '',
+      schedule: data.schedule,
+      updatedAt: data.updated_at || new Date().toISOString(),
+      updatedBy: data.updated_by || 'Ban Cán Sự 11A10',
+    };
+    saveTimetableToStorage(remote);
+    return remote;
+  } catch {
+    return local;
+  }
+}
+
+export async function saveTimetableToSupabase(timetable: Timetable): Promise<void> {
+  saveTimetableToStorage(timetable);
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.from('timetables').upsert({
+      id: '11A10',
+      class_id: timetable.classId || '11A10',
+      file_name: timetable.fileName || '',
+      schedule: timetable.schedule,
+      updated_at: timetable.updatedAt || new Date().toISOString(),
+      updated_by: timetable.updatedBy || 'Ban Cán Sự 11A10',
+    });
+  } catch (err) {
+    console.warn('Lỗi đồng bộ thời khóa biểu lên Supabase:', err);
   }
 }

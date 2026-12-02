@@ -3,6 +3,9 @@ import { Announcement } from '@/types';
 import {
   loadAnnouncementsFromStorage,
   saveAnnouncementsToStorage,
+  fetchAnnouncementsFromSupabase,
+  upsertAnnouncementToSupabase,
+  deleteAnnouncementFromSupabase,
 } from '@/services/announcementService';
 import { Button } from '@/components/ui/button';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -30,6 +33,10 @@ export const AdminAnnouncementsPage: React.FC = () => {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [priority, setPriority] = useState<'normal' | 'urgent'>('normal');
+
+  useEffect(() => {
+    fetchAnnouncementsFromSupabase().then(setAnnouncements);
+  }, []);
 
   useEffect(() => {
     saveAnnouncementsToStorage(announcements);
@@ -60,11 +67,15 @@ export const AdminAnnouncementsPage: React.FC = () => {
 
     if (editingId) {
       setAnnouncements((prev) => {
+        const updatedItem = prev.find((a) => a.id === editingId);
         const next = prev.map((a) =>
           a.id === editingId
             ? { ...a, title, content, priority, updatedAt: new Date().toISOString() }
             : a
         );
+        if (updatedItem) {
+          upsertAnnouncementToSupabase({ ...updatedItem, title, content, priority, updatedAt: new Date().toISOString() });
+        }
         saveAnnouncementsToStorage(next);
         return next;
       });
@@ -83,6 +94,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
       };
       setAnnouncements((prev) => {
         const next = [newAnn, ...prev];
+        upsertAnnouncementToSupabase(newAnn);
         saveAnnouncementsToStorage(next);
         return next;
       });
@@ -96,6 +108,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
     if (confirm(`Bạn có chắc chắn muốn xóa thông báo: "${annTitle}" không?`)) {
       setAnnouncements((prev) => {
         const next = prev.filter((a) => a.id !== id);
+        deleteAnnouncementFromSupabase(id);
         saveAnnouncementsToStorage(next);
         return next;
       });

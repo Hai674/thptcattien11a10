@@ -7,7 +7,7 @@ import {
   ArrowRight,
   Calendar,
 } from 'lucide-react';
-import { loadTimetableFromStorage } from '@/services/timetableExcelService';
+import { loadTimetableFromStorage, fetchTimetableFromSupabase } from '@/services/timetableExcelService';
 import { INITIAL_TIMETABLE } from '@/data/mockData';
 import { ScheduleSlot, Timetable } from '@/types';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -94,6 +94,9 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
   useEffect(() => {
     const data = loadTimetableFromStorage();
     if (data) setTimetable(data);
+    fetchTimetableFromSupabase().then((remote) => {
+      if (remote) setTimetable(remote);
+    });
   }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

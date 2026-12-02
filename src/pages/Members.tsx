@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   loadMembersFromStorage,
+  fetchMembersFromSupabase,
   saveMembersToStorage,
   downloadSampleMembersExcel,
   parseMembersFromExcel,
@@ -44,6 +45,10 @@ export const MembersPage: React.FC = () => {
   const [newHobbies, setNewHobbies] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetchMembersFromSupabase().then(setMembers);
+  }, []);
 
   useEffect(() => {
     saveMembersToStorage(members);

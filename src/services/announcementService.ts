@@ -1,4 +1,5 @@
 import { Announcement } from '@/types';
+import { supabase, isSupabaseConfigured } from '@/supabase/config';
 
 const STORAGE_KEY = '11a10_announcements_list';
 
@@ -30,7 +31,6 @@ export function loadAnnouncementsFromStorage(): Announcement[] {
   }
   try {
     const list = JSON.parse(raw);
-    // Xóa các thông báo demo cũ (anc-1, anc-2, anc-3) nếu còn sót lại
     if (
       Array.isArray(list) &&
       list.length > 0 &&
@@ -49,4 +49,65 @@ export function loadAnnouncementsFromStorage(): Announcement[] {
 
 export function saveAnnouncementsToStorage(list: Announcement[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+export async function fetchAnnouncementsFromSupabase(): Promise<Announcement[]> {
+  const local = loadAnnouncementsFromStorage();
+  if (!isSupabaseConfigured) return local;
+
+  try {
+    const { data, error } = await supabase
+      .from('announcements')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      return local;
+    }
+
+    const mapped: Announcement[] = data.map((row: any) => ({
+      id: row.id,
+      title: row.title,
+      content: row.content,
+      priority: row.priority === 'urgent' ? 'urgent' : 'normal',
+      authorId: row.author_id || 'admin',
+      authorName: row.author_name || 'Ban Cán Sự 11A10',
+      views: row.views ?? 0,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+
+    saveAnnouncementsToStorage(mapped);
+    return mapped;
+  } catch {
+    return local;
+  }
+}
+
+export async function upsertAnnouncementToSupabase(a: Announcement): Promise<void> {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.from('announcements').upsert({
+      id: a.id,
+      title: a.title,
+      content: a.content,
+      priority: a.priority,
+      author_id: a.authorId,
+      author_name: a.authorName,
+      views: a.views,
+      created_at: a.createdAt,
+      updated_at: a.updatedAt,
+    });
+  } catch (err) {
+    console.warn('Lỗi đồng bộ thông báo lên Supabase:', err);
+  }
+}
+
+export async function deleteAnnouncementFromSupabase(id: string): Promise<void> {
+  if (!isSupabaseConfigured) return;
+  try {
+    await supabase.from('announcements').delete().eq('id', id);
+  } catch (err) {
+    console.warn('Lỗi xóa thông báo trên Supabase:', err);
+  }
 }

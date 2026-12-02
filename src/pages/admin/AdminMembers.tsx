@@ -2,6 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Member } from '@/types';
 import {
   loadMembersFromStorage,
+  fetchMembersFromSupabase,
+  upsertMemberToSupabase,
+  syncAllMembersToSupabase,
+  deleteMemberFromSupabase,
   saveMembersToStorage,
   downloadSampleMembersExcel,
   parseMembersFromExcel,
@@ -38,6 +42,10 @@ export const AdminMembersPage: React.FC = () => {
   const [quote, setQuote] = useState('');
 
   useEffect(() => {
+    fetchMembersFromSupabase().then(setMembers);
+  }, []);
+
+  useEffect(() => {
     saveMembersToStorage(members);
   }, [members]);
 
@@ -53,6 +61,7 @@ export const AdminMembersPage: React.FC = () => {
       const parsed = await parseMembersFromExcel(file);
       setMembers(parsed);
       saveMembersToStorage(parsed);
+      syncAllMembersToSupabase(parsed);
       toast.success(`Đã nạp thành công ${parsed.length} học sinh từ tệp Excel!`);
     } catch (err: any) {
       toast.error(err.message || 'Lỗi khi đọc file Excel');
@@ -97,6 +106,8 @@ export const AdminMembersPage: React.FC = () => {
             ? { ...m, fullName, role, birthDate, phone, email, quote }
             : m
         );
+        const updated = next.find((m) => m.id === editingId);
+        if (updated) upsertMemberToSupabase(updated);
         saveMembersToStorage(next);
         return next;
       });
@@ -114,6 +125,7 @@ export const AdminMembersPage: React.FC = () => {
       };
       setMembers((prev) => {
         const next = [...prev, newMember];
+        upsertMemberToSupabase(newMember);
         saveMembersToStorage(next);
         return next;
       });

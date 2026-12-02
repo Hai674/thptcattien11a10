@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { LibraryItem } from '@/types';
 import {
   loadLibraryFromStorage,
+  fetchLibraryFromSupabase,
   addLibraryItemToStorage,
   deleteLibraryItemFromStorage,
   triggerDocumentDownload,
@@ -25,6 +26,10 @@ import { toast } from 'sonner';
 
 export const AdminLibraryPage: React.FC = () => {
   const [items, setItems] = useState<LibraryItem[]>(() => loadLibraryFromStorage());
+
+  React.useEffect(() => {
+    fetchLibraryFromSupabase().then(setItems);
+  }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [name, setName] = useState('');

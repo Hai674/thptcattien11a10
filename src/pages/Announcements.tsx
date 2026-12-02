@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Announcement } from '@/types';
-import { loadAnnouncementsFromStorage } from '@/services/announcementService';
+import { loadAnnouncementsFromStorage, fetchAnnouncementsFromSupabase } from '@/services/announcementService';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -24,7 +24,7 @@ export const AnnouncementsPage: React.FC = () => {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    setAnnouncements(loadAnnouncementsFromStorage());
+    fetchAnnouncementsFromSupabase().then(setAnnouncements);
   }, []);
 
   const filteredList = announcements.filter((item) => {

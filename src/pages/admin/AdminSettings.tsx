@@ -11,6 +11,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase, isSupabaseConfigured } from '@/supabase/config';
 
 export const AdminSettingsPage: React.FC = () => {
   const getSavedSettings = () => {
@@ -31,7 +32,27 @@ export const AdminSettingsPage: React.FC = () => {
   const [slogan, setSlogan] = useState(initial?.slogan || 'Học hết mình - Chơi nhiệt tình - Đoàn kết vững bước');
   const [requireApproval, setRequireApproval] = useState(initial?.requireApproval ?? true);
 
-  const handleSave = (e: React.FormEvent) => {
+  React.useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    supabase
+      .from('class_settings')
+      .select('*')
+      .eq('id', '11A10')
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) {
+          setClassName(data.class_name || '11A10');
+          setSchoolName(data.school_name || 'Trường THPT Cát Tiên');
+          setHeadTeacher(data.head_teacher || 'Thầy Nguyễn Văn Dũng');
+          setSchoolYear(data.school_year || '2026 - 2027');
+          setCohort(data.cohort || '2025 - 2028');
+          setSlogan(data.slogan || 'Gắn kết & Vươn xa • Tự hào 11A10');
+          setRequireApproval(Boolean(data.require_approval));
+        }
+      });
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const config = {
       className,
@@ -43,6 +64,19 @@ export const AdminSettingsPage: React.FC = () => {
       requireApproval,
     };
     localStorage.setItem('11a10_class_settings', JSON.stringify(config));
+    if (isSupabaseConfigured) {
+      await supabase.from('class_settings').upsert({
+        id: '11A10',
+        class_name: className,
+        school_name: schoolName,
+        head_teacher: headTeacher,
+        school_year: schoolYear,
+        cohort,
+        slogan,
+        require_approval: requireApproval,
+        updated_at: new Date().toISOString(),
+      });
+    }
     toast.success('Đã lưu cấu hình cài đặt chung của lớp 11A10 thành công');
   };
 

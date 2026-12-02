@@ -18,6 +18,8 @@ import {
   downloadSampleTimetableExcel,
   saveTimetableToStorage,
   loadTimetableFromStorage,
+  fetchTimetableFromSupabase,
+  saveTimetableToSupabase,
   countTimetableSlots,
   clearSessionFromTimetable,
   clearTimetableSourceFiles,
@@ -34,6 +36,12 @@ export const TimetablePage: React.FC = () => {
 
   const [isEditable, setIsEditable] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  useEffect(() => {
+    fetchTimetableFromSupabase().then((remote) => {
+      if (remote) setTimetable(remote);
+    });
+  }, []);
 
   // Lưu tự động khi timetable thay đổi
   useEffect(() => {

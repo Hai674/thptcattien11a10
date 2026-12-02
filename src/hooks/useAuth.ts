@@ -6,15 +6,13 @@ import { User } from '@/types';
 
 /**
  * Custom Hook theo dõi trạng thái đăng nhập thời gian thực với Supabase Auth
- * Đồng bộ trực tiếp vào Zustand store và trả về quyền hạn người dùng
  */
 export function useAuth() {
-  const { user, loading, setUser, updateUser: storeUpdateUser, clearUser, setLoading } = useAuthStore();
+  const { user, loading, setUser, clearUser, setLoading } = useAuthStore();
 
   useEffect(() => {
     let isMounted = true;
 
-    // Lắng nghe sự kiện cập nhật profile từ trang Profile để đồng bộ tức thì
     const handleProfileUpdated = (e: Event) => {
       const customEvent = e as CustomEvent<User>;
       if (customEvent.detail && isMounted) {
@@ -25,47 +23,86 @@ export function useAuth() {
       window.addEventListener('11a10_profile_updated', handleProfileUpdated);
     }
 
-    // 1. Nếu vừa đăng xuất thì không khôi phục phiên
     if (typeof window !== 'undefined' && sessionStorage.getItem('just_logged_out') === 'true') {
       clearUser();
       setLoading(false);
       return;
     }
 
-    // 2. Kiểm tra phiên lưu trong localStorage trước (tài khoản demo hoặc đã lưu)
-    const savedUserStr = localStorage.getItem('auth_user_11a10');
-    if (savedUserStr) {
-      try {
-        const savedUser: User = JSON.parse(savedUserStr);
-        setUser(savedUser);
-        setLoading(false);
-        // Nếu chưa cấu hình Supabase thực tế, hoàn tất luôn
-        if (!isSupabaseConfigured) return;
-      } catch (err) {
-        console.error('Lỗi đọc user từ localStorage:', err);
-      }
-    }
-
-    // Nếu chưa cấu hình Supabase và không có user lưu trong máy
+    // Nếu chưa cấu hình Supabase (chế độ offline), mới dùng phiên lưu trong localStorage
     if (!isSupabaseConfigured) {
-      if (!savedUserStr) {
+      const savedUserStr = localStorage.getItem('auth_user_11a10');
+      if (savedUserStr) {
+        try {
+          setUser(JSON.parse(savedUserStr));
+        } catch {
+          clearUser();
+        }
+      } else {
         clearUser();
       }
       setLoading(false);
       return;
     }
 
-    // Nếu chưa có user trong máy thì bật loading ngắn
-    if (!savedUserStr) {
-      setLoading(true);
-    }
-
-    // Bộ đếm thời gian an toàn: Tự động tắt loading sau tối đa 1.5 giây để không bao giờ bị treo
+    setLoading(true);
     const safetyTimer = setTimeout(() => {
       if (isMounted) setLoading(false);
     }, 1500);
 
-    // Lấy session Supabase hiện tại
+    const syncSessionUser = async (sessionUser: { id: string; email?: string; user_metadata?: any } | null) => {
+      if (!isMounted) return;
+      if (!sessionUser) {
+        localStorage.removeItem('auth_user_11a10');
+        clearUser();
+        return;
+      }
+
+      const profile = await getCurrentUser(sessionUser.id);
+      const userIdentifier = sessionUser.email || sessionUser.id;
+      const overrides = getProfileOverrides(userIdentifier);
+
+      // Quyền admin chỉ được xác nhận từ bảng profiles trên Supabase hoặc danh sách email định danh chính xác
+      const isUserAdmin = Boolean(
+        profile?.role === 'admin' ||
+        (sessionUser.email && isAccountAdmin(sessionUser.email))
+      );
+      const isHai =
+        sessionUser.email?.toLowerCase() === 'haivannong2007@gmail.com' ||
+        sessionUser.email?.toLowerCase() === 'haivanong2007@gmail.com';
+
+      if (profile && isMounted) {
+        const mergedUser: User = {
+          ...profile,
+          displayName: overrides.displayName || (isHai ? 'Nông Văn Hải (Admin)' : profile.displayName),
+          photoURL: overrides.photoURL !== undefined ? overrides.photoURL : profile.photoURL,
+          bannerCustomUrl: overrides.bannerCustomUrl !== undefined ? overrides.bannerCustomUrl : profile.bannerCustomUrl,
+          bannerTheme: overrides.bannerTheme !== undefined ? overrides.bannerTheme : profile.bannerTheme,
+          phoneNumber: overrides.phoneNumber !== undefined ? overrides.phoneNumber : profile.phoneNumber,
+          bio: overrides.bio !== undefined ? overrides.bio : (isUserAdmin ? (profile.bio || 'Quản trị viên lớp 11A10 - THPT Cát Tiên') : profile.bio),
+          role: isUserAdmin ? 'admin' : 'member',
+          status: profile.status || 'active',
+        };
+        setUser(mergedUser);
+      } else if (isMounted) {
+        const fallbackUser: User = {
+          uid: sessionUser.id,
+          email: sessionUser.email || null,
+          displayName:
+            overrides.displayName ||
+            sessionUser.user_metadata?.display_name ||
+            (isHai ? 'Nông Văn Hải (Admin)' : isUserAdmin ? 'Ban Cán Sự 11A10 (Admin)' : (sessionUser.email?.split('@')[0] || 'Thành viên 11A10')),
+          photoURL: overrides.photoURL !== undefined ? overrides.photoURL : (sessionUser.user_metadata?.avatar_url || null),
+          bannerCustomUrl: overrides.bannerCustomUrl,
+          bannerTheme: overrides.bannerTheme,
+          role: isUserAdmin ? 'admin' : 'member',
+          classId: '11A10',
+          status: 'active',
+        };
+        setUser(fallbackUser);
+      }
+    };
+
     supabase.auth.getSession()
       .then(async ({ data: { session } }) => {
         if (!isMounted) return;
@@ -73,143 +110,26 @@ export function useAuth() {
           clearUser();
           return;
         }
-        try {
-          if (session?.user) {
-            const profile = await getCurrentUser(session.user.id);
-            const userIdentifier = session.user.email || session.user.id;
-            const overrides = getProfileOverrides(userIdentifier);
-            const localRaw = localStorage.getItem('auth_user_11a10');
-            let localData: Partial<User> = {};
-            if (localRaw) {
-              try {
-                localData = JSON.parse(localRaw);
-              } catch {}
-            }
-
-            const isUserAdmin = Boolean(
-              (session.user.email && isAccountAdmin(session.user.email)) ||
-              (profile && profile.role === 'admin') ||
-              (localData && localData.role === 'admin')
-            );
-            const isHai =
-              session.user.email?.toLowerCase() === 'haivannong2007@gmail.com' ||
-              session.user.email?.toLowerCase() === 'haivanong2007@gmail.com' ||
-              Boolean(session.user.email?.toLowerCase().includes('haivannong')) ||
-              Boolean(session.user.email?.toLowerCase().includes('haivanong'));
-
-            if (profile && isMounted) {
-              const mergedUser: User = {
-                ...profile,
-                displayName: overrides.displayName || localData.displayName || (isHai ? 'Nông Văn Hải (Admin)' : profile.displayName),
-                photoURL: overrides.photoURL !== undefined ? overrides.photoURL : (localData.photoURL !== undefined ? localData.photoURL : profile.photoURL),
-                bannerCustomUrl: overrides.bannerCustomUrl !== undefined ? overrides.bannerCustomUrl : (localData.bannerCustomUrl || profile.bannerCustomUrl),
-                bannerTheme: overrides.bannerTheme !== undefined ? overrides.bannerTheme : (localData.bannerTheme || profile.bannerTheme),
-                phoneNumber: overrides.phoneNumber !== undefined ? overrides.phoneNumber : (localData.phoneNumber || profile.phoneNumber),
-                bio: overrides.bio !== undefined ? overrides.bio : (localData.bio || (isUserAdmin ? 'Quản trị viên lớp 11A10 - THPT Cát Tiên' : profile.bio)),
-                role: isUserAdmin ? 'admin' : (profile.role || 'member'),
-                status: 'active',
-              };
-              setUser(mergedUser);
-            } else if (isMounted) {
-              const fallbackUser: User = {
-                uid: session.user.id,
-                email: session.user.email || null,
-                displayName: overrides.displayName || localData.displayName || session.user.user_metadata?.display_name || (isHai ? 'Nông Văn Hải (Admin)' : isUserAdmin ? 'Ban Cán Sự 11A10 (Admin)' : (session.user.email?.split('@')[0] || 'Thành viên 11A10')),
-                photoURL: overrides.photoURL !== undefined ? overrides.photoURL : (localData.photoURL !== undefined ? localData.photoURL : (session.user.user_metadata?.avatar_url || null)),
-                bannerCustomUrl: overrides.bannerCustomUrl !== undefined ? overrides.bannerCustomUrl : localData.bannerCustomUrl,
-                bannerTheme: overrides.bannerTheme !== undefined ? overrides.bannerTheme : localData.bannerTheme,
-                role: isUserAdmin ? 'admin' : 'member',
-                classId: '11A10',
-                status: 'active',
-              };
-              setUser(fallbackUser);
-            }
-          } else {
-            const currentSaved = localStorage.getItem('auth_user_11a10');
-            if (!currentSaved && isMounted) {
-              clearUser();
-            }
-          }
-        } catch (error) {
-          console.error('Lỗi khi tải session Supabase:', error);
-        } finally {
-          if (isMounted) setLoading(false);
-        }
+        await syncSessionUser(session?.user ?? null);
       })
       .catch((error) => {
         console.warn('Lỗi getSession Supabase:', error);
-        if (isMounted) setLoading(false);
       })
       .finally(() => {
+        if (isMounted) setLoading(false);
         clearTimeout(safetyTimer);
       });
 
-    // Lắng nghe thay đổi trạng thái Auth theo thời gian thực
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (!isMounted) return;
         if (event === 'SIGNED_OUT' || sessionStorage.getItem('just_logged_out') === 'true') {
           clearUser();
-          if (isMounted) setLoading(false);
+          setLoading(false);
           return;
         }
         try {
-          if (session?.user) {
-            const profile = await getCurrentUser(session.user.id);
-            const userIdentifier = session.user.email || session.user.id;
-            const overrides = getProfileOverrides(userIdentifier);
-            const localRaw = localStorage.getItem('auth_user_11a10');
-            let localData: Partial<User> = {};
-            if (localRaw) {
-              try {
-                localData = JSON.parse(localRaw);
-              } catch {}
-            }
-
-            const isUserAdmin = Boolean(
-              (session.user.email && isAccountAdmin(session.user.email)) ||
-              (profile && profile.role === 'admin') ||
-              (localData && localData.role === 'admin')
-            );
-            const isHai =
-              session.user.email?.toLowerCase() === 'haivannong2007@gmail.com' ||
-              session.user.email?.toLowerCase() === 'haivanong2007@gmail.com' ||
-              Boolean(session.user.email?.toLowerCase().includes('haivannong')) ||
-              Boolean(session.user.email?.toLowerCase().includes('haivanong'));
-
-            if (profile && isMounted) {
-              const mergedUser: User = {
-                ...profile,
-                displayName: overrides.displayName || localData.displayName || (isHai ? 'Nông Văn Hải (Admin)' : profile.displayName),
-                photoURL: overrides.photoURL !== undefined ? overrides.photoURL : (localData.photoURL !== undefined ? localData.photoURL : profile.photoURL),
-                bannerCustomUrl: overrides.bannerCustomUrl !== undefined ? overrides.bannerCustomUrl : (localData.bannerCustomUrl || profile.bannerCustomUrl),
-                bannerTheme: overrides.bannerTheme !== undefined ? overrides.bannerTheme : (localData.bannerTheme || profile.bannerTheme),
-                phoneNumber: overrides.phoneNumber !== undefined ? overrides.phoneNumber : (localData.phoneNumber || profile.phoneNumber),
-                bio: overrides.bio !== undefined ? overrides.bio : (localData.bio || (isUserAdmin ? 'Quản trị viên lớp 11A10 - THPT Cát Tiên' : profile.bio)),
-                role: isUserAdmin ? 'admin' : (profile.role || 'member'),
-                status: 'active',
-              };
-              setUser(mergedUser);
-            } else if (isMounted) {
-              const fallbackUser: User = {
-                uid: session.user.id,
-                email: session.user.email || null,
-                displayName: overrides.displayName || localData.displayName || session.user.user_metadata?.display_name || (isHai ? 'Nông Văn Hải (Admin)' : isUserAdmin ? 'Ban Cán Sự 11A10 (Admin)' : (session.user.email?.split('@')[0] || 'Thành viên 11A10')),
-                photoURL: overrides.photoURL !== undefined ? overrides.photoURL : (localData.photoURL !== undefined ? localData.photoURL : (session.user.user_metadata?.avatar_url || null)),
-                bannerCustomUrl: overrides.bannerCustomUrl !== undefined ? overrides.bannerCustomUrl : localData.bannerCustomUrl,
-                bannerTheme: overrides.bannerTheme !== undefined ? overrides.bannerTheme : localData.bannerTheme,
-                role: isUserAdmin ? 'admin' : 'member',
-                classId: '11A10',
-                status: 'active',
-              };
-              setUser(fallbackUser);
-            }
-          } else if (isMounted) {
-            const currentSaved = localStorage.getItem('auth_user_11a10');
-            if (!currentSaved) {
-              clearUser();
-            }
-          }
+          await syncSessionUser(session?.user ?? null);
         } catch (error) {
           console.error('Lỗi onAuthStateChange Supabase:', error);
         } finally {
@@ -232,7 +152,7 @@ export function useAuth() {
     return await updateUserProfile(partial);
   }, []);
 
-  const isAdmin = user?.role === 'admin' || Boolean(user?.email && isAccountAdmin(user.email));
+  const isAdmin = user?.role === 'admin';
   const isMember = user?.role === 'member' || isAdmin;
   const isActive = user?.status === 'active';
 

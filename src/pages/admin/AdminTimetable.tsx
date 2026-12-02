@@ -5,6 +5,8 @@ import { TimetableGrid } from '@/components/timetable/TimetableGrid';
 import {
   loadTimetableFromStorage,
   saveTimetableToStorage,
+  fetchTimetableFromSupabase,
+  saveTimetableToSupabase,
   processMultipleTimetableFiles,
   parseTimetableFromExcel,
   downloadSampleTimetableExcel,
@@ -43,6 +45,12 @@ export const AdminTimetablePage: React.FC = () => {
   });
 
   const [targetClass, setTargetClass] = useState('11A10');
+
+  React.useEffect(() => {
+    fetchTimetableFromSupabase().then((remote) => {
+      if (remote) setTimetable(remote);
+    });
+  }, []);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<{
     message: string;
@@ -75,7 +83,7 @@ export const AdminTimetablePage: React.FC = () => {
       });
 
       setTimetable(result.timetable);
-      saveTimetableToStorage(result.timetable);
+      saveTimetableToSupabase(result.timetable);
 
       const stats = countTimetableSlots(result.timetable.schedule);
       setUploadStatus({

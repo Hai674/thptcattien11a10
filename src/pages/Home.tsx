@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { loadMembersFromStorage } from '@/services/memberService';
+import { loadMembersFromStorage, fetchMembersFromSupabase } from '@/services/memberService';
 import { ClassHeroShowcase } from '@/components/common/ClassHeroShowcase';
 import { HoloTiltCard } from '@/components/common/HoloTiltCard';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -18,7 +18,11 @@ interface LayoutContextType {
 
 export const Home: React.FC = () => {
   const context = useOutletContext<LayoutContextType>();
-  const members = loadMembersFromStorage();
+  const [members, setMembers] = React.useState(() => loadMembersFromStorage());
+
+  React.useEffect(() => {
+    fetchMembersFromSupabase().then(setMembers);
+  }, []);
 
   const bcsMembers = members.filter(
     (m) =>
@@ -106,6 +110,14 @@ export const Home: React.FC = () => {
         </div>
 
         {/* Grid 4 ban cán sự */}
+        {bcsMembers.length === 0 ? (
+          <div className="glass-panel rounded-3xl p-6 text-center text-sm text-slate-300 border border-white/10">
+            Ban cán sự lớp 11A10 chưa được gắn chức vụ trong danh sách thành viên.{' '}
+            <Link to="/thanh-vien" className="text-blue-400 hover:underline font-medium">
+              Xem toàn bộ {members.length} học sinh
+            </Link>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {bcsMembers.slice(0, 4).map((member) => (
             <HoloTiltCard
@@ -145,6 +157,7 @@ export const Home: React.FC = () => {
             </HoloTiltCard>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

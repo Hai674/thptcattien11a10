@@ -17,28 +17,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   requireRole,
 }) => {
-  const { user, loading, isAdmin, setUser } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
   const location = useLocation();
 
-  // Kiểm tra dự phòng tức thì từ localStorage nếu Zustand đang đợi render tiếp theo
-  const effectiveUser = user || (() => {
-    try {
-      const saved = typeof window !== 'undefined' ? localStorage.getItem('auth_user_11a10') : null;
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  })();
-
-  // Đồng bộ lại vào store nếu phát hiện user từ localStorage
-  React.useEffect(() => {
-    if (!user && effectiveUser) {
-      setUser(effectiveUser);
-    }
-  }, [user, effectiveUser, setUser]);
-
-  // Đang kiểm tra phiên đăng nhập và hoàn toàn chưa có user nào
-  if (loading && !effectiveUser) {
+  if (loading && !user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#060913] text-foreground">
         <Loader2 className="w-10 h-10 animate-spin text-primary mb-3" />
@@ -47,13 +29,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
-  // Chưa đăng nhập -> Chuyển hướng về trang Login
-  if (!effectiveUser) {
+  if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Tài khoản bị khóa
-  if (effectiveUser.status === 'blocked') {
+  if (user.status === 'blocked') {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-[#060913] text-slate-100">
         <div className="max-w-md w-full glass-panel p-6 rounded-3xl shadow-2xl border border-white/15 text-center">
@@ -62,24 +42,15 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           </div>
           <h2 className="text-xl font-bold text-foreground mb-2">Tài khoản tạm thời bị khóa</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            Tài khoản <span className="font-semibold text-foreground">{effectiveUser.displayName || effectiveUser.email}</span> đã bị tạm khóa. Vui lòng liên hệ Ban cán sự lớp 11A10 để được hỗ trợ
+            Tài khoản <span className="font-semibold text-foreground">{user.displayName || user.email}</span> đã bị tạm khóa. Vui lòng liên hệ Ban cán sự lớp 11A10 để được hỗ trợ
           </p>
         </div>
       </div>
     );
   }
 
-  // Yêu cầu quyền admin nhưng user không phải admin
-  const isEffectiveAdmin =
-    effectiveUser.role === 'admin' ||
-    isAdmin ||
-    Boolean(
-      effectiveUser.email &&
-        (effectiveUser.email.toLowerCase().includes('haivannong') ||
-          effectiveUser.email.toLowerCase().includes('haivanong') ||
-          effectiveUser.email.toLowerCase().includes('admin'))
-    );
-  if (requireRole === 'admin' && !isEffectiveAdmin) {
+  // Chỉ cho phép truy cập admin khi user đã xác thực có role admin từ store/server
+  if (requireRole === 'admin' && !isAdmin && user.role !== 'admin') {
     return <Navigate to="/" replace />;
   }
 

@@ -1,9 +1,10 @@
 import { LibraryItem } from '@/types';
+import { supabase, isSupabaseConfigured } from '@/supabase/config';
 
 const STORAGE_KEY = '11a10_library_items';
 
 /**
- * Tải danh sách tài liệu từ localStorage, tự dọn sạch các tệp demo chết
+ * Tải danh sách tài liệu từ localStorage
  */
 export function loadLibraryFromStorage(): LibraryItem[] {
   try {
@@ -13,7 +14,6 @@ export function loadLibraryFromStorage(): LibraryItem[] {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
 
-    // Lọc bỏ các tệp demo giả lập cũ
     const cleaned = parsed.filter((it: LibraryItem) => {
       const isDemo =
         it.id === 'lib-1' ||
@@ -35,9 +35,6 @@ export function loadLibraryFromStorage(): LibraryItem[] {
   }
 }
 
-/**
- * Lưu danh sách tài liệu vào localStorage
- */
 export function saveLibraryToStorage(items: LibraryItem[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -46,48 +43,106 @@ export function saveLibraryToStorage(items: LibraryItem[]): void {
   }
 }
 
-/**
- * Thêm tài liệu mới vào thư viện
- */
+export async function fetchLibraryFromSupabase(): Promise<LibraryItem[]> {
+  const local = loadLibraryFromStorage();
+  if (!isSupabaseConfigured) return local;
+
+  try {
+    const { data, error } = await supabase
+      .from('library_items')
+      .select('*')
+      .order('uploaded_at', { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      return local;
+    }
+
+    const mapped: LibraryItem[] = data.map((row: any) => ({
+      id: row.id,
+      name: row.name,
+      category: row.category || 'Tài liệu',
+      subject: row.subject || 'Chung',
+      size: row.size || '—',
+      fileUrl: row.file_url || '',
+      description: row.description || '',
+      uploadedBy: row.uploaded_by || 'Ban Cán Sự 11A10',
+      uploadedAt: row.uploaded_at,
+    }));
+
+    saveLibraryToStorage(mapped);
+    return mapped;
+  } catch {
+    return local;
+  }
+}
+
 export function addLibraryItemToStorage(item: LibraryItem): LibraryItem[] {
   const current = loadLibraryFromStorage();
   const next = [item, ...current];
   saveLibraryToStorage(next);
+
+  if (isSupabaseConfigured) {
+    supabase
+      .from('library_items')
+      .upsert({
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        subject: item.subject,
+        size: item.size,
+        file_url: item.fileUrl || '',
+        description: item.description || '',
+        uploaded_by: item.uploadedBy,
+        uploaded_at: item.uploadedAt,
+      })
+      .then(({ error }) => {
+        if (error) console.warn('Lỗi lưu tài liệu lên Supabase:', error.message);
+      });
+  }
+
   return next;
 }
 
-/**
- * Xóa tài liệu khỏi thư viện
- */
 export function deleteLibraryItemFromStorage(id: string): LibraryItem[] {
   const current = loadLibraryFromStorage();
   const next = current.filter((it) => it.id !== id);
   saveLibraryToStorage(next);
+
+  if (isSupabaseConfigured) {
+    supabase
+      .from('library_items')
+      .delete()
+      .eq('id', id)
+      .then(({ error }) => {
+        if (error) console.warn('Lỗi xóa tài liệu trên Supabase:', error.message);
+      });
+  }
+
   return next;
 }
 
 /**
- * Tạo và tải xuống file tài liệu mẫu (hoặc nội dung file thực)
+ * Tải xuống tài liệu thực (hỗ trợ Data URL và HTTP URL)
  */
 export function triggerDocumentDownload(item: LibraryItem): void {
-  // Nếu là fileUrl thực sự
-  if (item.fileUrl && item.fileUrl.startsWith('data:')) {
+  if (item.fileUrl && (item.fileUrl.startsWith('data:') || item.fileUrl.startsWith('http'))) {
     const a = document.createElement('a');
     a.href = item.fileUrl;
     a.download = item.name;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     return;
   }
 
-  // Tạo blob tài liệu text/pdf tượng trưng để người dùng luôn tải về được file thực
-  const content = `TÀI LIỆU HỌC TẬP LỚP 11A10 - THPT CÁT TIÊN\n\nTên tệp: ${item.name}\nPhân loại: ${item.category}\nMôn học: ${item.subject}\nNgười đăng: ${item.uploadedBy}\nNgày đăng: ${item.uploadedAt}\n\nGhi chú: ${item.description || 'Không có mô tả chi tiết'}\n\n--- Ban Cán Sự 11A10 chúc các bạn học tập tốt! ---`;
+  const content = `TÀI LIỆU HỌC TẬP LỚP 11A10 - THPT CÁT TIÊN\n\nTên tệp: ${item.name}\nPhân loại: ${item.category}\nMôn học: ${item.subject}\nNgười đăng: ${item.uploadedBy}\nNgày đăng: ${item.uploadedAt}\n\nGhi chú: ${item.description || 'Tệp chưa có đường dẫn đính kèm'}\n`;
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = item.name.endsWith('.txt') || item.name.endsWith('.pdf') ? item.name : `${item.name}.txt`;
+  a.download = item.name.endsWith('.txt') ? item.name : `${item.name}.txt`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

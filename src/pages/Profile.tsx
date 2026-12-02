@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { changePassword } from '@/services/auth.service';
 import { GlassButton } from '@/components/ui/glass-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -209,8 +210,12 @@ export const ProfilePage: React.FC = () => {
   };
 
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentPass) {
+      toast.error('Vui lòng nhập mật khẩu hiện tại');
+      return;
+    }
     if (!newPass || newPass.length < 6) {
       toast.error('Mật khẩu mới phải có ít nhất 6 ký tự');
       return;
@@ -219,11 +224,16 @@ export const ProfilePage: React.FC = () => {
       toast.error('Mật khẩu xác nhận không khớp');
       return;
     }
-    cyberAudio.playAccessGranted();
-    toast.success('Đã cập nhật mật khẩu mới thành công');
-    setCurrentPass('');
-    setNewPass('');
-    setConfirmPass('');
+    try {
+      await changePassword(currentPass, newPass);
+      cyberAudio.playAccessGranted();
+      toast.success('Đã cập nhật mật khẩu mới thành công');
+      setCurrentPass('');
+      setNewPass('');
+      setConfirmPass('');
+    } catch (err: any) {
+      toast.error(err?.message || 'Không thể cập nhật mật khẩu');
+    }
   };
 
   return (
