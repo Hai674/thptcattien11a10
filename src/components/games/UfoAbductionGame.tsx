@@ -1,22 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { cyberAudio } from "@/utils/cyberAudio";
-import confetti from "canvas-confetti";
-import {
-  Zap,
-  Sparkles,
-  Target,
-  RotateCcw,
-  Radio,
-  Maximize2,
-  Minimize2,
-  UserX,
-  UserCheck,
-  CheckCircle2,
-  Users,
-  Flame,
-  Gauge,
-  HelpCircle,
-} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Maximize2, RotateCcw, Volume2, VolumeX, Users, HelpCircle } from "lucide-react";
 
 export interface UfoStudent {
   id: string;
@@ -31,977 +14,158 @@ interface UfoAbductionGameProps {
   className?: string;
 }
 
-export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
-  candidates,
-  onSelectWinner,
-  className = "",
-}) => {
-  // Cài đặt trò chơi
-  const [speedMode, setSpeedMode] = useState<"drama" | "fast">("drama");
-  const [pickCount, setPickCount] = useState<number>(1);
+const SPOTS = [
+  [8, 47], [19, 50], [31, 48], [45, 50], [59, 48], [72, 50], [86, 48], [96, 51],
+  [5, 65], [16, 68], [27, 63], [38, 70], [50, 65], [62, 69], [73, 64], [84, 69], [95, 65],
+  [10, 82], [21, 86], [32, 80], [44, 87], [55, 81], [67, 86], [78, 81], [90, 86],
+  [4, 95], [16, 98], [28, 94], [40, 99], [52, 94], [64, 98], [76, 94], [88, 98], [98, 94],
+] as const;
+const SHIRTS = ["#f1e8d1", "#e7d8c2", "#d8e6db", "#f4e4cc", "#e4d8ed", "#d3e2e8"];
+
+export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({ candidates, onSelectWinner, className = "" }) => {
   const [absentIds, setAbsentIds] = useState<string[]>([]);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [winner, setWinner] = useState<UfoStudent | null>(null);
+  const [phase, setPhase] = useState<"idle" | "scanning" | "abducting" | "captured">("idle");
+  const [progress, setProgress] = useState(0);
+  const [sound, setSound] = useState(true);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+  const available = candidates.filter((student) => !absentIds.includes(student.id));
 
-  // Tiến trình đĩa bay
-  const [phase, setPhase] = useState<
-    "idle" | "scanning" | "fake_lock" | "locked" | "abducting" | "captured"
-  >("idle");
-  const [targetStudent, setTargetStudent] = useState<UfoStudent | null>(null);
-  const [targetIndex, setTargetIndex] = useState<number>(0);
-  const [fakeStudent, setFakeStudent] = useState<UfoStudent | null>(null);
-  const [fakeIndex, setFakeIndex] = useState<number>(0);
-  const [currentScannedIdx, setCurrentScannedIdx] = useState<number>(0);
-  const [abductProgress, setAbductProgress] = useState<number>(0); // 0 to 100%
-  const [screenShake, setScreenShake] = useState<boolean>(false);
-  const [capturedBatch, setCapturedBatch] = useState<UfoStudent[]>([]);
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const studentCardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const animTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Danh sách học sinh khả dụng (loại trừ các bạn được đánh dấu vắng mặt)
-  const availableCandidates = candidates.filter((c) => !absentIds.includes(c.id));
-
-  // Dọn dẹp timer khi unmount
-  useEffect(() => {
-    return () => {
-      if (animTimerRef.current) clearTimeout(animTimerRef.current);
-    };
-  }, []);
-
-  // Theo dõi sự kiện thay đổi Fullscreen của trình duyệt
-  useEffect(() => {
-    const handleFsChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener("fullscreenchange", handleFsChange);
-    return () => document.removeEventListener("fullscreenchange", handleFsChange);
-  }, []);
-
-  // Tính tọa độ phần trăm của học sinh đang được soi hoặc bị hút so với khung chứa
-  const getStudentCoords = useCallback((idx: number) => {
-    const el = studentCardRefs.current[idx];
-    const container = containerRef.current;
-    if (!el || !container) return { x: 50, y: 80 };
-
-    const elRect = el.getBoundingClientRect();
-    const cRect = container.getBoundingClientRect();
-
-    const x = ((elRect.left + elRect.width / 2 - cRect.left) / cRect.width) * 100;
-    const y = ((elRect.top + elRect.height / 2 - cRect.top) / cRect.height) * 100;
-    return {
-      x: Math.max(6, Math.min(94, x)),
-      y: Math.max(30, Math.min(92, y)),
-    };
-  }, []);
-
-  // Đánh dấu học sinh vắng mặt / có mặt khi nhấp chuột
-  const handleToggleAbsent = (studentId: string) => {
-    if (phase !== "idle") return;
-    cyberAudio.playClick();
-    setAbsentIds((prev) =>
-      prev.includes(studentId)
-        ? prev.filter((id) => id !== studentId)
-        : [...prev, studentId]
-    );
-  };
-
-  // Bật/tắt chế độ toàn màn hình cho khung game (chiếu máy chiếu / Tivi)
-  const toggleFullscreen = useCallback(() => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  }, []);
-
-  // Bắt đầu quy trình quét và bắt cóc học sinh chuẩn SonicTech
-  const handleStartAbduction = useCallback(() => {
-    if (phase !== "idle" && phase !== "captured") return;
-    if (availableCandidates.length === 0) return;
-
-    // Chọn ngẫu nhiên bạn trúng từ danh sách khả dụng
-    const chosenStudent =
-      availableCandidates[Math.floor(Math.random() * availableCandidates.length)];
-    const chosenIndex = candidates.findIndex((c) => c.id === chosenStudent.id);
-
+  const start = () => {
+    if (phase !== "idle" || available.length === 0) return;
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    setWinner(chosen);
+    setProgress(0);
     setPhase("scanning");
-    setTargetStudent(null);
-    setFakeStudent(null);
-    setAbductProgress(0);
-    setScreenShake(false);
-    setCapturedBatch([]);
-
-    // Bắt đầu còi báo động không gian
-    cyberAudio.playSirenAlert();
-
-    // ================= CHẾ ĐỘ 1: NHANH (FAST) =================
-    if (speedMode === "fast") {
-      let ticks = 0;
-      const maxTicks = 8;
-      const scanInterval = setInterval(() => {
-        ticks++;
-        const randCandidate =
-          availableCandidates[Math.floor(Math.random() * availableCandidates.length)];
-        const randIdx = candidates.findIndex((c) => c.id === randCandidate.id);
-        setCurrentScannedIdx(randIdx);
-        cyberAudio.playTick();
-
-        if (ticks >= maxTicks) {
-          clearInterval(scanInterval);
-          // Khóa mục tiêu ngay
-          setPhase("locked");
-          setTargetStudent(chosenStudent);
-          setTargetIndex(chosenIndex);
-          setCurrentScannedIdx(chosenIndex);
-          cyberAudio.playTargetLock();
-
-          animTimerRef.current = setTimeout(() => {
-            setPhase("abducting");
-            setScreenShake(true);
-            cyberAudio.playUfoBeam();
-
-            let progress = 0;
-            const liftInterval = setInterval(() => {
-              progress += 4.5;
-              setAbductProgress(Math.min(100, progress));
-
-              if (progress >= 95) {
-                clearInterval(liftInterval);
-                setScreenShake(false);
-                setPhase("captured");
-                cyberAudio.playFanfare();
-
-                try {
-                  confetti({
-                    particleCount: 80,
-                    spread: 70,
-                    origin: { y: 0.25 },
-                    colors: ["#38bdf8", "#facc15", "#f43f5e", "#a855f7", "#ffffff"],
-                  });
-                } catch {}
-
-                animTimerRef.current = setTimeout(() => {
-                  onSelectWinner(chosenStudent);
-                }, 1000);
-              }
-            }, 30);
-          }, 400);
+    timers.current.push(window.setTimeout(() => {
+      setPhase("abducting");
+      let value = 0;
+      const lift = window.setInterval(() => {
+        value = Math.min(100, value + 2.5);
+        setProgress(value);
+        if (value >= 100) {
+          window.clearInterval(lift);
+          setPhase("captured");
+          timers.current.push(window.setTimeout(() => onSelectWinner(chosen), 650));
         }
-      }, 55);
-      return;
-    }
+      }, 45);
+    }, 1900));
+  };
 
-    // ================= CHẾ ĐỘ 2: KỊCH TÍNH (DRAMA CLONE CHUẨN SONICTECH) =================
-    // 1. Quét chậm dần tạo cảm giác thót tim
-    const totalTicks = 22;
-    let tickCount = 0;
-
-    // Chọn 1 bạn giả định để giả vờ nhắm nhầm (khác với bạn trúng thật)
-    const otherCandidates = availableCandidates.filter((c) => c.id !== chosenStudent.id);
-    const fakeChosen =
-      otherCandidates.length > 0
-        ? otherCandidates[Math.floor(Math.random() * otherCandidates.length)]
-        : chosenStudent;
-    const fakeChosenIdx = candidates.findIndex((c) => c.id === fakeChosen.id);
-
-    const runScanTick = () => {
-      tickCount++;
-
-      let nextIdx: number;
-      if (tickCount < totalTicks - 2) {
-        const rand =
-          availableCandidates[Math.floor(Math.random() * availableCandidates.length)];
-        nextIdx = candidates.findIndex((c) => c.id === rand.id);
-      } else {
-        // Nhắm vào bạn giả vờ trước
-        nextIdx = fakeChosenIdx;
-      }
-
-      setCurrentScannedIdx(nextIdx);
-
-      const targetCard = studentCardRefs.current[nextIdx];
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      }
-
-      if (tickCount % 2 === 0) {
-        cyberAudio.playHeartbeat();
-      } else {
-        cyberAudio.playTick();
-      }
-
-      if (tickCount < totalTicks) {
-        let delay = 65;
-        if (tickCount > 10) delay = 100;
-        if (tickCount > 15) delay = 180;
-        if (tickCount > 18) delay = 280;
-        if (tickCount > 20) delay = 420;
-
-        animTimerRef.current = setTimeout(runScanTick, delay);
-      } else {
-        // ================= BƯỚC 2: GIẢ VỜ NHẮM NHẦM (FAKE-OUT) =================
-        if (otherCandidates.length > 0) {
-          setPhase("fake_lock");
-          setFakeStudent(fakeChosen);
-          setFakeIndex(fakeChosenIdx);
-          setCurrentScannedIdx(fakeChosenIdx);
-          cyberAudio.playTick();
-
-          // Dừng lại 800ms làm bạn giả hốt hoảng
-          animTimerRef.current = setTimeout(() => {
-            // Giật nảy sang bạn trúng thật!
-            proceedToRealLock(chosenStudent, chosenIndex);
-          }, 850);
-        } else {
-          proceedToRealLock(chosenStudent, chosenIndex);
-        }
-      }
-    };
-
-    const proceedToRealLock = (realStudent: UfoStudent, realIndex: number) => {
-      // ================= BƯỚC 3: KHÓA MỤC TIÊU THẬT (TARGET LOCKED) =================
-      setPhase("locked");
-      setFakeStudent(null);
-      setTargetStudent(realStudent);
-      setTargetIndex(realIndex);
-      setCurrentScannedIdx(realIndex);
-      cyberAudio.playTargetLock();
-
-      const winnerCard = studentCardRefs.current[realIndex];
-      if (winnerCard) {
-        winnerCard.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-      }
-
-      // Giữ 900ms kịch tính cao trào
-      animTimerRef.current = setTimeout(() => {
-        // ================= BƯỚC 4: HÚT LÊN ĐĨA BAY (ABDUCTION) =================
-        setPhase("abducting");
-        setScreenShake(true);
-        cyberAudio.playUfoBeam();
-
-        let progress = 0;
-        const liftInterval = setInterval(() => {
-          progress += 2.2;
-          setAbductProgress(Math.min(100, progress));
-
-          if (progress >= 95) {
-            clearInterval(liftInterval);
-            setScreenShake(false);
-            setPhase("captured");
-            cyberAudio.playFanfare();
-
-            try {
-              confetti({
-                particleCount: 100,
-                spread: 80,
-                origin: { y: 0.28 },
-                colors: ["#38bdf8", "#facc15", "#f43f5e", "#a855f7", "#ffffff"],
-              });
-            } catch {}
-
-            // Mở modal vinh danh kết quả
-            animTimerRef.current = setTimeout(() => {
-              onSelectWinner(realStudent);
-            }, 1200);
-          }
-        }, 36);
-      }, 950);
-    };
-
-    runScanTick();
-  }, [availableCandidates, candidates, phase, speedMode, onSelectWinner]);
-
-  // Phím tắt bàn phím tiện lợi (Space để gọi trả bài, F để toàn màn hình)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        handleStartAbduction();
-      } else if (e.code === "KeyF") {
-        e.preventDefault();
-        toggleFullscreen();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleStartAbduction, toggleFullscreen]);
-
-  const handleReset = () => {
-    if (animTimerRef.current) clearTimeout(animTimerRef.current);
+  const reset = () => {
+    timers.current.forEach(window.clearTimeout);
+    timers.current = [];
+    setWinner(null);
+    setProgress(0);
     setPhase("idle");
-    setTargetStudent(null);
-    setFakeStudent(null);
-    setAbductProgress(0);
-    setScreenShake(false);
-    setCapturedBatch([]);
   };
 
-  const handleClearAbsents = () => {
-    setAbsentIds([]);
-    cyberAudio.playClick();
+  const toggleFullscreen = () => {
+    if (!stageRef.current) return;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void stageRef.current.requestFullscreen?.();
   };
-
-  // Xác định tọa độ mục tiêu đang được chiếu sáng
-  const activeStudentIdx =
-    phase === "fake_lock"
-      ? fakeIndex
-      : targetStudent
-      ? targetIndex
-      : currentScannedIdx;
-  const activeStudent = candidates[activeStudentIdx] || candidates[0];
-  const targetPos = getStudentCoords(activeStudentIdx);
-
-  // Đĩa bay UFO bay lượn trên cao bám theo tọa độ học sinh bị soi
-  const ufoX = Math.max(20, Math.min(80, targetPos.x));
-  const ufoY = 13;
-
-  // Tọa độ người đang bay lơ lửng từ mặt đất lên tâm UFO
-  const flyingX = targetPos.x + (ufoX - targetPos.x) * (abductProgress / 100);
-  const flyingY = targetPos.y + (ufoY - targetPos.y) * (abductProgress / 100);
 
   return (
-    <div
-      className={`w-full max-w-4xl mx-auto flex flex-col items-center space-y-3 sm:space-y-4 select-none ${className}`}
-    >
-      {/* ================= 1. THANH ĐIỀU KHIỂN CHUẨN SONICTECH ================= */}
-      <div className="w-full p-2.5 sm:p-3 rounded-2xl bg-slate-950/85 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3 text-xs backdrop-blur-md shadow-xl">
-        {/* Nhóm trái: Số bạn gọi & Chế độ Kịch tính/Nhanh */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Bộ chọn số bạn gọi cùng lúc (− / +) */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-[11px] text-slate-400 font-medium">Số bạn:</span>
-            <button
-              type="button"
-              disabled={phase !== "idle" && phase !== "captured" || pickCount <= 1}
-              onClick={() => {
-                cyberAudio.playClick();
-                setPickCount((prev) => Math.max(1, prev - 1));
-              }}
-              className="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold active:scale-90 transition-all disabled:opacity-40"
-            >
-              −
-            </button>
-            <span className="font-mono font-bold text-amber-300 px-1 min-w-[16px] text-center">
-              {pickCount}
-            </span>
-            <button
-              type="button"
-              disabled={
-                phase !== "idle" && phase !== "captured" ||
-                pickCount >= Math.min(5, availableCandidates.length)
-              }
-              onClick={() => {
-                cyberAudio.playClick();
-                setPickCount((prev) => Math.min(5, Math.min(availableCandidates.length, prev + 1)));
-              }}
-              className="w-5 h-5 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold active:scale-90 transition-all disabled:opacity-40"
-            >
-              +
-            </button>
-          </div>
-
-          {/* Nút chuyển chế độ: Kịch tính / Nhanh */}
-          <div className="flex items-center gap-1 p-0.5 rounded-xl bg-white/[0.04] border border-white/10">
-            <button
-              type="button"
-              disabled={phase !== "idle" && phase !== "captured"}
-              onClick={() => {
-                cyberAudio.playClick();
-                setSpeedMode("drama");
-              }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${
-                speedMode === "drama"
-                  ? "bg-purple-600 text-white shadow"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <Flame className="w-3 h-3 text-amber-400" />
-              <span>Kịch tính</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={phase !== "idle" && phase !== "captured"}
-              onClick={() => {
-                cyberAudio.playClick();
-                setSpeedMode("fast");
-              }}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${
-                speedMode === "fast"
-                  ? "bg-cyan-600 text-white shadow"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <Gauge className="w-3 h-3 text-cyan-300" />
-              <span>Nhanh</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Nhóm phải: Sĩ số, Báo vắng, Toàn màn hình & Phím tắt */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px]">
-          {/* Thông tin sĩ số khả dụng */}
-          <div className="flex items-center gap-1.5 font-mono text-slate-300">
-            <Users className="w-3.5 h-3.5 text-blue-400" />
-            <span>
-              Sẵn sàng: <strong className="text-white">{availableCandidates.length}</strong>/
-              {candidates.length}
-            </span>
-          </div>
-
-          {/* Nút reset vắng nếu có bạn bị đánh dấu vắng */}
-          {absentIds.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClearAbsents}
-              className="px-2 py-0.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-300 hover:bg-rose-900/60 text-[10px] flex items-center gap-1 transition-all"
-              title="Khôi phục tất cả bạn vắng mặt"
-            >
-              <UserCheck className="w-3 h-3 text-emerald-400" />
-              <span>Bỏ {absentIds.length} bạn vắng</span>
-            </button>
-          )}
-
-          {/* Nút Toàn màn hình (Fullscreen) */}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 flex items-center gap-1 transition-all"
-            title="Bật/Tắt Toàn màn hình chiếu Tivi (Phím F)"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-3.5 h-3.5 text-amber-400" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
-            )}
-            <span className="hidden sm:inline font-mono text-[10px]">Toàn màn hình [F]</span>
-          </button>
-        </div>
+    <div className={`w-full max-w-6xl mx-auto overflow-hidden rounded-2xl bg-[#f7f7ee] text-[#42634b] shadow-2xl ${className}`}>
+      <style>{`
+        @keyframes snow-fall { from { transform: translateY(-30px); } to { transform: translateY(1220px); } }
+        @keyframes lamp-glow { 50% { opacity: .45; } }
+        @keyframes ufo-hover { 50% { translate: 0 -7px; } }
+        @keyframes beam-pulse { 50% { opacity: .58; } }
+        @keyframes walk { 50% { transform: translateY(-3px); } }
+        .ufo-snow { animation: snow-fall linear infinite; }
+        .ufo-student { transition: left 2s cubic-bezier(.45,.02,.22,1), top 2s cubic-bezier(.45,.02,.22,1), transform 2s ease, opacity 2s ease; }
+      `}</style>
+      <div className="flex items-center justify-between gap-3 border-b border-[#e4e6d8] px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-2 font-extrabold tracking-wide"><span className="text-2xl">🛸</span><span>UFO GỌI TÊN</span></div>
+        <div className="rounded-xl border border-[#d6dfc9] bg-white/70 px-4 py-2 font-bold">🇻🇳 VI</div>
+        <span className="hidden text-sm font-bold text-[#91a08e] sm:block">LỚP 11A10</span>
       </div>
 
-      {/* ================= 2. SÂN KHẤU BẦU TRỜI ĐÊM & ĐĨA BAY UFO ================= */}
-      <div
-        ref={containerRef}
-        className={`relative w-full h-[520px] sm:h-[580px] rounded-3xl overflow-hidden border border-indigo-500/40 shadow-[0_25px_60px_rgba(0,0,0,0.95)] bg-gradient-to-b from-[#030617] via-[#080d26] to-[#040614] flex flex-col justify-between ${
-          screenShake ? "animate-[wiggle_0.15s_ease-in-out_infinite]" : ""
-        }`}
-      >
-        {/* Bầu trời ngàn sao lung linh */}
-        <div className="absolute inset-0 pointer-events-none opacity-70">
-          <div className="absolute top-8 left-12 w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-          <div className="absolute top-20 right-28 w-1 h-1 rounded-full bg-cyan-300 animate-pulse" />
-          <div className="absolute top-36 left-1/4 w-1.5 h-1.5 rounded-full bg-amber-200 animate-ping" />
-          <div className="absolute top-16 right-1/3 w-1 h-1 rounded-full bg-purple-300 animate-pulse" />
-          <div className="absolute top-32 right-12 w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+      <div ref={stageRef} className="relative isolate h-[min(76vh,920px)] min-h-[590px] overflow-hidden bg-[#182746] sm:min-h-[680px]">
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="night-sky" x2="0" y2="1"><stop stopColor="#17264d"/><stop offset=".62" stopColor="#566b91"/><stop offset="1" stopColor="#a9b5b4"/></linearGradient>
+            <linearGradient id="school-wall" x2="0" y2="1"><stop stopColor="#e5d7c3"/><stop offset="1" stopColor="#b8aa96"/></linearGradient>
+            <linearGradient id="road" x2="0" y2="1"><stop stopColor="#777e80"/><stop offset="1" stopColor="#444d58"/></linearGradient>
+            <radialGradient id="window-light"><stop stopColor="#ffe9a3"/><stop offset="1" stopColor="#e9a94f"/></radialGradient>
+            <linearGradient id="beam" x2="0" y2="1"><stop stopColor="#fff9bb" stopOpacity=".72"/><stop offset="1" stopColor="#e4f3ff" stopOpacity=".05"/></linearGradient>
+          </defs>
+          <rect width="900" height="1200" fill="url(#night-sky)"/>
+          {Array.from({ length: 75 }, (_, i) => <circle key={i} cx={(i * 127 + 41) % 900} cy={(i * 83 + 17) % 430} r={i % 5 === 0 ? 3 : 1.7} fill="#fff" opacity={i % 3 === 0 ? ".8" : ".48"}/>) }
+          <path d="M0 465 100 380 205 444 305 365 420 450 520 374 640 444 760 366 900 455V620H0Z" fill="#34466d" opacity=".8"/>
+          <path d="M0 560 130 455 220 510 350 430 470 530 620 440 770 525 900 440V700H0Z" fill="#536584" opacity=".75"/>
+          {/* Christmas school and neighboring shop fronts */}
+          <path d="M0 680 160 604 160 1080H0Z" fill="#b2a593"/><path d="M0 680 160 604 160 674 0 750Z" fill="#7f253b"/>
+          <path d="M740 615 900 680V1080H740Z" fill="#b5a895"/><path d="m740 615 160 65v70l-160-62Z" fill="#7c2638"/>
+          <path d="M140 550 450 438 760 550V1080H140Z" fill="url(#school-wall)" stroke="#d5c7b3" strokeWidth="9"/>
+          <path d="m112 558 338-144 338 144-17 26-321-120-321 120Z" fill="#6e2539" stroke="#d8dfe3" strokeWidth="12" strokeLinejoin="round"/>
+          <path d="M381 500 450 420l69 80" fill="none" stroke="#f3eee1" strokeWidth="13" strokeLinecap="round"/>
+          <rect x="402" y="479" width="96" height="100" rx="8" fill="url(#window-light)" stroke="#765c4d" strokeWidth="8"/><path d="M450 483v92m-44-48h88" stroke="#775947" strokeWidth="7"/>
+          {[190,300,600,710].map((x) => <g key={x}><rect x={x} y="645" width="74" height="108" rx="7" fill="url(#window-light)" stroke="#6e5147" strokeWidth="8"/><path d={`M${x+37} 650v98m-33-49h66`} stroke="#765947" strokeWidth="6"/></g>)}
+          <rect x="260" y="790" width="380" height="102" rx="7" fill="#81283d" stroke="#eee3d0" strokeWidth="8"/><text x="450" y="850" textAnchor="middle" fill="#f2e7dc" fontSize="36" fontWeight="800" fontFamily="sans-serif">GIÁNG SINH AN LÀNH</text><text x="450" y="878" textAnchor="middle" fill="#e6d6c9" fontSize="15" fontWeight="700">PHỐ TUYẾT ĐÊM NOEL</text>
+          <path d="M0 940H900V1200H0Z" fill="url(#road)"/><path d="M0 958H900M0 1080H900" stroke="#c6c6bd" strokeWidth="8" opacity=".55"/>
+          <path d="M0 1030H900" stroke="#ede7dc" strokeWidth="2" opacity=".5"/><path d="M70 1200 250 940m120 260 40-260m160 260-15-260m175 260-105-260m205 260-190-260" stroke="#d4d0c8" strokeWidth="2" opacity=".4"/>
+          {/* Christmas lights */}
+          <path d="M120 603Q450 652 780 603" fill="none" stroke="#2d5a50" strokeWidth="9"/>
+          {Array.from({ length: 19 }, (_, i) => <circle key={i} cx={130 + i * 35} cy={613 + Math.sin(i / 18 * Math.PI) * 31} r="5" fill={["#f9d667", "#d45c59", "#79c8df", "#f7f1cf"][i % 4]} />)}
+          {/* Trees and street lamps */}
+          {[85,815].map((x) => <g key={x}><path d={`M${x} 710v300`} stroke="#313d3b" strokeWidth="13"/><path d={`M${x-32} 760h64`} stroke="#313d3b" strokeWidth="12"/><circle cx={x} cy="750" r="22" fill="#e3dbbd" opacity=".22"/></g>)}
+          {[240,660].map((x) => <g key={x}><path d={`M${x} 908  ${x-36} 975h72Z`} fill="#176454"/><path d={`M${x} 930 ${x-28} 982h56Z`} fill="#20745d"/><circle cx={x} cy="927" r="5" fill="#f3d16b"/><circle cx={x-18} cy="954" r="4" fill="#cf4c59"/><circle cx={x+19} cy="957" r="4" fill="#f3d16b"/><path d={`M${x} 975v24`} stroke="#5d4739" strokeWidth="8"/></g>)}
+          {/* parked scooters, kept as simple silhouettes */}
+          {[110,330,545,755].map((x) => <g key={x} opacity=".86"><circle cx={x} cy="1010" r="16" fill="#29383b"/><circle cx={x+67} cy="1010" r="16" fill="#29383b"/><path d={`M${x} 1008h30l16-30h27l14 30h-20`} fill="none" stroke="#d6c7a8" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/></g>)}
+        </svg>
+
+        <div className="absolute inset-0 pointer-events-none">
+          {Array.from({ length: 28 }, (_, i) => <i key={i} className="ufo-snow absolute h-1.5 w-1.5 rounded-full bg-white/80" style={{ left: `${(i * 37 + 8) % 100}%`, top: `${(i * 43) % 90}%`, animationDuration: `${5 + (i % 6)}s`, animationDelay: `${-(i % 8)}s` }}/>) }
         </div>
 
-        {/* Thanh trạng thái bay của đĩa bay (HUD Top Bar) */}
-        <div className="relative z-20 px-4 pt-3 flex items-center justify-between text-[11px] font-mono">
-          <div className="flex items-center gap-2">
-            <Radio
-              className={`w-4 h-4 ${
-                phase === "scanning"
-                  ? "text-cyan-400 animate-spin"
-                  : phase === "locked"
-                  ? "text-rose-400 animate-ping"
-                  : "text-purple-400"
-              }`}
-            />
-            <span className="text-slate-300 font-bold hidden sm:inline">
-              ĐĨA BAY TRẢ BÀI 11A10
-            </span>
-          </div>
-
-          <div
-            className={`font-bold uppercase tracking-wider text-[11px] sm:text-xs transition-all ${
-              phase === "scanning"
-                ? "text-cyan-400 animate-pulse"
-                : phase === "fake_lock"
-                ? "text-amber-400 animate-bounce"
-                : phase === "locked"
-                ? "text-rose-400 animate-bounce font-black"
-                : phase === "abducting"
-                ? "text-purple-400 animate-pulse font-black"
-                : phase === "captured"
-                ? "text-emerald-400 font-black"
-                : "text-slate-400 font-medium"
-            }`}
-          >
-            {phase === "scanning"
-              ? "⚡ Đang quét đám đông..."
-              : phase === "fake_lock"
-              ? "🤔 Ơ kìa nhắm bạn này à?!"
-              : phase === "locked"
-              ? "🎯 ĐÃ KHÓA MỤC TIÊU THẬT!"
-              : phase === "abducting"
-              ? "🛸 ĐANG HÚT LÊN ĐĨA BAY..."
-              : phase === "captured"
-              ? "🛸 ĐÃ BẮT VÀO ĐĨA BAY!"
-              : "SẴN SÀNG GỌI TRẢ BÀI"}
+        <div className="absolute left-1/2 top-[5%] z-20 -translate-x-1/2 rounded-2xl border border-white/80 bg-[#f9faef]/90 px-5 py-4 shadow-xl backdrop-blur-md sm:px-7">
+          <div className="mb-3 whitespace-nowrap text-center text-sm font-bold text-[#60745d] sm:text-lg">✦ &nbsp;{phase === "idle" ? "Lớp mẫu đã sẵn sàng. Chờ UFO thôi!" : phase === "scanning" ? "UFO đang quét tìm mục tiêu…" : phase === "abducting" ? "UFO đang đưa bạn lên tàu!" : "Đã chọn xong!"}</div>
+          <div className="flex items-center justify-center gap-5 sm:gap-9">
+            <span className="rounded-xl bg-[#edf4e5] px-4 py-2 font-bold">{available.length} người</span>
+            <Users className="h-7 w-7"/><button type="button" title="Âm thanh" onClick={() => setSound(!sound)} className="rounded-lg p-1 hover:bg-black/5">{sound ? <Volume2 className="h-7 w-7"/> : <VolumeX className="h-7 w-7"/>}</button>
           </div>
         </div>
 
-        {/* ================= ĐĨA BAY UFO KIM LOẠI HOẠT HỌA DI CHUYỂN TRÊN CAO ================= */}
-        <div
-          className="absolute z-30 pointer-events-none transition-all duration-300 ease-out flex flex-col items-center"
-          style={{
-            left: `${ufoX}%`,
-            top: `${ufoY}%`,
-            transform: `translate(-50%, -50%) ${
-              phase === "scanning"
-                ? "rotate(4deg) scale(1.05)"
-                : phase === "locked"
-                ? "scale(1.12)"
-                : phase === "abducting"
-                ? "scale(1.15)"
-                : "scale(1)"
-            }`,
-          }}
-        >
-          {/* Đĩa bay UFO chi tiết */}
-          <svg
-            width="160"
-            height="76"
-            viewBox="0 0 160 76"
-            fill="none"
-            className="filter drop-shadow-[0_12px_28px_rgba(56,189,248,0.7)]"
-          >
-            {/* Buồng lái vòm kính trong suốt */}
-            <ellipse
-              cx="80"
-              cy="30"
-              rx="30"
-              ry="22"
-              fill="url(#ufoCockpit)"
-              stroke="#38bdf8"
-              strokeWidth="1.5"
-            />
-            {/* Alien tí hon lái đĩa bay ngộ nghĩnh */}
-            <circle cx="80" cy="27" r="9" fill="#4ade80" />
-            <ellipse cx="76" cy="26" rx="2.2" ry="3.5" fill="#0f172a" />
-            <ellipse cx="84" cy="26" rx="2.2" ry="3.5" fill="#0f172a" />
-            <path d="M78 32Q80 34 82 32" stroke="#0f172a" strokeWidth="1.2" strokeLinecap="round" />
-
-            {/* Thân đĩa bay kim loại Titanium */}
-            <ellipse cx="80" cy="48" rx="74" ry="18" fill="url(#ufoBody)" stroke="#cbd5e1" strokeWidth="1" />
-            {/* Vành phát quang dưới thân */}
-            <ellipse
-              cx="80"
-              cy="52"
-              rx="54"
-              ry="10"
-              fill="#090d16"
-              stroke={phase === "locked" ? "#f43f5e" : "rgba(245,158,11,0.8)"}
-              strokeWidth="1.5"
-            />
-
-            {/* Dàn đèn LED neon đuổi quanh đĩa bay */}
-            <circle cx="20" cy="48" r="3.5" fill="#38bdf8" className="animate-pulse" />
-            <circle cx="48" cy="54" r="3.5" fill="#facc15" className="animate-ping" />
-            <circle
-              cx="80"
-              cy="56"
-              r="4.5"
-              fill={phase === "locked" ? "#f43f5e" : "#38bdf8"}
-              className="animate-pulse"
-            />
-            <circle cx="112" cy="54" r="3.5" fill="#facc15" className="animate-ping" />
-            <circle cx="140" cy="48" r="3.5" fill="#38bdf8" className="animate-pulse" />
-
-            <defs>
-              <linearGradient id="ufoCockpit" x1="80" y1="8" x2="80" y2="52" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#bae6fd" stopOpacity="0.9" />
-                <stop offset="1" stopColor="#0284c7" stopOpacity="0.95" />
-              </linearGradient>
-              <linearGradient id="ufoBody" x1="6" y1="48" x2="154" y2="48" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#475569" />
-                <stop offset="0.5" stopColor="#94a3b8" />
-                <stop offset="1" stopColor="#1e293b" />
-              </linearGradient>
-            </defs>
+        {phase !== "idle" && winner && <div className="absolute inset-x-0 top-[15%] z-10 mx-auto h-[65%] w-[30%] origin-top" style={{ background: "linear-gradient(180deg,rgba(255,251,190,.7),rgba(226,240,255,.16) 80%,transparent)", clipPath: "polygon(38% 0,62% 0,100% 100%,0 100%)", animation: "beam-pulse 1.1s ease-in-out infinite" }} />}
+        <div className="absolute left-1/2 top-[12%] z-30 -translate-x-1/2" style={{ animation: "ufo-hover 2.2s ease-in-out infinite" }}>
+          <svg width="150" height="75" viewBox="0 0 150 75" aria-label="UFO">
+            <ellipse cx="75" cy="43" rx="70" ry="19" fill="#87999a" stroke="#e1e9d8" strokeWidth="4"/><ellipse cx="75" cy="35" rx="34" ry="25" fill="#b9dbe0" stroke="#e9f4e8" strokeWidth="4"/><ellipse cx="75" cy="34" rx="20" ry="16" fill="#526e70"/><circle cx="68" cy="32" r="3" fill="#f6e8ac"/><circle cx="81" cy="32" r="3" fill="#f6e8ac"/>{[20,45,75,105,130].map((x) => <circle key={x} cx={x} cy="49" r="3" fill="#f5dc82"/>)}
           </svg>
-
-          {/* Cửa xả năng lượng dưới bụng đĩa bay */}
-          <div
-            className={`w-12 h-3 rounded-full transition-all duration-200 ${
-              phase === "abducting" || phase === "locked"
-                ? "bg-cyan-300 shadow-[0_0_35px_#38bdf8] scale-125 animate-pulse"
-                : "bg-slate-700"
-            }`}
-          />
         </div>
 
-        {/* ================= TIA SÁNG TRACTOR BEAM CHIẾU XUỐNG HỌC SINH ================= */}
-        {phase !== "idle" && (
-          <svg className="absolute inset-0 w-full h-full pointer-events-none z-10">
-            <defs>
-              {/* Tia quét xanh dương */}
-              <linearGradient
-                id="scanBeamGrad"
-                x1={`${ufoX}%`}
-                y1={`${ufoY + 5}%`}
-                x2={`${targetPos.x}%`}
-                y2={`${targetPos.y}%`}
-              >
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
-                <stop offset="60%" stopColor="#06b6d4" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.05" />
-              </linearGradient>
-              {/* Tia giả vờ nhắm vàng cam */}
-              <linearGradient
-                id="fakeBeamGrad"
-                x1={`${ufoX}%`}
-                y1={`${ufoY + 5}%`}
-                x2={`${targetPos.x}%`}
-                y2={`${targetPos.y}%`}
-              >
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.9" />
-                <stop offset="60%" stopColor="#f59e0b" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#d97706" stopOpacity="0.05" />
-              </linearGradient>
-              {/* Tia khóa đỏ rực */}
-              <linearGradient
-                id="lockBeamGrad"
-                x1={`${ufoX}%`}
-                y1={`${ufoY + 5}%`}
-                x2={`${targetPos.x}%`}
-                y2={`${targetPos.y}%`}
-              >
-                <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.95" />
-                <stop offset="60%" stopColor="#e11d48" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.1" />
-              </linearGradient>
-              {/* Tia hút siêu năng lượng */}
-              <linearGradient
-                id="abductBeamGrad"
-                x1={`${ufoX}%`}
-                y1={`${ufoY + 5}%`}
-                x2={`${targetPos.x}%`}
-                y2={`${targetPos.y}%`}
-              >
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-                <stop offset="30%" stopColor="#67e8f9" stopOpacity="0.85" />
-                <stop offset="70%" stopColor="#facc15" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-
-            {/* Chùm nón ánh sáng Tractor Beam */}
-            <polygon
-              points={`
-                calc(${ufoX}% - 18px), calc(${ufoY}% + 28px) 
-                calc(${ufoX}% + 18px), calc(${ufoY}% + 28px) 
-                ${targetPos.x + 5}%, ${targetPos.y}% 
-                ${targetPos.x - 5}%, ${targetPos.y}%
-              `}
-              fill={
-                phase === "fake_lock"
-                  ? "url(#fakeBeamGrad)"
-                  : phase === "locked"
-                  ? "url(#lockBeamGrad)"
-                  : phase === "abducting" || phase === "captured"
-                  ? "url(#abductBeamGrad)"
-                  : "url(#scanBeamGrad)"
-              }
-              className="transition-all duration-150"
-              style={{
-                filter:
-                  phase === "abducting"
-                    ? "drop-shadow(0 0 30px rgba(56,189,248,0.95))"
-                    : phase === "locked"
-                    ? "drop-shadow(0 0 20px rgba(244,63,94,0.8))"
-                    : "drop-shadow(0 0 15px rgba(6,182,212,0.6))",
-              }}
-            />
-          </svg>
-        )}
-
-        {/* Khối đệm trên cao cho UFO lượn */}
-        <div className="w-full h-24 sm:h-28 shrink-0" />
-
-        {/* ================= SÂN TRƯỜNG HIỂN THỊ ĐẦY ĐỦ HỌC SINH 11A10 ================= */}
-        <div className="relative w-full flex-1 z-20 flex flex-col justify-end px-3 sm:px-6 pb-3 overflow-hidden">
-          {/* Lớp nền sân gạch trường học neon */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/90 to-transparent pointer-events-none" />
-          <div className="absolute bottom-0 inset-x-0 h-24 border-t border-cyan-500/30 bg-[linear-gradient(to_right,rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:32px_20px] pointer-events-none" />
-
-          {/* Tiêu đề khu vực tập trung & Hướng dẫn nhấp báo vắng */}
-          <div className="relative z-10 flex items-center justify-between pb-2 text-[10px] sm:text-[11px] font-mono text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              SÂN TRƯỜNG 11A10 (Nhấp vào học sinh để báo vắng)
-            </span>
-            <span>
-              {phase === "locked" || phase === "abducting" ? (
-                <strong className="text-rose-400">ĐÃ KHÓA: {activeStudent?.fullName}</strong>
-              ) : phase === "fake_lock" ? (
-                <strong className="text-amber-400">NHẮM: {activeStudent?.fullName}?</strong>
-              ) : phase === "scanning" ? (
-                <span className="text-cyan-300">ĐANG QUÉT MẶT ĐẤT...</span>
-              ) : (
-                "SẴN SÀNG"
-              )}
-            </span>
-          </div>
-
-          {/* VÙNG CHỨA TẤT CẢ HỌC SINH (HỖ TRỢ CUỘN MƯỢT NẾU LỚP ĐÔNG) */}
-          <div className="relative z-10 w-full max-h-[310px] sm:max-h-[350px] overflow-y-auto overflow-x-hidden pr-1 scrollbar-thin scrollbar-thumb-cyan-500/30">
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-2.5 pb-2">
-              {candidates.map((st, idx) => {
-                const isAbsent = absentIds.includes(st.id);
-                const isCurrentScanned = idx === activeStudentIdx;
-                const isFakeLocked = fakeStudent?.id === st.id;
-                const isWinnerLocked = targetStudent?.id === st.id;
-                const isFlying =
-                  isWinnerLocked && (phase === "abducting" || phase === "captured");
-                const shortName = st.fullName.split(" ").slice(-2).join(" ");
-
-                return (
-                  <div
-                    key={st.id}
-                    ref={(el) => (studentCardRefs.current[idx] = el)}
-                    onClick={() => handleToggleAbsent(st.id)}
-                    className={`relative flex flex-col items-center justify-between p-1.5 rounded-xl border transition-all duration-150 cursor-pointer ${
-                      isFlying
-                        ? "opacity-20 scale-90 border-dashed border-cyan-500/40"
-                        : isWinnerLocked
-                        ? "bg-rose-950/95 border-rose-400 shadow-[0_0_25px_#f43f5e] scale-110 z-20 ring-2 ring-rose-400"
-                        : isFakeLocked
-                        ? "bg-amber-950/95 border-amber-400 shadow-[0_0_20px_#f59e0b] scale-105 z-15"
-                        : isCurrentScanned && phase === "scanning"
-                        ? "bg-cyan-950/90 border-cyan-400 shadow-[0_0_15px_#06b6d4] scale-105 z-10"
-                        : isAbsent
-                        ? "bg-slate-950/40 border-dashed border-rose-500/30 opacity-35 hover:opacity-60"
-                        : "bg-slate-900/70 border-white/10 hover:border-cyan-400/50 opacity-85 hover:opacity-100 hover:scale-[1.02]"
-                    }`}
-                    title={
-                      isAbsent
-                        ? `${st.fullName} (Đang vắng - Nhấp để bỏ vắng)`
-                        : `${st.fullName} (Nhấp để báo vắng)`
-                    }
-                  >
-                    {/* Bong bóng biểu cảm khi bị fake lock */}
-                    {isFakeLocked && phase === "fake_lock" && (
-                      <div className="absolute -top-7 z-30 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] shadow-lg animate-bounce whitespace-nowrap border border-white/40">
-                        Ơ kìa mình hả?! 😰
-                      </div>
-                    )}
-
-                    {/* Bong bóng hoảng hốt khi bị khóa thật */}
-                    {isWinnerLocked && phase === "locked" && (
-                      <div className="absolute -top-7 z-30 px-2 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px] shadow-lg animate-bounce whitespace-nowrap border border-white/40">
-                        Thôi xong tớ rồi! 😱
-                      </div>
-                    )}
-
-                    {/* Huy hiệu VẮNG nếu giáo viên đánh dấu vắng */}
-                    {isAbsent && (
-                      <div className="absolute top-1 right-1 z-10 px-1 py-0.2 rounded bg-rose-600/80 text-[8px] font-mono font-bold text-white leading-tight">
-                        VẮNG
-                      </div>
-                    )}
-
-                    {/* STT học sinh */}
-                    <span
-                      className={`text-[9px] font-mono font-bold leading-none ${
-                        isWinnerLocked
-                          ? "text-rose-300"
-                          : isFakeLocked
-                          ? "text-amber-300"
-                          : isCurrentScanned && phase === "scanning"
-                          ? "text-cyan-300"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      #{String(idx + 1).padStart(2, "0")}
-                    </span>
-
-                    {/* Hình nhân vật Chibi học sinh 11A10 mini */}
-                    <div className="my-1 relative">
-                      <svg width="34" height="42" viewBox="0 0 34 42" fill="none">
-                        {/* Ba lô học sinh */}
-                        <rect x="5" y="16" width="6" height="14" rx="2" fill="#f97316" />
-                        <rect x="23" y="16" width="6" height="14" rx="2" fill="#f97316" />
-                        {/* Quần tây xanh đen */}
-                        <rect x="10" y="28" width="5" height="10" rx="1.5" fill="#1e293b" />
-                        <rect x="19" y="28" width="5" height="10" rx="1.5" fill="#1e293b" />
-                        <circle cx="12" cy="39" r="2.5" fill="#ffffff" />
-                        <circle cx="22" cy="39" r="2.5" fill="#ffffff" />
-                        {/* Áo sơ mi trắng đồng phục */}
-                        <rect
-                          x="9"
-                          y="15"
-                          width="16"
-                          height="15"
-                          rx="3"
-                          fill="#ffffff"
-                          stroke="#cbd5e1"
-                          strokeWidth="0.8"
-                        />
-                        {/* Cà vạt xanh navy */}
-                        <path d="M17 17L15.5 24L17 26L18.5 24Z" fill="#2563eb" />
-                        {/* Tay áo */}
-                        <rect x="6" y="16" width="4" height="9" rx="1" fill="#ffffff" />
-                        <rect x="24" y="16" width="4" height="9" rx="1" fill="#ffffff" />
-                        {/* Đầu & Mặt học sinh */}
-                        <circle cx="17" cy="9" r="7" fill="#ffedd5" stroke="#fed7aa" strokeWidth="0.8" />
-                        {/* Mái tóc */}
-                        <path
-                          d="M10 8C10 4 13 2 17 2C21 2 24 4 24 8C22 6 19 6 17 6C15 6 12 6 10 8Z"
-                          fill="#1e1b4b"
-                        />
-                        {/* Mắt biểu cảm */}
-                        {isWinnerLocked || isFakeLocked || (isCurrentScanned && phase === "scanning") ? (
-                          <g>
-                            <circle cx="15" cy="8.5" r="1.3" fill="#0f172a" />
-                            <circle cx="19" cy="8.5" r="1.3" fill="#0f172a" />
-                            <circle cx="22" cy="5" r="1" fill="#38bdf8" />
-                          </g>
-                        ) : (
-                          <g>
-                            <circle cx="15" cy="8.5" r="1" fill="#0f172a" />
-                            <circle cx="19" cy="8.5" r="1" fill="#0f172a" />
-                          </g>
-                        )}
-                      </svg>
-                    </div>
-
-                    {/* Tên học sinh */}
-                    <span
-                      className={`text-[10px] font-bold truncate max-w-full leading-tight text-center ${
-                        isWinnerLocked
-                          ? "text-amber-300 font-black"
-                          : isFakeLocked
-                          ? "text-amber-200"
-                          : isCurrentScanned && phase === "scanning"
-                          ? "text-cyan-200"
-                          : isAbsent
-                          ? "text-slate-500 line-through"
-                          : "text-slate-200"
-                      }`}
-                    >
-                      {shortName}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* ================= NHÂN VẬT HỌC SINH THỰC SỰ ĐANG BAY LƠ LỬNG LÊN UFO ================= */}
-        {targetStudent && (phase === "abducting" || phase === "captured") && (
-          <div
-            className="absolute z-40 pointer-events-none transition-all duration-75 flex flex-col items-center"
-            style={{
-              left: `${flyingX}%`,
-              top: `${flyingY}%`,
-              transform: `translate(-50%, -50%) scale(${
-                phase === "captured"
-                  ? 0.15
-                  : 1 + Math.sin((abductProgress / 100) * Math.PI) * 0.5
-              })`,
-              opacity: phase === "captured" ? 0 : 1,
-            }}
-          >
-            {/* Bong bóng kêu cứu hốt hoảng */}
-            <div className="px-2.5 py-1 rounded-full bg-rose-600 text-white font-black text-xs shadow-xl animate-bounce flex items-center gap-1 border border-white/40 mb-1">
-              <span>Aaaaa cứu tớ với! 😱</span>
-            </div>
-
-            {/* Vòng hào quang chống trọng lực xoáy quanh người */}
-            <div className="absolute inset-0 rounded-full border-2 border-cyan-300 shadow-[0_0_30px_#38bdf8] animate-ping pointer-events-none" />
-
-            {/* Hình thể học sinh phóng to chân thực vẫy vùng trên không */}
-            <svg
-              width="68"
-              height="88"
-              viewBox="0 0 68 88"
-              fill="none"
-              className="filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]"
-            >
-              {/* Ba lô cam */}
-              <rect x="12" y="34" width="10" height="24" rx="4" fill="#f97316" stroke="#ea580c" strokeWidth="1.5" />
-              <rect x="46" y="34" width="10" height="24" rx="4" fill="#f97316" stroke="#ea580c" strokeWidth="1.5" />
-
-              {/* Chân vùng vẫy trong luồng tractor beam */}
-              <g className="animate-[wiggle_0.8s_ease-in-out_infinite]">
-                <rect x="20" y="60" width="10" height="18" rx="3" fill="#1e293b" transform="rotate(12 20 60)" />
-                <rect x="38" y="60" width="10" height="18" rx="3" fill="#1e293b" transform="rotate(-12 38 60)" />
-                <ellipse cx="25" cy="80" rx="6" ry="3.5" fill="#ffffff" />
-                <ellipse cx="43" cy="80" rx="6" ry="3.5" fill="#ffffff" />
-              </g>
-
-              {/* Áo sơ mi trắng 11A10 */}
-              <rect x="18" y="30" width="32" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-              {/* Cà vạt xanh */}
-              <path d="M34 34L31 50L34 54L37 50Z" fill="#2563eb" />
-              {/* Phù hiệu Cát Tiên */}
-              <rect x="21" y="36" width="5" height="4" rx="1" fill="#dc2626" />
-
-              {/* Hai tay giơ lên vẫy hoảng loạn */}
-              <rect x="8" y="18" width="8" height="22" rx="3" fill="#fed7aa" transform="rotate(-35 8 18)" />
-              <rect x="52" y="14" width="8" height="22" rx="3" fill="#fed7aa" transform="rotate(35 52 14)" />
-
-              {/* Khuôn mặt há hốc mồm ngạc nhiên */}
-              <circle cx="34" cy="18" r="14" fill="#ffedd5" stroke="#fed7aa" strokeWidth="1" />
-              <path d="M20 16C20 8 26 5 34 5C42 5 48 8 48 16C44 13 38 13 34 13C30 13 24 13 20 16Z" fill="#1e1b4b" />
-              <circle cx="29" cy="17" r="2.8" fill="#0f172a" />
-              <circle cx="39" cy="17" r="2.8" fill="#0f172a" />
-              <ellipse cx="34" cy="24" rx="3.5" ry="5" fill="#dc2626" />
+        {candidates.map((student, index) => {
+          const spot = SPOTS[index % SPOTS.length];
+          const isWinner = winner?.id === student.id;
+          const isAbsent = absentIds.includes(student.id);
+          const name = student.fullName.split(" ").slice(-2).join(" ");
+          const top = isWinner && phase === "abducting" ? 20 + (spot[1] - 20) * (1 - progress / 100) : spot[1];
+          return <button key={student.id} type="button" onClick={() => phase === "idle" && setAbsentIds((ids) => isAbsent ? ids.filter((id) => id !== student.id) : [...ids, student.id])} title={isAbsent ? `${student.fullName} — vắng (nhấn để khôi phục)` : `${student.fullName} — nhấn để báo vắng`} className="ufo-student absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center border-0 bg-transparent p-0" style={{ left: `${spot[0]}%`, top: `${top}%`, transform: `translate(-50%,-50%) scale(${isWinner && phase === "abducting" ? 1 - progress / 130 : 1})`, opacity: isAbsent ? .38 : isWinner && phase === "captured" ? 0 : 1 }}>
+            <span className={`mb-0.5 max-w-[92px] truncate rounded-full border border-[#d4dec8] bg-[#fbfff0] px-2 py-0.5 text-[9px] font-extrabold shadow-md sm:max-w-[120px] sm:px-2.5 sm:text-xs ${isWinner ? "text-rose-700 ring-2 ring-amber-300" : "text-[#48664e]"}`}>{name}</span>
+            <svg width="31" height="54" viewBox="0 0 34 58" style={{ animation: `walk ${1.2 + (index % 4) * .2}s ease-in-out infinite` }} aria-hidden="true">
+              <circle cx="17" cy="9" r="7" fill={index % 2 ? "#9b694c" : "#d6a17c"}/><path d="M10 8q1-8 8-7 7 1 7 8-5-5-15-1" fill={index % 3 ? "#443832" : "#282c35"}/><path d="M11 19q6-4 12 0l3 18H8Z" fill={SHIRTS[index % SHIRTS.length]}/><path d="m11 23-5 12m17-12 5 10" stroke="#bd8968" strokeWidth="3" strokeLinecap="round"/><path d="m12 37-3 15m13-15 4 15" stroke="#52565a" strokeWidth="4" strokeLinecap="round"/><path d="m8 53-2 2m20-2 2 2" stroke="#e9e4d6" strokeWidth="4" strokeLinecap="round"/><path d="M13 21h8" stroke="#6d8a76" strokeWidth="2"/>
             </svg>
+          </button>;
+        })}
 
-            {/* Bảng tên học sinh bay cùng */}
-            <div className="mt-1 px-3 py-0.5 rounded-full bg-rose-950/95 border border-amber-300 shadow-[0_0_15px_#f59e0b] text-center">
-              <span className="font-mono text-[9px] font-bold text-amber-300">
-                #{String(targetIndex + 1).padStart(2, "0")} • {targetStudent.fullName}
-              </span>
-            </div>
-          </div>
-        )}
+        <div className="absolute bottom-3 right-3 z-30 sm:bottom-5 sm:right-5"><button type="button" className="flex items-center gap-2 rounded-full border-4 border-[#f1d36d] bg-[#286247] px-4 py-3 font-bold text-white shadow-xl sm:px-6 sm:py-4"><span className="text-lg">☏</span> Góp ý</button></div>
       </div>
 
-      {/* ================= 3. NÚT KÍCH HOẠT PHÓNG ĐĨA BAY BẮT CÓC ================= */}
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-        <button
-          type="button"
-          disabled={
-            phase !== "idle" && phase !== "captured" || availableCandidates.length === 0
-          }
-          onClick={handleStartAbduction}
-          className={`px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-display font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xl flex items-center gap-2.5 active:scale-95 ${
-            phase !== "idle" && phase !== "captured"
-              ? "bg-slate-800 text-slate-400 cursor-not-allowed"
-              : availableCandidates.length === 0
-              ? "bg-slate-800 text-slate-500 cursor-not-allowed"
-              : "bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white shadow-indigo-600/40 hover:shadow-cyan-500/50 cursor-pointer hover:scale-105 ring-1 ring-white/20"
-          }`}
-        >
-          <Zap className="w-4 h-4 text-amber-300 animate-bounce" />
-          <span>
-            {phase !== "idle" && phase !== "captured"
-              ? "UFO ĐANG TIẾN HÀNH BẮT CÓC..."
-              : `GỌI TRẢ BÀI • PHÓNG UFO (${availableCandidates.length} BẠN)`}
-          </span>
-          <span className="hidden sm:inline text-[10px] font-mono px-2 py-0.5 rounded bg-white/20 font-normal">
-            Phím Space
-          </span>
-        </button>
-
-        {phase === "captured" && (
-          <button
-            type="button"
-            onClick={handleReset}
-            className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Gọi lượt mới</span>
-          </button>
-        )}
+      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-[#e7e8dd] bg-[#fffef8] px-3 py-4 sm:gap-5">
+        <button type="button" onClick={phase === "idle" ? start : reset} disabled={phase === "idle" && available.length === 0} className="rounded-xl bg-[#4e9d7c] px-7 py-3 font-extrabold text-white shadow-[0_4px_0_#347252] disabled:opacity-50">🛸 &nbsp;{phase === "idle" ? "Bắt đầu" : "Vòng mới"}</button>
+        <span className="font-bold text-[#70836a]">Số bạn được gọi</span><span className="rounded-xl border-2 border-[#d7dfcd] bg-white px-5 py-3 font-extrabold">1</span>
+        <div className="flex w-full flex-wrap justify-center gap-2 sm:w-auto">
+          <button type="button" onClick={reset} className="rounded-xl border border-[#e2e3d8] px-4 py-3 text-[#7b8877]"><RotateCcw className="inline h-5 w-5"/> Vòng mới</button>
+          <button type="button" onClick={() => setSound(!sound)} className="rounded-xl border border-[#e2e3d8] px-4 py-3 text-[#7b8877]}>{sound ? <Volume2 className="h-5 w-5"/> : <VolumeX className="h-5 w-5"/>}</button>
+          <button type="button" onClick={toggleFullscreen} className="rounded-xl border border-[#e2e3d8] px-4 py-3 text-[#7b8877]"><Maximize2 className="inline h-5 w-5"/> Toàn màn hình</button>
+          <button type="button" onClick={() => setAbsentIds([])} className="rounded-xl border border-[#e2e3d8] px-4 py-3 text-[#7b8877]">Bỏ báo vắng</button>
+          <button type="button" title="Nhấn vào học sinh để báo vắng" className="rounded-xl border border-[#e2e3d8] px-4 py-3 text-[#7b8877]"><HelpCircle className="h-5 w-5"/></button>
+        </div>
       </div>
     </div>
   );
