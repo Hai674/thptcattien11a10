@@ -103,7 +103,7 @@ export const Home: React.FC = () => {
               size="sm"
               variant="secondary"
             >
-              <span>Xem danh sách thành viên</span>
+              <span>Xem tất cả</span>
               <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
             </GlassButton>
           </Link>

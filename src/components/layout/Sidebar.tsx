@@ -134,6 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.08] border-white/5'
                 )}
                 title={isCollapsed ? 'Mở rộng thanh menu bên' : 'Thu gọn thanh menu bên'}
+                aria-label={isCollapsed ? 'Mở rộng thanh menu bên' : 'Thu gọn thanh menu bên'}
               >
                 {isCollapsed ? <PanelLeftOpen className="w-4 h-4 text-cyan-300" /> : <PanelLeftClose className="w-4 h-4 text-slate-300" />}
               </button>
@@ -147,6 +148,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={onClose}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
                   title="Đóng menu"
+                  aria-label="Đóng menu"
                 >
                   <X className="w-4 h-4" />
                 </button>

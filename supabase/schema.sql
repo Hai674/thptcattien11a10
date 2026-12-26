@@ -35,9 +35,10 @@ $$ language sql security definer stable;
 alter table public.profiles enable row level security;
 
 drop policy if exists "Mọi người có thể xem hồ sơ học sinh" on public.profiles;
-create policy "Mọi người có thể xem hồ sơ học sinh"
+drop policy if exists "Người dùng hoặc Admin xem hồ sơ" on public.profiles;
+create policy "Người dùng hoặc Admin xem hồ sơ"
   on public.profiles for select
-  using (true);
+  using (auth.uid() = id or public.is_admin());
 
 drop policy if exists "Cho phép tạo hồ sơ khi đăng ký" on public.profiles;
 create policy "Cho phép tạo hồ sơ khi đăng ký"
@@ -170,7 +171,8 @@ create policy "Thành viên đăng nhập được đăng bài kỷ niệm"
 drop policy if exists "Thành viên hoặc Admin được cập nhật bài kỷ niệm" on public.photo_posts;
 create policy "Thành viên hoặc Admin được cập nhật bài kỷ niệm"
   on public.photo_posts for update
-  using (auth.uid() is not null);
+  using (auth.uid() = author_id or public.is_admin())
+  with check (auth.uid() = author_id or public.is_admin());
 
 drop policy if exists "Tác giả hoặc Admin được xóa bài kỷ niệm" on public.photo_posts;
 create policy "Tác giả hoặc Admin được xóa bài kỷ niệm"

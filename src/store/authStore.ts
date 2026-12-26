@@ -16,10 +16,7 @@ const isAccountAdmin = (email?: string | null): boolean => {
   return (
     clean === 'haivannong2007@gmail.com' ||
     clean === 'haivanong2007@gmail.com' ||
-    clean.includes('haivannong') ||
-    clean.includes('haivanong') ||
-    clean === 'admin@11a10.edu.vn' ||
-    clean.includes('admin')
+    clean === 'admin@11a10.edu.vn'
   );
 };
 
@@ -31,30 +28,14 @@ const getStoredUser = (): User | null => {
     if (raw) {
       user = JSON.parse(raw);
     }
-    // Hợp nhất ngay các tùy biến hồ sơ mới nhất nếu có
+    // Hợp nhất ngay các tùy biến hồ sơ mới nhất nếu đã có phiên người dùng
     const activeRaw = localStorage.getItem('11a10_active_profile');
-    if (activeRaw) {
+    if (user && activeRaw) {
       const active = JSON.parse(activeRaw);
-      if (user) {
-        user = {
-          ...user,
-          ...active,
-        };
-      } else {
-        user = {
-          uid: 'admin-11a10-master-uid',
-          email: 'admin@11a10.edu.vn',
-          displayName: active.displayName || 'Ban Cán Sự 11A10',
-          photoURL: active.photoURL !== undefined ? active.photoURL : null,
-          bannerCustomUrl: active.bannerCustomUrl,
-          phoneNumber: active.phoneNumber,
-          bio: active.bio,
-          role: 'admin',
-          classId: '11A10',
-          status: 'active',
-          updatedAt: active.updatedAt || new Date().toISOString(),
-        };
-      }
+      user = {
+        ...user,
+        ...active,
+      };
     }
     if (user && isAccountAdmin(user.email)) {
       user.role = 'admin';

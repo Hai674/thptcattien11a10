@@ -120,11 +120,11 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white group-hover:text-blue-400 transition-colors">
                 Lớp 11A10
               </span>
-              <span className="text-[9px] sm:text-[10px] font-medium text-blue-300 hidden xs:inline">
+              <span className="text-[11px] font-medium text-blue-300 hidden xs:inline">
                 THPT Cát Tiên
               </span>
             </div>
-            <p className="text-[10px] text-amber-300/90 hidden sm:block font-medium">
+            <p className="text-[11px] text-amber-300/90 hidden sm:block font-medium">
               Gắn kết &amp; Vươn xa • Tự hào 11A10
             </p>
           </div>
@@ -167,6 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             contentClassName="relative flex items-center justify-center text-slate-300 hover:text-white"
             title="Thông báo"
+            aria-label="Thông báo lớp học"
           >
             <Bell className="w-4 h-4" />
             <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-blue-500 rounded-full shadow-[0_0_6px_#3b82f6]" />
