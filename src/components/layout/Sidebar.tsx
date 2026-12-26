@@ -33,7 +33,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   onCollapse,
 }) => {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const asideRef = useRef<HTMLElement>(null);
@@ -69,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { name: 'Kỷ yếu & Ảnh lớp', path: '/thu-vien', icon: Image },
     { name: 'Thời khóa biểu', path: '/thoi-khoa-bieu', icon: Calendar },
     { name: 'Vòng quay gọi tên', path: '/vong-quay', icon: Dices },
-    { name: 'Trang cá nhân', path: '/ca-nhan', icon: User },
+    ...(user ? [{ name: 'Trang cá nhân', path: '/ca-nhan', icon: User }] : []),
   ];
 
   const bounceNavItems: BounceSidebarItem[] = [
@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: '/thu-vien', label: 'Kỷ yếu & Ảnh lớp', icon: <Image className="w-4 h-4" /> },
     { id: '/thoi-khoa-bieu', label: 'Thời khóa biểu', icon: <Calendar className="w-4 h-4" /> },
     { id: '/vong-quay', label: 'Vòng quay gọi tên', icon: <Dices className="w-4 h-4" /> },
-    { id: '/ca-nhan', label: 'Trang cá nhân', icon: <User className="w-4 h-4" /> },
+    ...(user ? [{ id: '/ca-nhan', label: 'Trang cá nhân', icon: <User className="w-4 h-4" /> }] : []),
   ];
 
   const adminBounceNavItems: BounceSidebarItem[] = [
