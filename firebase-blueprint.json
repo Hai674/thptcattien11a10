@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "Public User Profile",
+      "description": "PII-free user profile stored under /users/{uid}",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": ["string", "null"], "maxLength": 2048 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "classId": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "pending", "blocked"] },
+        "bio": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "displayName", "role", "classId", "status", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "Private User Contact",
+      "description": "Owner/admin-only contact information stored under /users_private/{uid}",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 320 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Member": {
+      "title": "Class Member",
+      "description": "Public student directory entry (no email/phone PII)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 64 },
+        "position": { "type": "string", "maxLength": 64 },
+        "birthDate": { "type": "string", "maxLength": 32 },
+        "quote": { "type": "string", "maxLength": 500 },
+        "hobbies": { "type": "array", "maxItems": 20 },
+        "avatar": { "type": "string", "maxLength": 2048 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "fullName", "role"]
+    },
+    "Announcement": {
+      "title": "Class Announcement",
+      "description": "Public class announcement managed by admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 240 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "priority": { "type": "string", "enum": ["urgent", "normal"] },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "views": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "content", "priority", "authorId", "authorName", "createdAt", "updatedAt"]
+    },
+    "LibraryItem": {
+      "title": "Library Document",
+      "description": "Study material metadata managed by admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "fileSize": { "type": "number" },
+        "fileUrl": { "type": "string", "maxLength": 2048 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "uploadedBy": { "type": "string", "maxLength": 120 },
+        "uploadedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "category", "subject", "uploadedBy", "uploadedAt"]
+    },
+    "Timetable": {
+      "title": "Class Timetable",
+      "description": "Weekly timetable schedule JSON for class 11A10",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "classId": { "type": "string", "maxLength": 32 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "schedule": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedBy": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["id", "classId", "schedule", "updatedAt"]
+    },
+    "ClassSettings": {
+      "title": "Class Settings",
+      "description": "Global metadata and configuration for class 11A10",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "className": { "type": "string", "maxLength": 64 },
+        "schoolName": { "type": "string", "maxLength": 120 },
+        "headTeacher": { "type": "string", "maxLength": 120 },
+        "schoolYear": { "type": "string", "maxLength": 32 },
+        "cohort": { "type": "string", "maxLength": 32 },
+        "slogan": { "type": "string", "maxLength": 200 },
+        "requireApproval": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "className", "schoolName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserPublic",
+      "description": "PII-free user profile directory"
+    },
+    "/users_private/{uid}": {
+      "schema": "UserPrivate",
+      "description": "Private contact info (email, phone) visible only to owner or admin"
+    },
+    "/members/{memberId}": {
+      "schema": "Member",
+      "description": "Public student directory (no email/phone)"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Public class announcements"
+    },
+    "/library_items/{itemId}": {
+      "schema": "LibraryItem",
+      "description": "Public study materials metadata"
+    },
+    "/timetables/{timetableId}": {
+      "schema": "Timetable",
+      "description": "Public class timetable"
+    },
+    "/class_settings/{settingsId}": {
+      "schema": "ClassSettings",
+      "description": "Public class metadata and settings"
+    }
+  }
+}

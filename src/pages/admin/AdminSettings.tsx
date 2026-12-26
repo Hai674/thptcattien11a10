@@ -11,7 +11,8 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase, isSupabaseConfigured } from '@/supabase/config';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/firebase/config';
 
 export const AdminSettingsPage: React.FC = () => {
   const getSavedSettings = () => {
@@ -33,22 +34,22 @@ export const AdminSettingsPage: React.FC = () => {
   const [requireApproval, setRequireApproval] = useState(initial?.requireApproval ?? true);
 
   React.useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    supabase
-      .from('class_settings')
-      .select('*')
-      .eq('id', '11A10')
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          setClassName(data.class_name || '11A10');
-          setSchoolName(data.school_name || 'Trường THPT Cát Tiên');
-          setHeadTeacher(data.head_teacher || 'Thầy Nguyễn Văn Dũng');
-          setSchoolYear(data.school_year || '2026 - 2027');
-          setCohort(data.cohort || '2025 - 2028');
-          setSlogan(data.slogan || 'Gắn kết & Vươn xa • Tự hào 11A10');
-          setRequireApproval(Boolean(data.require_approval));
+    if (!isFirebaseConfigured) return;
+    getDoc(doc(db, 'class_settings', '11A10'))
+      .then((snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          setClassName(String(data.className || '11A10'));
+          setSchoolName(String(data.schoolName || 'Trường THPT Cát Tiên'));
+          setHeadTeacher(String(data.headTeacher || 'Thầy Nguyễn Văn Dũng'));
+          setSchoolYear(String(data.schoolYear || '2026 - 2027'));
+          setCohort(String(data.cohort || '2025 - 2028'));
+          setSlogan(String(data.slogan || 'Gắn kết & Vươn xa • Tự hào 11A10'));
+          setRequireApproval(Boolean(data.requireApproval));
         }
+      })
+      .catch((err) => {
+        console.warn('Không tải được class_settings từ Firestore:', err);
       });
   }, []);
 
@@ -64,17 +65,17 @@ export const AdminSettingsPage: React.FC = () => {
       requireApproval,
     };
     localStorage.setItem('11a10_class_settings', JSON.stringify(config));
-    if (isSupabaseConfigured) {
-      await supabase.from('class_settings').upsert({
+    if (isFirebaseConfigured) {
+      await setDoc(doc(db, 'class_settings', '11A10'), {
         id: '11A10',
-        class_name: className,
-        school_name: schoolName,
-        head_teacher: headTeacher,
-        school_year: schoolYear,
-        cohort,
-        slogan,
-        require_approval: requireApproval,
-        updated_at: new Date().toISOString(),
+        className: className.slice(0, 64),
+        schoolName: schoolName.slice(0, 120),
+        headTeacher: headTeacher.slice(0, 120),
+        schoolYear: schoolYear.slice(0, 32),
+        cohort: cohort.slice(0, 32),
+        slogan: slogan.slice(0, 200),
+        requireApproval: Boolean(requireApproval),
+        updatedAt: new Date().toISOString(),
       });
     }
     toast.success('Đã lưu cấu hình cài đặt chung của lớp 11A10 thành công');

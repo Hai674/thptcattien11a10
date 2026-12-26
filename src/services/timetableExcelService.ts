@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
-import { supabase, isSupabaseConfigured } from '@/supabase/config';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/firebase/config';
 import { Timetable, ScheduleSlot } from '@/types';
 
 export const PERIOD_TIMES_MORNING: Record<string, string> = {
@@ -1305,21 +1306,19 @@ export function loadTimetableFromStorage(): Timetable | null {
 
 export async function fetchTimetableFromSupabase(): Promise<Timetable | null> {
   const local = loadTimetableFromStorage();
-  if (!isSupabaseConfigured) return local;
+  if (!isFirebaseConfigured) return local;
   try {
-    const { data, error } = await supabase
-      .from('timetables')
-      .select('*')
-      .eq('id', '11A10')
-      .maybeSingle();
-    if (error || !data || !data.schedule) return local;
+    const snap = await getDoc(doc(db, 'timetables', '11A10'));
+    if (!snap.exists()) return local;
+    const data = snap.data();
+    if (!data?.schedule) return local;
 
     const remote: Timetable = {
-      classId: data.class_id || '11A10',
-      fileName: data.file_name || '',
+      classId: String(data.classId || '11A10'),
+      fileName: String(data.fileName || ''),
       schedule: data.schedule,
-      updatedAt: data.updated_at || new Date().toISOString(),
-      updatedBy: data.updated_by || 'Ban Cán Sự 11A10',
+      updatedAt: String(data.updatedAt || new Date().toISOString()),
+      updatedBy: String(data.updatedBy || 'Ban Cán Sự 11A10'),
     };
     saveTimetableToStorage(remote);
     return remote;
@@ -1330,17 +1329,17 @@ export async function fetchTimetableFromSupabase(): Promise<Timetable | null> {
 
 export async function saveTimetableToSupabase(timetable: Timetable): Promise<void> {
   saveTimetableToStorage(timetable);
-  if (!isSupabaseConfigured) return;
+  if (!isFirebaseConfigured) return;
   try {
-    await supabase.from('timetables').upsert({
+    await setDoc(doc(db, 'timetables', '11A10'), {
       id: '11A10',
-      class_id: timetable.classId || '11A10',
-      file_name: timetable.fileName || '',
+      classId: '11A10',
+      fileName: (timetable.fileName || '').slice(0, 240),
       schedule: timetable.schedule,
-      updated_at: timetable.updatedAt || new Date().toISOString(),
-      updated_by: timetable.updatedBy || 'Ban Cán Sự 11A10',
+      updatedAt: timetable.updatedAt || new Date().toISOString(),
+      updatedBy: (timetable.updatedBy || 'Ban Cán Sự 11A10').slice(0, 120),
     });
   } catch (err) {
-    console.warn('Lỗi đồng bộ thời khóa biểu lên Supabase:', err);
+    console.warn('Lỗi đồng bộ thời khóa biểu lên Firestore:', err);
   }
 }

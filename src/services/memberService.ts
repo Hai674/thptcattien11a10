@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
-import { supabase, isSupabaseConfigured } from '@/supabase/config';
+import { collection, deleteDoc, doc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
+import { auth, db, isFirebaseConfigured } from '@/firebase/config';
 import { Member } from '@/types';
 import { INITIAL_MEMBERS } from '@/data/mockData';
 
@@ -199,26 +200,24 @@ export async function parseMembersFromExcel(file: File): Promise<Member[]> {
 
 export async function fetchMembersFromSupabase(): Promise<Member[]> {
   const local = loadMembersFromStorage();
-  if (!isSupabaseConfigured) return local;
+  if (!isFirebaseConfigured || !auth.currentUser) return local;
   try {
-    const { data, error } = await supabase
-      .from('members')
-      .select('*')
-      .order('created_at', { ascending: true });
-    if (error || !data || data.length === 0) return local;
+    const snap = await getDocs(collection(db, 'members'));
+    if (snap.empty) return local;
 
-    const mapped: Member[] = data.map((row: any) => ({
-      id: row.id,
-      fullName: row.full_name,
-      role: row.role || 'Thành viên',
-      position: row.position || 'Học sinh',
-      birthDate: row.birth_date || '2010',
-      phone: row.phone || undefined,
-      email: row.email || undefined,
-      quote: row.quote || undefined,
-      hobbies: Array.isArray(row.hobbies) ? row.hobbies : [],
-      avatar: row.avatar_url || undefined,
-    }));
+    const mapped: Member[] = snap.docs.map((d) => {
+      const row = d.data();
+      return {
+        id: String(row.id || d.id),
+        fullName: String(row.fullName || ''),
+        role: String(row.role || 'Thành viên'),
+        position: row.position ? String(row.position) : 'Học sinh',
+        birthDate: row.birthDate ? String(row.birthDate) : '2010',
+        quote: row.quote ? String(row.quote) : undefined,
+        hobbies: Array.isArray(row.hobbies) ? row.hobbies.map(String) : [],
+        avatar: row.avatar ? String(row.avatar) : undefined,
+      };
+    });
     saveMembersToStorage(mapped);
     return mapped;
   } catch {
@@ -226,52 +225,49 @@ export async function fetchMembersFromSupabase(): Promise<Member[]> {
   }
 }
 
+function toMemberFirestoreDoc(m: Member): Record<string, unknown> {
+  const docData: Record<string, unknown> = {
+    id: m.id,
+    fullName: m.fullName.slice(0, 120),
+    role: (m.role || 'Thành viên').slice(0, 64),
+    position: (m.position || 'Học sinh').slice(0, 64),
+    birthDate: (m.birthDate || '2010').slice(0, 32),
+    hobbies: (m.hobbies || []).slice(0, 20).map((h) => String(h).slice(0, 64)),
+  };
+  if (m.quote) docData.quote = m.quote.slice(0, 500);
+  if (m.avatar && (m.avatar.startsWith('https://') || m.avatar.startsWith('http://'))) {
+    docData.avatar = m.avatar.slice(0, 2048);
+  }
+  return docData;
+}
+
 export async function upsertMemberToSupabase(m: Member): Promise<void> {
-  if (!isSupabaseConfigured) return;
+  if (!isFirebaseConfigured || !auth.currentUser) return;
   try {
-    await supabase.from('members').upsert({
-      id: m.id,
-      full_name: m.fullName,
-      role: m.role || 'Thành viên',
-      position: m.position || 'Học sinh',
-      birth_date: m.birthDate || null,
-      phone: m.phone || null,
-      email: m.email || null,
-      quote: m.quote || null,
-      hobbies: m.hobbies || [],
-      avatar_url: m.avatar || null,
-    });
+    await setDoc(doc(db, 'members', m.id), toMemberFirestoreDoc(m), { merge: true });
   } catch (err) {
-    console.warn('Lỗi đồng bộ thành viên lên Supabase:', err);
+    console.warn('Lỗi đồng bộ thành viên lên Firestore:', err);
   }
 }
 
 export async function syncAllMembersToSupabase(members: Member[]): Promise<void> {
-  if (!isSupabaseConfigured || members.length === 0) return;
+  if (!isFirebaseConfigured || !auth.currentUser || members.length === 0) return;
   try {
-    const payload = members.map((m) => ({
-      id: m.id,
-      full_name: m.fullName,
-      role: m.role || 'Thành viên',
-      position: m.position || 'Học sinh',
-      birth_date: m.birthDate || null,
-      phone: m.phone || null,
-      email: m.email || null,
-      quote: m.quote || null,
-      hobbies: m.hobbies || [],
-      avatar_url: m.avatar || null,
-    }));
-    await supabase.from('members').upsert(payload);
+    const batch = writeBatch(db);
+    for (const m of members) {
+      batch.set(doc(db, 'members', m.id), toMemberFirestoreDoc(m), { merge: true });
+    }
+    await batch.commit();
   } catch (err) {
-    console.warn('Lỗi đồng bộ danh sách thành viên lên Supabase:', err);
+    console.warn('Lỗi đồng bộ danh sách thành viên lên Firestore:', err);
   }
 }
 
 export async function deleteMemberFromSupabase(id: string): Promise<void> {
-  if (!isSupabaseConfigured) return;
+  if (!isFirebaseConfigured || !auth.currentUser) return;
   try {
-    await supabase.from('members').delete().eq('id', id);
+    await deleteDoc(doc(db, 'members', id));
   } catch (err) {
-    console.warn('Lỗi xóa thành viên trên Supabase:', err);
+    console.warn('Lỗi xóa thành viên trên Firestore:', err);
   }
 }

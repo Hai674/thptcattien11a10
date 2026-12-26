@@ -1,5 +1,4 @@
 import { Announcement } from '@/types';
-import { supabase, isSupabaseConfigured } from '@/supabase/config';
 
 const STORAGE_KEY = '11a10_announcements_list';
 
@@ -51,31 +50,32 @@ export function saveAnnouncementsToStorage(list: Announcement[]): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
 }
 
+import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/firebase/config';
+
 export async function fetchAnnouncementsFromSupabase(): Promise<Announcement[]> {
   const local = loadAnnouncementsFromStorage();
-  if (!isSupabaseConfigured) return local;
+  if (!isFirebaseConfigured) return local;
 
   try {
-    const { data, error } = await supabase
-      .from('announcements')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const q = query(collection(db, 'announcements'), orderBy('createdAt', 'desc'));
+    const snap = await getDocs(q);
+    if (snap.empty) return local;
 
-    if (error || !data || data.length === 0) {
-      return local;
-    }
-
-    const mapped: Announcement[] = data.map((row: any) => ({
-      id: row.id,
-      title: row.title,
-      content: row.content,
-      priority: row.priority === 'urgent' ? 'urgent' : 'normal',
-      authorId: row.author_id || 'admin',
-      authorName: row.author_name || 'Ban Cán Sự 11A10',
-      views: row.views ?? 0,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    }));
+    const mapped: Announcement[] = snap.docs.map((d) => {
+      const row = d.data();
+      return {
+        id: String(row.id || d.id),
+        title: String(row.title || ''),
+        content: String(row.content || ''),
+        priority: row.priority === 'urgent' ? 'urgent' : 'normal',
+        authorId: String(row.authorId || 'admin'),
+        authorName: String(row.authorName || 'Ban Cán Sự 11A10'),
+        views: typeof row.views === 'number' ? row.views : 0,
+        createdAt: String(row.createdAt || ''),
+        updatedAt: String(row.updatedAt || ''),
+      };
+    });
 
     saveAnnouncementsToStorage(mapped);
     return mapped;
@@ -85,29 +85,29 @@ export async function fetchAnnouncementsFromSupabase(): Promise<Announcement[]> 
 }
 
 export async function upsertAnnouncementToSupabase(a: Announcement): Promise<void> {
-  if (!isSupabaseConfigured) return;
+  if (!isFirebaseConfigured) return;
   try {
-    await supabase.from('announcements').upsert({
+    await setDoc(doc(db, 'announcements', a.id), {
       id: a.id,
-      title: a.title,
-      content: a.content,
-      priority: a.priority,
-      author_id: a.authorId,
-      author_name: a.authorName,
-      views: a.views,
-      created_at: a.createdAt,
-      updated_at: a.updatedAt,
+      title: a.title.slice(0, 240),
+      content: a.content.slice(0, 10000),
+      priority: a.priority === 'urgent' ? 'urgent' : 'normal',
+      authorId: a.authorId,
+      authorName: a.authorName.slice(0, 120),
+      views: Math.max(0, Math.floor(Number(a.views) || 0)),
+      createdAt: String(a.createdAt),
+      updatedAt: String(a.updatedAt),
     });
   } catch (err) {
-    console.warn('Lỗi đồng bộ thông báo lên Supabase:', err);
+    console.warn('Lỗi đồng bộ thông báo lên Firestore:', err);
   }
 }
 
 export async function deleteAnnouncementFromSupabase(id: string): Promise<void> {
-  if (!isSupabaseConfigured) return;
+  if (!isFirebaseConfigured) return;
   try {
-    await supabase.from('announcements').delete().eq('id', id);
+    await deleteDoc(doc(db, 'announcements', id));
   } catch (err) {
-    console.warn('Lỗi xóa thông báo trên Supabase:', err);
+    console.warn('Lỗi xóa thông báo trên Firestore:', err);
   }
 }
