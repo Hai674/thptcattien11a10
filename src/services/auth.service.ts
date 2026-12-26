@@ -254,8 +254,28 @@ export async function signInWithGoogle(): Promise<User | void> {
   }
 
   const provider = new GoogleAuthProvider();
-  const credential = await signInWithPopup(auth, provider);
-  const fbUser = credential.user;
+  provider.setCustomParameters({ prompt: 'select_account' });
+  let fbUser;
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    fbUser = credential.user;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/unauthorized-domain') {
+      throw new Error(
+        `Tên miền "${window.location.hostname}" chưa được cấp phép trong Firebase Auth. Vui lòng thêm vào Authorized domains.`
+      );
+    }
+    if (code === 'auth/popup-blocked') {
+      throw new Error(
+        'Trình duyệt đã chặn cửa sổ đăng nhập Google. Vui lòng cho phép popup cho trang web này rồi thử lại.'
+      );
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      throw new Error('Bạn đã đóng cửa sổ đăng nhập Google.');
+    }
+    throw err;
+  }
 
   const finalUser = await ensureUserDocs(
     fbUser.uid,
