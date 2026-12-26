@@ -102,11 +102,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className={cn(
           'fixed left-0 top-0 h-screen z-40 shrink-0 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
           isOpen
-            ? 'translate-x-0 w-64 p-4 bg-[#060913]/95 backdrop-blur-2xl shadow-2xl shadow-black/50 z-50'
+            ? 'translate-x-0 w-64 p-4 bg-white/95 dark:bg-[#060913]/95 backdrop-blur-2xl shadow-2xl z-50 border-r border-slate-200 dark:border-white/10'
             : '-translate-x-full md:translate-x-0',
           !isOpen && isCollapsed
-            ? 'bg-transparent md:bg-transparent backdrop-blur-none border-r border-white/[0.02] w-[72px] p-2.5'
-            : 'md:bg-[#060913]/40 md:backdrop-blur-xl md:border-r md:border-white/[0.04] md:w-64 md:p-4 md:shadow-2xl md:shadow-black/40'
+            ? 'bg-white/75 dark:bg-transparent backdrop-blur-md border-r border-slate-200/80 dark:border-white/[0.06] w-[72px] p-2.5'
+            : 'md:bg-white/85 md:dark:bg-[#060913]/70 md:backdrop-blur-xl md:border-r md:border-slate-200/80 md:dark:border-white/[0.06] md:w-64 md:p-4'
         )}
       >
         <div className="space-y-4">
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className={cn('hidden md:flex w-full', isCollapsed ? 'justify-center' : 'justify-between items-center px-1')}>
               {!isCollapsed && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono font-bold tracking-wider text-slate-400 uppercase">
+                  <span className="text-[11px] font-mono font-bold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                     ĐIỀU HƯỚNG
                   </span>
                 </div>
@@ -130,23 +130,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={cn(
                   'p-2 rounded-xl active:scale-90 transition-all cursor-pointer border',
                   isCollapsed
-                    ? 'text-blue-400 bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/30 shadow-[0_0_12px_rgba(59,130,246,0.25)]'
-                    : 'text-slate-400 hover:text-white hover:bg-white/[0.08] border-white/5'
+                    ? 'text-blue-600 dark:text-cyan-300 bg-blue-50 dark:bg-blue-500/15 hover:bg-blue-100 dark:hover:bg-blue-500/25 border-blue-200 dark:border-blue-500/30'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.08] border-slate-200 dark:border-white/10'
                 )}
                 title={isCollapsed ? 'Mở rộng thanh menu bên' : 'Thu gọn thanh menu bên'}
                 aria-label={isCollapsed ? 'Mở rộng thanh menu bên' : 'Thu gọn thanh menu bên'}
               >
-                {isCollapsed ? <PanelLeftOpen className="w-4 h-4 text-cyan-300" /> : <PanelLeftClose className="w-4 h-4 text-slate-300" />}
+                {isCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
               </button>
             </div>
 
             {isOpen && (
               <div className="md:hidden w-full flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-white">Menu lớp 11A10</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">Menu lớp 11A10</span>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
                   title="Đóng menu"
                   aria-label="Đóng menu"
                 >
@@ -167,8 +167,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="w-full"
                 listClassName="gap-1 pl-4"
-                itemClassName="text-xs text-slate-300 hover:text-white hover:bg-white/[0.06] rounded-xl py-2 px-2.5 transition-colors cursor-pointer"
-                indicatorClassName="bg-cyan-400 shadow-[0_0_10px_#06b6d4]"
+                itemClassName="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-white hover:bg-blue-50 dark:hover:bg-white/[0.06] rounded-xl py-2 px-2.5 transition-colors cursor-pointer"
+                indicatorClassName="bg-blue-600 dark:bg-cyan-400"
               />
 
               {isAdmin && (

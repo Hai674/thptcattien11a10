@@ -16,6 +16,8 @@ import {
   Camera,
   Calendar,
   ChevronRight,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { loadAnnouncementsFromStorage } from '@/services/announcementService';
@@ -43,8 +45,22 @@ export const Header: React.FC<HeaderProps> = ({
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notiOpen, setNotiOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
   const profileRef = useRef<HTMLDivElement>(null);
   const notiRef = useRef<HTMLDivElement>(null);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('11a10_theme', next ? 'dark' : 'light');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', next ? '#060913' : '#F6F8FC');
+    } catch {}
+  };
 
   // Đóng dropdown khi Header bị ẩn do lướt trang
   useEffect(() => {
@@ -87,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       className={cn(
-        'w-full h-16 border-b border-white/[0.02] bg-transparent backdrop-blur-none px-3 sm:px-6 md:px-8 flex items-center justify-between sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        'w-full h-16 border-b border-slate-200/80 dark:border-white/[0.06] bg-white/80 dark:bg-[#060913]/80 backdrop-blur-md px-3 sm:px-6 md:px-8 flex items-center justify-between sticky top-0 z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
         isVisible
           ? 'translate-y-0 opacity-100'
           : '-translate-y-full opacity-0 pointer-events-none'
@@ -103,44 +119,55 @@ export const Header: React.FC<HeaderProps> = ({
             e.stopPropagation();
             onToggleSidebar?.();
           }}
-          className="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
+          className="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
           aria-label="Toggle menu"
         >
-          {isSidebarOpen ? <X className="w-5 h-5 text-cyan-400" /> : <Menu className="w-5 h-5" />}
+          {isSidebarOpen ? <X className="w-5 h-5 text-blue-600 dark:text-cyan-400" /> : <Menu className="w-5 h-5" />}
         </button>
 
         {/* Brand Logo & Name */}
         <Link to="/" className="flex items-center gap-2 sm:gap-3 group">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-white/10 bg-slate-900 shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-transform group-hover:scale-105 shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-sm transition-transform group-hover:scale-105 shrink-0">
             <img src="/logo-11a10.jpg" alt="Logo Lớp 11A10" className="w-full h-full object-cover" />
           </div>
 
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white group-hover:text-blue-400 transition-colors">
+              <span className="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 Lớp 11A10
               </span>
-              <span className="text-[11px] font-medium text-blue-300 hidden xs:inline">
+              <span className="text-[11px] font-medium text-blue-600 dark:text-blue-300 hidden xs:inline">
                 THPT Cát Tiên
               </span>
             </div>
-            <p className="text-[11px] text-amber-300/90 hidden sm:block font-medium">
+            <p className="text-[11px] text-amber-600 dark:text-amber-300/90 hidden sm:block font-medium">
               Gắn kết &amp; Vươn xa • Tự hào 11A10
             </p>
           </div>
         </Link>
       </div>
 
-      {/* Phải: Bốc thăm, Thông báo, Tài khoản */}
-      <div className="flex items-center gap-2.5">
+      {/* Phải: Theme, Bốc thăm, Thông báo, Tài khoản */}
+      <div className="flex items-center gap-2">
+        {/* Nút chuyển Sáng/Tối */}
+        <GlassButton
+          size="icon"
+          variant="ghost"
+          onClick={toggleTheme}
+          title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+          aria-label={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+        >
+          {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+        </GlassButton>
+
         {/* Nút Bốc thăm ngẫu nhiên */}
         <GlassButton
           size="sm"
           onClick={onOpenLottery}
-          contentClassName="flex items-center gap-1.5 text-xs text-slate-200 font-medium"
+          contentClassName="flex items-center gap-1.5 text-xs font-medium"
         >
-          <Dices className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="hidden sm:inline">Bốc thăm học sinh</span>
+          <Dices className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+          <span className="hidden sm:inline">Bốc thăm</span>
           <span className="sm:hidden">Bốc thăm</span>
         </GlassButton>
 
@@ -149,10 +176,11 @@ export const Header: React.FC<HeaderProps> = ({
           <Link to="/admin">
             <GlassButton
               size="sm"
-              contentClassName="flex items-center gap-1.5 text-xs text-blue-300 font-semibold"
+              variant="secondary"
+              contentClassName="flex items-center gap-1.5 text-xs font-semibold"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-              <span>Trang Admin</span>
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Admin</span>
             </GlassButton>
           </Link>
         )}
@@ -165,12 +193,12 @@ export const Header: React.FC<HeaderProps> = ({
               setNotiOpen((prev) => !prev);
               setDropdownOpen(false);
             }}
-            contentClassName="relative flex items-center justify-center text-slate-300 hover:text-white"
+            contentClassName="relative flex items-center justify-center"
             title="Thông báo"
             aria-label="Thông báo lớp học"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-blue-500 rounded-full shadow-[0_0_6px_#3b82f6]" />
+            <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-blue-600 dark:bg-blue-500 rounded-full" />
           </GlassButton>
 
           {notiOpen && (

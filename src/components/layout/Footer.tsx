@@ -13,21 +13,21 @@ const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-white/[0.03] bg-transparent backdrop-blur-none text-slate-400 py-6 px-6 text-xs relative z-10">
+    <footer className="border-t border-slate-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-transparent backdrop-blur-sm text-slate-600 dark:text-slate-400 py-6 px-6 pb-24 md:pb-6 text-xs relative z-10">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
         {/* Bên trái: Thông tin lớp */}
         <div className="flex items-center gap-3 justify-center md:justify-start">
-          <div className="w-8 h-8 rounded-lg overflow-hidden border border-amber-500/30 shadow-sm shrink-0 bg-slate-900/40 backdrop-blur-xs">
+          <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 dark:border-amber-500/30 shadow-sm shrink-0 bg-white dark:bg-slate-900/40">
             <img src="/logo-11a10.jpg" alt="Logo 11A10" className="w-full h-full object-cover" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-slate-200 font-bold">Tập thể Lớp 11A10 • THPT Cát Tiên</span>
-              <span className="text-[10px] text-amber-300 font-mono font-semibold">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span className="text-slate-900 dark:text-slate-200 font-bold">Tập thể Lớp 11A10 • THPT Cát Tiên</span>
+              <span className="text-[11px] text-amber-600 dark:text-amber-300 font-medium">
                 Gắn kết &amp; Vươn xa
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Năm học 2026 - 2027 • Tự hào 11A10
             </p>
           </div>
@@ -39,26 +39,26 @@ export const Footer: React.FC = () => {
             href="https://www.tiktok.com/@11a10bomaylanhat"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-pink-500/40 text-slate-300 hover:text-white transition-all shadow-sm hover:shadow-[0_0_16px_rgba(255,0,80,0.2)] active:scale-95"
+            className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-white/[0.03] hover:bg-slate-50 dark:hover:bg-white/[0.07] border border-slate-200 dark:border-white/10 hover:border-pink-400/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all shadow-sm active:scale-95"
             title="Kênh TikTok chính thức Lớp 11A10 (@11a10bomaylanhat)"
           >
-            <span className="w-5 h-5 rounded-full bg-black/60 border border-white/10 flex items-center justify-center text-slate-300 group-hover:text-pink-400 transition-colors shrink-0">
+            <span className="w-5 h-5 rounded-full bg-slate-900 dark:bg-black/60 flex items-center justify-center text-white group-hover:text-pink-400 transition-colors shrink-0">
               <TikTokIcon className="w-3 h-3" />
             </span>
-            <span className="text-xs font-mono font-medium tracking-tight text-slate-200 group-hover:text-white transition-colors">
+            <span className="text-xs font-mono font-medium tracking-tight">
               @11a10bomaylanhat
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-400 group-hover:text-cyan-300 group-hover:border-cyan-400/30 font-mono transition-colors">
-              TikTok ↗
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-cyan-300 transition-colors">
+              ↗
             </span>
           </a>
         </div>
 
         {/* Bên phải: Tác giả phát triển */}
         <div className="flex items-center justify-center md:justify-end gap-2">
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
             Thiết kế &amp; Phát triển bởi{' '}
-            <strong className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-sky-300 font-bold">
+            <strong className="text-blue-600 dark:text-blue-400 font-bold">
               Haibdos X Tajbun_Hwg
             </strong>
           </span>

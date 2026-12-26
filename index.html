@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" class="dark">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/jpeg" href="/logo-11a10.jpg" />
@@ -32,9 +32,18 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <meta name="theme-color" content="#060913" />
+    <meta name="theme-color" content="#F6F8FC" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('11a10_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="min-h-screen bg-[#060913] font-sans antialiased text-slate-100 selection:bg-blue-500/30 selection:text-blue-200 overflow-x-hidden">
+  <body class="min-h-screen bg-[#F6F8FC] dark:bg-[#060913] font-sans antialiased text-slate-900 dark:text-slate-100 selection:bg-blue-500/20 selection:text-blue-700 dark:selection:text-blue-200 overflow-x-hidden transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -71,10 +71,10 @@ const AFTERNOON_PERIODS = [
 export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Góc nghiêng 3D phong cách macOS window
-  const BASE_ROTATE_X = 4;
-  const BASE_ROTATE_Y = -8;
-  const BASE_ROTATE_Z = 1;
+  // Thẻ Bento phẳng hiện đại, dễ đọc trên cả điện thoại và máy tính
+  const BASE_ROTATE_X = 0;
+  const BASE_ROTATE_Y = 0;
+  const BASE_ROTATE_Z = 0;
 
   const [mouseOffsetX, setMouseOffsetX] = useState(0);
   const [mouseOffsetY, setMouseOffsetY] = useState(0);
