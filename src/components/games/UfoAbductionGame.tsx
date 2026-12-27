@@ -349,10 +349,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
           0%, 100% { opacity: 0.72; }
           50% { opacity: 0.45; }
         }
-        @keyframes ufo-walk {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-2.5px); }
-        }
         @keyframes ufo-sleigh-fly {
           from { transform: translateX(-180px) translateY(12px); opacity: 0.9; }
           to { transform: translateX(1080px) translateY(-18px); opacity: 0.95; }
@@ -714,12 +710,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 width="30"
                 height="50"
                 viewBox="0 0 34 56"
-                style={{
-                  animation:
-                    phase === "idle" && !isAbsent
-                      ? `ufo-walk ${1.3 + (index % 4) * 0.22}s ease-in-out infinite`
-                      : undefined,
-                }}
                 aria-hidden="true"
               >
                 {/* Ba lô */}
