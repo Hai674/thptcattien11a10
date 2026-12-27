@@ -27,8 +27,11 @@ import {
 } from '@/services/timetableExcelService';
 import { INITIAL_TIMETABLE } from '@/data/mockData';
 import { toast } from 'sonner';
+import { useAuth } from '@/hooks/useAuth';
 
 export const TimetablePage: React.FC = () => {
+  const { user } = useAuth();
+  const canManageTimetable = user?.role === 'admin';
   const [timetable, setTimetable] = useState<Timetable>(() => {
     const saved = loadTimetableFromStorage();
     return saved || INITIAL_TIMETABLE;
@@ -42,11 +45,6 @@ export const TimetablePage: React.FC = () => {
       if (remote) setTimetable(remote);
     });
   }, []);
-
-  // Lưu tự động khi timetable thay đổi
-  useEffect(() => {
-    saveTimetableToStorage(timetable);
-  }, [timetable]);
 
   /**
    * Xử lý nạp file (hỗ trợ 1 file, 2 file cùng lúc hoặc nạp riêng từng buổi)
@@ -76,12 +74,12 @@ export const TimetablePage: React.FC = () => {
         existingTimetable: timetable,
       });
 
+      await saveTimetableToSupabase(result.timetable);
       setTimetable(result.timetable);
-      saveTimetableToStorage(result.timetable);
 
       const stats = countTimetableSlots(result.timetable.schedule);
       toast.success(
-        `Đã nạp chính xác lịch học lớp 11A10! (${stats.morning} tiết Sáng, ${stats.afternoon} tiết Chiều) từ ${result.fileName}`,
+        `Đã đồng bộ TKB lớp 11A10 lên website! (${stats.morning} tiết Sáng, ${stats.afternoon} tiết Chiều)`,
         { id: 'import-tkb', duration: 4500 }
       );
     } catch (err: any) {
@@ -93,25 +91,49 @@ export const TimetablePage: React.FC = () => {
     }
   };
 
-  const handleClearAll = () => {
-    if (window.confirm('Bạn có chắc chắn muốn làm trống toàn bộ thời khóa biểu để nạp hoặc nhập lại từ đầu?')) {
-      setTimetable(EMPTY_TIMETABLE);
-      toast.success('Đã làm trống toàn bộ thời khóa biểu');
+  const handleSave = async () => {
+    try {
+      await saveTimetableToSupabase(timetable);
+      toast.success('Đã đồng bộ và xuất bản thời khóa biểu lên website lớp');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể xuất bản thời khóa biểu.');
     }
   };
 
-  const handleClearSourceFile = () => {
-    const updated = clearTimetableSourceFiles(timetable);
-    setTimetable(updated);
-    toast.success('Đã gỡ bỏ nguồn tệp tin');
+  const handleClearAll = async () => {
+    if (window.confirm('Bạn có chắc chắn muốn làm trống toàn bộ thời khóa biểu để nạp hoặc nhập lại từ đầu?')) {
+      try {
+        await saveTimetableToSupabase(EMPTY_TIMETABLE);
+        setTimetable(EMPTY_TIMETABLE);
+        toast.success('Đã làm trống và đồng bộ thời khóa biểu');
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
+      }
+    }
   };
 
-  const handleClearSession = (session: 'morning' | 'afternoon') => {
+  const handleClearSourceFile = async () => {
+    const updated = clearTimetableSourceFiles(timetable);
+    try {
+      await saveTimetableToSupabase(updated);
+      setTimetable(updated);
+      toast.success('Đã gỡ bỏ nguồn tệp tin');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
+    }
+  };
+
+  const handleClearSession = async (session: 'morning' | 'afternoon') => {
     const label = session === 'morning' ? 'Buổi Sáng' : 'Buổi Chiều';
     if (window.confirm(`Bạn có chắc chắn muốn xóa toàn bộ các tiết học ${label}?`)) {
       const updated = clearSessionFromTimetable(timetable, session);
-      setTimetable(updated);
-      toast.success(`Đã làm trống lịch học ${label}`);
+      try {
+        await saveTimetableToSupabase(updated);
+        setTimetable(updated);
+        toast.success(`Đã đồng bộ lịch học ${label}`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
+      }
     }
   };
 
@@ -126,11 +148,13 @@ export const TimetablePage: React.FC = () => {
         delete newSchedule[day][period];
       }
 
-      return {
+      const updated = {
         ...prev,
         updatedAt: new Date().toISOString(),
         schedule: newSchedule,
       };
+      saveTimetableToStorage(updated);
+      return updated;
     });
   };
 
@@ -162,16 +186,18 @@ export const TimetablePage: React.FC = () => {
 
         {/* Action Tools */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <GlassButton
-            size="sm"
-            variant="primary"
-            onClick={() => setIsUploadModalOpen(true)}
-            title="Cập nhật Thời khóa biểu từ Excel (Sáng / Chiều / Gộp 2 file)"
-            contentClassName="flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-white font-semibold"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-amber-200" />
-            <span>Nạp TKB Excel</span>
-          </GlassButton>
+          {canManageTimetable && (
+            <GlassButton
+              size="sm"
+              variant="primary"
+              onClick={() => setIsUploadModalOpen(true)}
+              title="Cập nhật Thời khóa biểu từ Excel (Sáng / Chiều / Gộp 2 file)"
+              contentClassName="flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-white font-semibold"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-amber-200" />
+              <span>Nạp TKB Excel</span>
+            </GlassButton>
+          )}
 
           <GlassButton
             size="sm"
@@ -184,24 +210,40 @@ export const TimetablePage: React.FC = () => {
             <span>Tải file mẫu</span>
           </GlassButton>
 
-          <GlassButton
-            size="sm"
-            variant="secondary"
-            onClick={() => setIsEditable(!isEditable)}
-            contentClassName="px-3 py-1.5 text-xs text-white"
-          >
-            <span>{isEditable ? '✓ Xong sửa' : '✎ Sửa trực tiếp'}</span>
-          </GlassButton>
+          {canManageTimetable && (
+            <>
+              <GlassButton
+                size="sm"
+                variant="secondary"
+                onClick={() => setIsEditable(!isEditable)}
+                contentClassName="px-3 py-1.5 text-xs text-white"
+              >
+                <span>{isEditable ? '✓ Xong sửa' : '✎ Sửa trực tiếp'}</span>
+              </GlassButton>
+              {isEditable && (
+                <GlassButton
+                  size="sm"
+                  variant="primary"
+                  onClick={handleSave}
+                  contentClassName="px-3 py-1.5 text-xs text-white"
+                >
+                  <span>Lưu &amp; Xuất bản</span>
+                </GlassButton>
+              )}
+            </>
+          )}
 
-          <GlassButton
-            size="sm"
-            variant="secondary"
-            onClick={handleClearAll}
-            title="Làm trống toàn bộ để tự nhập"
-            contentClassName="p-2 text-stone-700 dark:text-stone-200"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </GlassButton>
+          {canManageTimetable && (
+            <GlassButton
+              size="sm"
+              variant="secondary"
+              onClick={handleClearAll}
+              title="Làm trống toàn bộ để tự nhập"
+              contentClassName="p-2 text-stone-700 dark:text-stone-200"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </GlassButton>
+          )}
 
           <GlassButton
             size="sm"
@@ -212,6 +254,11 @@ export const TimetablePage: React.FC = () => {
           >
             <Printer className="w-3.5 h-3.5" />
           </GlassButton>
+          {!canManageTimetable && (
+            <p className="w-full text-right text-[11px] text-stone-500 dark:text-stone-400">
+              Chỉ quản trị viên mới có thể cập nhật thời khóa biểu dùng chung.
+            </p>
+          )}
         </div>
       </Card>
 
@@ -239,47 +286,51 @@ export const TimetablePage: React.FC = () => {
               <div className="hidden md:flex items-center gap-1.5 text-slate-400 truncate max-w-sm">
                 <FileSpreadsheet className="w-3 h-3 text-cyan-400 shrink-0" />
                 <span className="truncate">{timetable.fileName}</span>
-                <button
+                {canManageTimetable && <button
                   type="button"
                   onClick={handleClearSourceFile}
                   className="text-slate-500 hover:text-red-400 p-0.5 rounded transition-colors cursor-pointer"
                   title="Gỡ nguồn tệp tin"
                 >
                   <X className="w-2.5 h-2.5" />
-                </button>
+                </button>}
               </div>
             </>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsUploadModalOpen(true)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
-        >
-          <FileSpreadsheet className="w-3.5 h-3.5" />
-          <span>{stats.total > 0 ? 'Đổi / Nạp lại Excel' : 'Nạp file Excel'}</span>
-        </button>
+        {canManageTimetable && (
+          <button
+            type="button"
+            onClick={() => setIsUploadModalOpen(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>{stats.total > 0 ? 'Đổi / Nạp lại Excel' : 'Nạp file Excel'}</span>
+          </button>
+        )}
       </div>
 
       {/* Bảng Thời khóa biểu chính */}
       <TimetableGrid
         timetable={timetable}
         onUpdateSlot={handleUpdateSlot}
-        isEditable={isEditable}
+        isEditable={canManageTimetable && isEditable}
       />
 
       {/* Modal nạp file Excel cao cấp */}
-      <TimetableUploadModal
-        isOpen={isUploadModalOpen}
-        onClose={() => setIsUploadModalOpen(false)}
-        timetable={timetable}
-        onUploadFiles={handleUploadFiles}
-        onClearSession={handleClearSession}
-        onClearSourceFile={handleClearSourceFile}
-        onClearAll={handleClearAll}
-        onDownloadSample={downloadSampleTimetableExcel}
-      />
+      {canManageTimetable && (
+        <TimetableUploadModal
+          isOpen={isUploadModalOpen}
+          onClose={() => setIsUploadModalOpen(false)}
+          timetable={timetable}
+          onUploadFiles={handleUploadFiles}
+          onClearSession={handleClearSession}
+          onClearSourceFile={handleClearSourceFile}
+          onClearAll={handleClearAll}
+          onDownloadSample={downloadSampleTimetableExcel}
+        />
+      )}
     </div>
   );
 };

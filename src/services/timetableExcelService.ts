@@ -1298,7 +1298,8 @@ export function loadTimetableFromStorage(): Timetable | null {
     }
 
     return data;
-  } catch {
+  } catch (err) {
+    console.error('Không thể tải thời khóa biểu từ Firestore:', err);
     return null;
   }
 }
@@ -1306,12 +1307,12 @@ export function loadTimetableFromStorage(): Timetable | null {
 
 export async function fetchTimetableFromSupabase(): Promise<Timetable | null> {
   const local = loadTimetableFromStorage();
-  if (!isFirebaseConfigured) return local;
+  if (!isFirebaseConfigured) return null;
   try {
     const snap = await getDoc(doc(db, 'timetables', '11A10'));
-    if (!snap.exists()) return local;
+    if (!snap.exists()) return null;
     const data = snap.data();
-    if (!data?.schedule) return local;
+    if (!data?.schedule) return null;
 
     const remote: Timetable = {
       classId: String(data.classId || '11A10'),
@@ -1320,26 +1321,36 @@ export async function fetchTimetableFromSupabase(): Promise<Timetable | null> {
       updatedAt: String(data.updatedAt || new Date().toISOString()),
       updatedBy: String(data.updatedBy || 'Ban Cán Sự 11A10'),
     };
-    saveTimetableToStorage(remote);
+    const localUpdatedAt = local ? new Date(String(local.updatedAt)).getTime() : 0;
+    const remoteUpdatedAt = new Date(String(remote.updatedAt)).getTime();
+    if (!local || localUpdatedAt <= remoteUpdatedAt) {
+      saveTimetableToStorage(remote);
+    }
     return remote;
   } catch {
-    return local;
+    return null;
   }
 }
 
 export async function saveTimetableToSupabase(timetable: Timetable): Promise<void> {
-  saveTimetableToStorage(timetable);
-  if (!isFirebaseConfigured) return;
+  if (!isFirebaseConfigured) {
+    throw new Error('Firebase chưa được cấu hình nên thời khóa biểu chỉ được lưu trên thiết bị này.');
+  }
   try {
     await setDoc(doc(db, 'timetables', '11A10'), {
       id: '11A10',
       classId: '11A10',
       fileName: (timetable.fileName || '').slice(0, 240),
       schedule: timetable.schedule,
-      updatedAt: timetable.updatedAt || new Date().toISOString(),
+      updatedAt: String(timetable.updatedAt || new Date().toISOString()),
       updatedBy: (timetable.updatedBy || 'Ban Cán Sự 11A10').slice(0, 120),
     });
+    saveTimetableToStorage(timetable);
   } catch (err) {
-    console.warn('Lỗi đồng bộ thời khóa biểu lên Firestore:', err);
+    console.error('Lỗi đồng bộ thời khóa biểu lên Firestore:', err);
+    if (err instanceof Error && 'code' in err && err.code === 'permission-denied') {
+      throw new Error('Tài khoản hiện tại không có quyền xuất bản thời khóa biểu. Hãy đăng nhập bằng tài khoản quản trị.');
+    }
+    throw new Error('Không thể đồng bộ thời khóa biểu lên máy chủ. Kiểm tra kết nối rồi thử lại.');
   }
 }

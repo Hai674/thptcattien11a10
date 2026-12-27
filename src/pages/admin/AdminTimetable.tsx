@@ -47,8 +47,24 @@ export const AdminTimetablePage: React.FC = () => {
   const [targetClass, setTargetClass] = useState('11A10');
 
   React.useEffect(() => {
+    const localTimetable = loadTimetableFromStorage();
     fetchTimetableFromSupabase().then((remote) => {
-      if (remote) setTimetable(remote);
+      if (!remote) {
+        if (localTimetable && countTimetableSlots(localTimetable.schedule).total > 0) {
+          toast.warning('Chưa tải được TKB dùng chung. Nếu bản đang thấy đúng, nhấn “Lưu & Xuất bản” để đồng bộ.');
+        }
+        return;
+      }
+      const localTime = localTimetable
+        ? new Date(String(localTimetable.updatedAt)).getTime()
+        : 0;
+      const remoteTime = new Date(String(remote.updatedAt)).getTime();
+      if (localTimetable && localTime > remoteTime) {
+        setTimetable(localTimetable);
+        toast.warning('Bản TKB trên thiết bị này mới hơn bản website. Nhấn “Lưu & Xuất bản” để đồng bộ.');
+        return;
+      }
+      setTimetable(remote);
     });
   }, []);
   const [isDragging, setIsDragging] = useState(false);
@@ -82,8 +98,8 @@ export const AdminTimetablePage: React.FC = () => {
         existingTimetable: timetable,
       });
 
+      await saveTimetableToSupabase(result.timetable);
       setTimetable(result.timetable);
-      saveTimetableToSupabase(result.timetable);
 
       const stats = countTimetableSlots(result.timetable.schedule);
       setUploadStatus({
@@ -145,17 +161,26 @@ export const AdminTimetablePage: React.FC = () => {
     });
   };
 
-  const handleSave = () => {
-    saveTimetableToStorage(timetable);
-    toast.success('Đã lưu và xuất bản Thời khóa biểu mới thành công lên website lớp');
+  const handleSave = async () => {
+    try {
+      await saveTimetableToSupabase(timetable);
+      toast.success('Đã đồng bộ và xuất bản Thời khóa biểu lên website lớp');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể xuất bản thời khóa biểu.');
+    }
   };
 
-  const handleClearSession = (session: 'morning' | 'afternoon') => {
+  const handleClearSession = async (session: 'morning' | 'afternoon') => {
     const sessionName = session === 'morning' ? 'Buổi Sáng' : 'Buổi Chiều';
     if (window.confirm(`Bạn có chắc muốn xóa toàn bộ lịch học ${sessionName}?`)) {
       const updated = clearSessionFromTimetable(timetable, session);
+      try {
+        await saveTimetableToSupabase(updated);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
+        return;
+      }
       setTimetable(updated);
-      saveTimetableToStorage(updated);
       const stats = countTimetableSlots(updated.schedule);
       setUploadStatus({
         message: `Đã làm trống ${sessionName}`,
@@ -166,19 +191,29 @@ export const AdminTimetablePage: React.FC = () => {
     }
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     if (window.confirm('Bạn có chắc muốn làm trống toàn bộ Thời khóa biểu cả sáng và chiều?')) {
+      try {
+        await saveTimetableToSupabase(EMPTY_TIMETABLE);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
+        return;
+      }
       setTimetable(EMPTY_TIMETABLE);
-      saveTimetableToStorage(EMPTY_TIMETABLE);
       setUploadStatus(null);
       toast.success('Đã xóa toàn bộ thời khóa biểu');
     }
   };
 
-  const handleClearSourceFile = () => {
+  const handleClearSourceFile = async () => {
     const updated = clearTimetableSourceFiles(timetable);
+    try {
+      await saveTimetableToSupabase(updated);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
+      return;
+    }
     setTimetable(updated);
-    saveTimetableToStorage(updated);
     setUploadStatus(null);
     toast.success('Đã gỡ bỏ nguồn tệp tin');
   };
