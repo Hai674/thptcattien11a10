@@ -1,21 +1,13 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Calendar, Bell, Users, Gamepad2 } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
+import { NotchedBottomNav041 } from '@/components/layout/NotchedBottomNav041';
 import { BackgroundParticles } from '@/components/common/BackgroundParticles';
 import { ClassLotteryModal } from '@/components/common/ClassLotteryModal';
 import { cn } from '@/utils/cn';
-
-const MOBILE_TABS = [
-  { to: '/', label: 'Trang chủ', icon: Home },
-  { to: '/thoi-khoa-bieu', label: 'TKB', icon: Calendar },
-  { to: '/thong-bao', label: 'Thông báo', icon: Bell },
-  { to: '/thanh-vien', label: 'Lớp', icon: Users },
-  { to: '/vong-quay', label: 'Game', icon: Gamepad2 },
-];
 
 export const MainLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -109,7 +101,7 @@ export const MainLayout: React.FC = () => {
             isVisible={isHeaderVisible}
           />
 
-          <main className="flex-1 p-4 sm:p-6 md:p-8 pb-24 md:pb-10 max-w-[1440px] mx-auto w-full overflow-x-hidden">
+          <main className="flex-1 p-4 sm:p-6 md:p-8 pb-32 md:pb-10 max-w-[1440px] mx-auto w-full overflow-x-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={location.pathname}
@@ -130,37 +122,8 @@ export const MainLayout: React.FC = () => {
         </div>
       </div>
 
-      {/* Floating Mobile Bottom Nav */}
-      <nav
-        aria-label="Điều hướng nhanh"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 h-16 rounded-2xl bg-white/90 dark:bg-[#111218]/90 backdrop-blur-2xl backdrop-saturate-150 border border-stone-200/90 dark:border-white/15 shadow-[0_14px_38px_-10px_rgba(28,25,23,0.22)] dark:shadow-[0_16px_44px_-8px_rgba(0,0,0,0.85)] px-1.5 flex items-center justify-around"
-      >
-        {MOBILE_TABS.map(({ to, label, icon: Icon }) => {
-          const active = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
-          return (
-            <NavLink
-              key={to}
-              to={to}
-              className={cn(
-                'relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors min-w-[58px]',
-                active
-                  ? 'text-red-700 dark:text-amber-300'
-                  : 'text-stone-500 dark:text-stone-400'
-              )}
-            >
-              {active && (
-                <motion.span
-                  layoutId="mobile-bottom-nav-pill"
-                  className="absolute inset-0 rounded-xl bg-red-50 dark:bg-amber-500/15 border border-red-200/80 dark:border-amber-400/25 -z-10"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                />
-              )}
-              <Icon className="w-[18px] h-[18px]" />
-              <span>{label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+      {/* Floating Notched Mobile Bottom Nav (#041) */}
+      <NotchedBottomNav041 />
     </div>
   );
 };

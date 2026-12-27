@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { signOut } from '@/services/auth.service';
 import { GlassButton } from '@/components/ui/glass-button';
 import { AccountMenu408 } from '@/components/ui/AccountMenu408';
+import { DayNightToggle447 } from '@/components/layout/DayNightToggle447';
 import {
   Bell,
   ShieldCheck,
@@ -11,8 +12,6 @@ import {
   X,
   Dices,
   Gamepad2,
-  Sun,
-  Moon,
   Crown,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -153,24 +152,11 @@ export const Header: React.FC<HeaderProps> = ({
               contentClassName="flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-amber-300"
             >
               <Gamepad2 className="w-3.5 h-3.5" />
-              <span>Đấu trường 10 Game</span>
+              <span>Đấu trường 12 Game</span>
             </GlassButton>
           </Link>
 
-          <GlassButton
-            size="icon"
-            variant="ghost"
-            onClick={toggleTheme}
-            title={isDark ? 'Chuyển sang nền Sáng Kem' : 'Chuyển sang nền Tối Obsidian'}
-            aria-label={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
-            className="hover:bg-stone-100 dark:hover:bg-white/10"
-          >
-            {isDark ? (
-              <Sun className="w-4 h-4 text-amber-400 transition-transform duration-300 hover:rotate-45" />
-            ) : (
-              <Moon className="w-4 h-4 text-stone-700 transition-transform duration-300 hover:-rotate-12" />
-            )}
-          </GlassButton>
+          <DayNightToggle447 isDark={isDark} onToggle={toggleTheme} />
 
           <div className="hidden sm:inline-flex">
             <GlassButton
