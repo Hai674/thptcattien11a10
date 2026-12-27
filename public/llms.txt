@@ -1,0 +1,15 @@
+# Tập Thể Lớp 11A10 — THPT Cát Tiên (Lâm Đồng)
+
+> Cổng thông tin chính thức và không gian số độc quyền của Tập thể Lớp 11A10, Trường THPT Cát Tiên, tỉnh Lâm Đồng, niên khóa 2026 – 2027. Khẩu hiệu: "Gắn kết & Vươn xa • Tự hào 11A10".
+
+## Các chuyên mục công khai
+- [Trang chủ 11A10](https://thptcattien11a10.vercel.app/): Tổng quan lớp, lịch học trực tiếp theo tiết học thực tế, bản tin mới và ban cán sự lớp.
+- [Thời khóa biểu](https://thptcattien11a10.vercel.app/thoi-khoa-bieu): Lịch học buổi Sáng và buổi Chiều, hỗ trợ nạp từ Excel và chế độ sửa nhanh.
+- [Bảng tin thông báo](https://thptcattien11a10.vercel.app/thong-bao): Thông báo nề nếp, lịch kiểm tra, hoạt động phong trào Đoàn trường.
+- [Danh sách thành viên](https://thptcattien11a10.vercel.app/thanh-vien): Danh sách học sinh và ban cán sự lớp 11A10.
+- [Kỷ yếu & Tài liệu](https://thptcattien11a10.vercel.app/thu-vien): Khoảnh khắc ảnh lớp và kho tài liệu học tập.
+- [Đấu trường 10 Mini Game gọi tên](https://thptcattien11a10.vercel.app/vong-quay): Vòng quay kỳ diệu, Đua vịt, Máy xèng, Lật bài, UFO, Plinko, Bom hẹn giờ, Thiên thạch, Đấu trường 1v1, Đổ xí ngầu.
+
+## Kênh chính thức & Tác giả
+- TikTok: https://www.tiktok.com/@11a10bomaylanhat
+- Thiết kế & Phát triển: Haibdos X Tajbun_Hwg

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { loadMembersFromStorage } from '@/services/memberService';
 import { Member } from '@/types';
 import { DEFAULT_11A10_STUDENTS, StudentCandidate } from '@/data/classDefaultStudents';
@@ -185,13 +186,21 @@ const CATEGORY_TABS: { id: GameCategory; label: string }[] = [
   { id: 'versus', label: 'Đối kháng' },
 ];
 
+const VALID_GAME_MODES: ReadonlySet<GameMode> = new Set([
+  'wheel', 'card', 'slot', 'plinko', 'duck', 'ufo', 'bomb', 'meteor', 'bracket', 'dice',
+]);
+
 export const RandomGamePage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialMode = searchParams.get('game') as GameMode | null;
   const [allStudents, setAllStudents] = useState<StudentCandidate[]>([]);
   const [isCustomList, setIsCustomList] = useState(false);
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [customText, setCustomText] = useState('');
 
-  const [gameMode, setGameMode] = useState<GameMode>('wheel');
+  const [gameMode, setGameMode] = useState<GameMode>(() =>
+    initialMode && VALID_GAME_MODES.has(initialMode) ? initialMode : 'wheel'
+  );
   const [category, setCategory] = useState<GameCategory>('all');
   const [isSpinning, setIsSpinning] = useState(false);
   const [winner, setWinner] = useState<StudentCandidate | null>(null);
@@ -199,6 +208,20 @@ export const RandomGamePage: React.FC = () => {
   const [excludeCalled, setExcludeCalled] = useState(true);
   const [isProjectorMode, setIsProjectorMode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const param = searchParams.get('game') as GameMode | null;
+    if (param && VALID_GAME_MODES.has(param) && param !== gameMode) {
+      setGameMode(param);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const current = searchParams.get('game');
+    if (current !== gameMode) {
+      setSearchParams({ game: gameMode }, { replace: true });
+    }
+  }, [gameMode]);
 
   const [calledIds, setCalledIds] = useState<string[]>(() => {
     try {

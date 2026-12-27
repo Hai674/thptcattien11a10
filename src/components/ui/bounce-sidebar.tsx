@@ -218,8 +218,8 @@ export function BounceSidebar({
             "group relative flex min-h-9 w-full items-center gap-2 rounded-xl px-2.5 text-left text-sm font-medium outline-none transition-all duration-200",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             active
-              ? "text-white font-semibold"
-              : "text-slate-400 hover:text-white hover:bg-white/[0.04]",
+              ? "text-red-800 dark:text-amber-300 font-bold"
+              : "text-stone-600 dark:text-stone-400 hover:text-stone-950 dark:hover:text-white hover:bg-stone-100/80 dark:hover:bg-white/[0.05]",
             item.disabled ? "cursor-not-allowed opacity-40" : undefined,
             itemClassName,
           );
@@ -227,7 +227,7 @@ export function BounceSidebar({
           const activeIndicatorGlow = active ? (
             <motion.div
               layoutId={`bounce-active-pill-${ariaLabel.replace(/\s+/g, "-")}`}
-              className="absolute inset-0 rounded-xl bg-white/[0.08] border border-white/10 shadow-[0_0_14px_rgba(255,255,255,0.06)] pointer-events-none"
+              className="absolute inset-0 rounded-xl bg-gradient-to-r from-red-500/10 to-amber-500/10 dark:from-red-500/15 dark:to-amber-500/12 border border-red-600/20 dark:border-amber-400/25 pointer-events-none"
               transition={{
                 type: "spring",
                 stiffness: 340,

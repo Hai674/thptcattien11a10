@@ -77,7 +77,7 @@ export const MainLayout: React.FC = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 relative font-sans selection:bg-blue-500/20 selection:text-blue-700 dark:selection:text-cyan-200 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col text-stone-900 dark:text-stone-100 relative font-sans selection:bg-red-500/20 selection:text-red-800 dark:selection:text-amber-200 transition-colors duration-200">
       <BackgroundParticles />
 
       <ClassLotteryModal
@@ -133,7 +133,7 @@ export const MainLayout: React.FC = () => {
       {/* Floating Mobile Bottom Nav */}
       <nav
         aria-label="Điều hướng nhanh"
-        className="md:hidden fixed bottom-3 inset-x-3 z-40 h-16 rounded-2xl bg-white/88 dark:bg-[#080e1f]/90 backdrop-blur-2xl backdrop-saturate-150 border border-slate-200/90 dark:border-white/12 shadow-[0_14px_38px_-10px_rgba(15,23,42,0.22)] dark:shadow-[0_16px_44px_-8px_rgba(0,0,0,0.85)] px-1.5 flex items-center justify-around"
+        className="md:hidden fixed bottom-3 inset-x-3 z-40 h-16 rounded-2xl bg-white/90 dark:bg-[#111218]/90 backdrop-blur-2xl backdrop-saturate-150 border border-stone-200/90 dark:border-white/15 shadow-[0_14px_38px_-10px_rgba(28,25,23,0.22)] dark:shadow-[0_16px_44px_-8px_rgba(0,0,0,0.85)] px-1.5 flex items-center justify-around"
       >
         {MOBILE_TABS.map(({ to, label, icon: Icon }) => {
           const active = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
@@ -144,14 +144,14 @@ export const MainLayout: React.FC = () => {
               className={cn(
                 'relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors min-w-[58px]',
                 active
-                  ? 'text-blue-600 dark:text-cyan-300'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'text-red-700 dark:text-amber-300'
+                  : 'text-stone-500 dark:text-stone-400'
               )}
             >
               {active && (
                 <motion.span
                   layoutId="mobile-bottom-nav-pill"
-                  className="absolute inset-0 rounded-xl bg-blue-50 dark:bg-cyan-500/15 border border-blue-200/70 dark:border-cyan-400/25 -z-10"
+                  className="absolute inset-0 rounded-xl bg-red-50 dark:bg-amber-500/15 border border-red-200/80 dark:border-amber-400/25 -z-10"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 />
               )}

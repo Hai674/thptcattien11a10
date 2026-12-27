@@ -143,20 +143,20 @@ export const TimetablePage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300 pb-20">
       {/* Page Header */}
-      <Card className="rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-2xl">
+      <Card className="rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-2.5 max-w-xl">
-          <div className="inline-flex items-center gap-2 text-cyan-300 text-xs font-mono">
-            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-mono font-semibold">
+            <Calendar className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
             <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">
             Thời Khóa Biểu Lớp 11A10
           </h1>
 
-          <p className="text-xs sm:text-sm text-slate-300 flex items-center gap-2 font-mono">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span>Trích xuất tự động từ file TKB toàn trường (hỗ trợ Sáng & Chiều riêng biệt)</span>
+          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 flex items-center gap-2">
+            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>Trích xuất tự động từ file TKB toàn trường (hỗ trợ Sáng &amp; Chiều riêng biệt)</span>
           </p>
         </div>
 
@@ -169,7 +169,7 @@ export const TimetablePage: React.FC = () => {
             title="Cập nhật Thời khóa biểu từ Excel (Sáng / Chiều / Gộp 2 file)"
             contentClassName="flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-white font-semibold"
           >
-            <FileSpreadsheet className="w-4 h-4 text-cyan-300" />
+            <FileSpreadsheet className="w-4 h-4 text-amber-200" />
             <span>Nạp TKB Excel</span>
           </GlassButton>
 

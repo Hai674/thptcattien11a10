@@ -11,6 +11,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 // Eager Home for fast first paint
 import { Home } from '@/pages/Home';
 import { useAuth } from '@/hooks/useAuth';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 // Lazy-loaded pages (code splitting)
 const Login = lazy(() => import('@/pages/Login').then((m) => ({ default: m.Login })));
@@ -38,12 +39,18 @@ const RouteFallback = () => (
   </div>
 );
 
+const RouteSeo: React.FC = () => {
+  usePageSeo();
+  return null;
+};
+
 export const App: React.FC = () => {
   // Đồng bộ phiên đăng nhập toàn cục liên tục trong suốt vòng đời ứng dụng
   useAuth();
 
   return (
     <BrowserRouter>
+      <RouteSeo />
       {/* Toast thông báo sonner */}
       <Toaster position="top-right" richColors />
 

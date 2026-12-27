@@ -38,7 +38,7 @@ export const AnnouncementDetailPage: React.FC = () => {
 
       <Card className="p-6 md:p-8 rounded-3xl space-y-6">
         {/* Header chi tiết */}
-        <div className="space-y-3 pb-6 border-b border-slate-800">
+        <div className="space-y-3 pb-6 border-b border-stone-200 dark:border-white/10">
           <div className="flex flex-wrap items-center gap-2">
             {announcement.priority === 'urgent' ? (
               <span className="inline-flex items-center gap-1 text-xs font-bold text-red-300">
@@ -58,29 +58,29 @@ export const AnnouncementDetailPage: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">
+          <h1 className="text-2xl md:text-3xl font-display font-extrabold text-stone-900 dark:text-white leading-tight">
             {announcement.title}
           </h1>
 
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <User className="w-3.5 h-3.5 text-blue-400" />
-            <span>Được đăng tải bởi: <strong className="text-white">{announcement.authorName}</strong></span>
+            <User className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
+            <span>Được đăng tải bởi: <strong className="text-stone-900 dark:text-white">{announcement.authorName}</strong></span>
           </div>
         </div>
 
         {/* Nội dung chi tiết */}
-        <div className="prose prose-invert max-w-none text-slate-200 text-sm md:text-base leading-relaxed whitespace-pre-line space-y-4">
+        <div className="prose dark:prose-invert max-w-none text-stone-700 dark:text-stone-200 text-sm md:text-base leading-relaxed whitespace-pre-line space-y-4">
           {announcement.content}
         </div>
 
         {/* Footer actions */}
-        <div className="pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-6 border-t border-stone-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
           <GlassButton
             size="sm"
             variant="success"
             onClick={handleMarkAsRead}
           >
-            <CheckCircle className="w-4 h-4 text-white" />
+            <CheckCircle className="w-4 h-4" />
             <span>Đánh dấu đã đọc</span>
           </GlassButton>
 

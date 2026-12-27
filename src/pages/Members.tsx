@@ -129,15 +129,15 @@ export const MembersPage: React.FC = () => {
       {/* Header Banner */}
       <Card className="rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-mono">
-              <GraduationCap className="w-3.5 h-3.5 text-blue-400" />
+            <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-mono">
+              <GraduationCap className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
               <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-extrabold tracking-tight text-stone-900 dark:text-white">
               Danh Sách Học Sinh 11A10
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Tổng số hiện tại: <strong className="text-blue-400 font-semibold">{members.length} thành viên</strong>, hỗ trợ thêm thủ công hoặc nhập hàng loạt từ Excel
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+              Tổng số hiện tại: <strong className="text-red-700 dark:text-amber-300 font-semibold">{members.length} thành viên</strong>, hỗ trợ thêm thủ công hoặc nhập hàng loạt từ Excel
             </p>
           </div>
 
@@ -149,7 +149,7 @@ export const MembersPage: React.FC = () => {
               onClick={downloadSampleMembersExcel}
               title="Tải file Excel mẫu để điền danh sách"
             >
-              <Download className="w-3.5 h-3.5 text-white" />
+              <Download className="w-3.5 h-3.5" />
               <span>Tải file Excel mẫu</span>
             </GlassButton>
 
@@ -158,7 +158,7 @@ export const MembersPage: React.FC = () => {
               variant="primary"
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload className="w-3.5 h-3.5 text-white" />
+              <Upload className="w-3.5 h-3.5" />
               <span>Nạp từ Excel</span>
             </GlassButton>
 
@@ -167,7 +167,7 @@ export const MembersPage: React.FC = () => {
               variant="default"
               onClick={() => setIsAddModalOpen(true)}
             >
-              <Plus className="w-3.5 h-3.5 text-blue-400" />
+              <Plus className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
               <span>Thêm bạn</span>
             </GlassButton>
           </div>
@@ -176,7 +176,7 @@ export const MembersPage: React.FC = () => {
       {/* Tìm kiếm & Bộ lọc */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         {/* Bộ lọc */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-stone-100/90 dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/10 w-fit">
           {[
             { id: 'all', label: `Tất cả (${members.length})` },
             { id: 'bcs', label: 'Ban Cán Sự' },
@@ -187,8 +187,9 @@ export const MembersPage: React.FC = () => {
               <GlassButton
                 key={tab.id}
                 size="sm"
+                variant="primary"
                 onClick={() => setRoleFilter(tab.id)}
-                contentClassName="px-3.5 py-1.5 text-xs text-white font-semibold"
+                contentClassName="px-3.5 py-1.5 text-xs font-semibold"
               >
                 <span>{tab.label}</span>
               </GlassButton>
@@ -197,7 +198,7 @@ export const MembersPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setRoleFilter(tab.id)}
-                className="h-9 px-3.5 rounded-full inline-flex items-center justify-center text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+                className="h-9 px-3.5 rounded-full inline-flex items-center justify-center text-xs font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-white/5 transition-all"
               >
                 {tab.label}
               </button>
@@ -207,13 +208,13 @@ export const MembersPage: React.FC = () => {
 
         {/* Tìm kiếm */}
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none z-10" />
           <Input
             type="text"
             placeholder="Tìm theo họ tên hoặc câu trích dẫn..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 h-10 text-xs rounded-xl border-white/20 bg-white/[0.08] backdrop-blur-xl text-white placeholder:text-slate-400 focus:border-white/40"
+            className="pl-10 h-10 text-xs rounded-xl"
           />
         </div>
       </div>
@@ -221,26 +222,28 @@ export const MembersPage: React.FC = () => {
       {/* Grid danh sách học sinh */}
       {filteredMembers.length === 0 ? (
         <Card className="text-center py-16 p-8 rounded-3xl space-y-3">
-          <Users className="w-12 h-12 text-slate-400 mx-auto" />
-          <h3 className="text-lg font-bold text-white">Chưa có học sinh nào phù hợp</h3>
-          <p className="text-xs text-slate-300 max-w-sm mx-auto">
+          <Users className="w-12 h-12 text-stone-400 mx-auto" />
+          <h2 className="text-lg font-display font-bold text-stone-900 dark:text-white">Chưa có học sinh nào phù hợp</h2>
+          <p className="text-xs text-stone-500 dark:text-stone-300 max-w-sm mx-auto">
             Hãy bấm "Thêm bạn" hoặc "Nạp từ Excel" để bổ sung danh sách học sinh lớp 11A10 năm học 2026 - 2027
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <GlassButton
               size="sm"
+              variant="primary"
               onClick={() => setIsAddModalOpen(true)}
-              contentClassName="flex items-center gap-1.5 text-xs text-white font-semibold"
+              contentClassName="flex items-center gap-1.5 text-xs font-semibold"
             >
-              <Plus className="w-3.5 h-3.5 text-blue-400" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Thêm học sinh ngay</span>
             </GlassButton>
             <GlassButton
               size="sm"
+              variant="secondary"
               onClick={() => fileInputRef.current?.click()}
-              contentClassName="flex items-center gap-1.5 text-xs text-slate-200"
+              contentClassName="flex items-center gap-1.5 text-xs"
             >
-              <Upload className="w-3.5 h-3.5 text-sky-400" />
+              <Upload className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
               <span>Nạp file Excel</span>
             </GlassButton>
           </div>
@@ -251,7 +254,7 @@ export const MembersPage: React.FC = () => {
             <Card
               key={member.id}
               onClick={() => setSelectedMember(member)}
-              className="group p-5 rounded-3xl cursor-pointer hover:scale-[1.015] hover:border-blue-400/40 transition-all duration-300 flex flex-col justify-between space-y-4"
+              className="group p-5 rounded-3xl cursor-pointer hover:scale-[1.015] hover:border-red-500/40 dark:hover:border-amber-400/40 transition-all duration-300 flex flex-col justify-between space-y-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -264,10 +267,10 @@ export const MembersPage: React.FC = () => {
                     <span className="truncate max-w-full">{getGivenName(member.fullName)}</span>
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-sm text-white group-hover:text-blue-300 transition-colors truncate">
+                    <h2 className="font-display font-bold text-sm text-stone-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors truncate">
                       {member.fullName}
-                    </h3>
-                    <span className="inline-block mt-0.5 text-[11px] font-mono text-blue-300">
+                    </h2>
+                    <span className="inline-block mt-0.5 text-[11px] font-mono text-red-700 dark:text-amber-300">
                       {member.role}
                     </span>
                   </div>
@@ -275,17 +278,17 @@ export const MembersPage: React.FC = () => {
               </div>
 
               {member.quote && member.quote.trim() && (
-                <p className="text-xs text-slate-300/80 italic font-serif line-clamp-2 px-1">
+                <p className="text-xs text-stone-600 dark:text-stone-300/80 italic font-serif line-clamp-2 px-1">
                   "{member.quote}"
                 </p>
               )}
 
-              <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-slate-400">
+              <div className="pt-3 border-t border-stone-200/80 dark:border-white/5 flex items-center justify-between text-xs font-mono text-stone-500 dark:text-stone-400">
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-slate-500" />
+                  <Calendar className="w-3 h-3 text-stone-400 dark:text-stone-500" />
                   <span>{member.birthDate}</span>
                 </span>
-                <span className="text-blue-400 text-[11px]">#{String(idx + 1).padStart(2, '0')}</span>
+                <span className="text-red-700 dark:text-amber-400 text-[11px]">#{String(idx + 1).padStart(2, '0')}</span>
               </div>
             </Card>
           ))}

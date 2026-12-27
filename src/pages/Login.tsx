@@ -121,16 +121,15 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden overflow-y-auto bg-[#060913]">
-      {/* Nền hiệu ứng hạt sao và cực quang đồng bộ toàn trang */}
+    <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden overflow-y-auto bg-[#FBF8F3] dark:bg-[#09090D] text-stone-900 dark:text-stone-100">
       <BackgroundParticles />
 
       <div className="w-full max-w-md relative z-10 py-6 sm:py-10 my-auto">
         {/* Banner trường lớp */}
         <div className="text-center mb-6">
           <div className="relative inline-block mb-3 group">
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-500 rounded-3xl blur-md opacity-70 group-hover:opacity-100 transition duration-500" />
-            <div className="relative w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-amber-400/50 shadow-2xl mx-auto bg-slate-950/80 backdrop-blur-md border border-white/10">
+            <div className="absolute -inset-1.5 bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 rounded-3xl blur-md opacity-60 group-hover:opacity-90 transition duration-500" />
+            <div className="relative w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-amber-500/50 shadow-2xl mx-auto bg-[#FBF8F3] dark:bg-stone-950/90 border border-stone-200 dark:border-white/10">
               <img
                 src="/logo-11a10.jpg"
                 alt="Logo Tập Thể Lớp 11A10"
@@ -138,22 +137,22 @@ export const Login: React.FC = () => {
               />
             </div>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-white flex items-center justify-center gap-2">
+          <h1 className="font-display text-2xl font-black tracking-tight text-stone-950 dark:text-white flex items-center justify-center gap-2">
             TẬP THỂ LỚP 11A10
           </h1>
-          <p className="text-xs font-bold text-amber-300 uppercase tracking-wider mt-1">
+          <p className="text-xs font-bold text-red-700 dark:text-amber-300 uppercase tracking-wider mt-1">
             GẮN KẾT &amp; VƯƠN XA • TỰ HÀO 11A10
           </p>
-          <p className="text-xs font-medium text-slate-400 mt-0.5">
+          <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">
             TRƯỜNG THPT CÁT TIÊN • LÂM ĐỒNG
           </p>
         </div>
 
-        <Card className="rounded-3xl shadow-2xl text-slate-100 border border-white/15">
+        <Card className="rounded-3xl shadow-2xl border border-stone-200/90 dark:border-white/15">
           <CardHeader className="space-y-1 text-center pb-4">
             <CardTitle className="text-xl font-bold">Đăng nhập tài khoản</CardTitle>
-            <CardDescription className="text-slate-400">
-              Cổng thông tin nội bộ học sinh & ban cán sự lớp
+            <CardDescription>
+              Cổng thông tin nội bộ học sinh &amp; ban cán sự lớp
             </CardDescription>
           </CardHeader>
 
@@ -192,19 +191,17 @@ export const Login: React.FC = () => {
               <span>Đăng nhập bằng tài khoản Google</span>
             </GlassButton>
 
-            {/* Phân cách 1 hàng ngang chuẩn */}
             <div className="relative flex items-center justify-center my-4">
-              <div className="border-t border-white/10 w-full" />
-              <span className="bg-slate-950/70 backdrop-blur-md px-3 py-0.5 rounded-full border border-white/10 text-xs uppercase tracking-wider text-slate-400 font-medium whitespace-nowrap shadow-sm">
+              <div className="border-t border-stone-200 dark:border-white/10 w-full" />
+              <span className="bg-stone-50 dark:bg-stone-900/90 px-3 py-0.5 rounded-full border border-stone-200 dark:border-white/10 text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 font-medium whitespace-nowrap shadow-sm">
                 Hoặc bằng Email
               </span>
-              <div className="border-t border-white/10 w-full" />
+              <div className="border-t border-stone-200 dark:border-white/10 w-full" />
             </div>
 
-            {/* Form đăng nhập Email & Password */}
             <form onSubmit={handleEmailLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-300">
+                <Label htmlFor="email" className="text-stone-700 dark:text-stone-300">
                   Địa chỉ Email
                 </Label>
                 <div className="relative">

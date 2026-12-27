@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Calendar,
   Clock,
+  Radio,
 } from 'lucide-react';
 import { loadTimetableFromStorage, fetchTimetableFromSupabase } from '@/services/timetableExcelService';
 import { INITIAL_TIMETABLE } from '@/data/mockData';
@@ -16,31 +17,31 @@ interface ClassHeroShowcaseProps {
   onOpenLottery?: () => void;
 }
 
-const SUBJECT_STYLES: Record<string, { bg: string; text: string; dot: string }> = {
-  'Toán': { bg: 'bg-blue-50 dark:bg-blue-500/10', text: 'text-blue-700 dark:text-blue-300', dot: 'bg-blue-500 dark:bg-blue-400' },
-  'Ngữ Văn': { bg: 'bg-rose-50 dark:bg-rose-500/10', text: 'text-rose-700 dark:text-rose-300', dot: 'bg-rose-500 dark:bg-rose-400' },
-  'Tiếng Anh': { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-300', dot: 'bg-emerald-500 dark:bg-emerald-400' },
-  'Vật Lý': { bg: 'bg-violet-50 dark:bg-violet-500/10', text: 'text-violet-700 dark:text-violet-300', dot: 'bg-violet-500 dark:bg-violet-400' },
-  'Hóa Học': { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-700 dark:text-amber-300', dot: 'bg-amber-500 dark:bg-amber-400' },
-  'Sinh Học': { bg: 'bg-teal-50 dark:bg-teal-500/10', text: 'text-teal-700 dark:text-teal-300', dot: 'bg-teal-500 dark:bg-teal-400' },
-  'Lịch Sử': { bg: 'bg-orange-50 dark:bg-orange-500/10', text: 'text-orange-700 dark:text-orange-300', dot: 'bg-orange-500 dark:bg-orange-400' },
-  'Địa Lý': { bg: 'bg-cyan-50 dark:bg-cyan-500/10', text: 'text-cyan-700 dark:text-cyan-300', dot: 'bg-cyan-500 dark:bg-cyan-400' },
-  'Tin Học': { bg: 'bg-sky-50 dark:bg-sky-500/10', text: 'text-sky-700 dark:text-sky-300', dot: 'bg-sky-500 dark:bg-sky-400' },
-  'GDCD': { bg: 'bg-lime-50 dark:bg-lime-500/10', text: 'text-lime-700 dark:text-lime-300', dot: 'bg-lime-500 dark:bg-lime-400' },
-  'Thể Dục': { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-300', dot: 'bg-emerald-500 dark:bg-emerald-400' },
-  'GDQP-AN': { bg: 'bg-yellow-50 dark:bg-yellow-500/10', text: 'text-yellow-700 dark:text-yellow-300', dot: 'bg-yellow-500 dark:bg-yellow-400' },
-  'Chào cờ': { bg: 'bg-red-50 dark:bg-red-500/10', text: 'text-red-700 dark:text-red-300', dot: 'bg-red-500 dark:bg-red-400' },
-  'Sinh hoạt lớp': { bg: 'bg-purple-50 dark:bg-purple-500/10', text: 'text-purple-700 dark:text-purple-300', dot: 'bg-purple-500 dark:bg-purple-400' },
-  'Tự học': { bg: 'bg-slate-100 dark:bg-slate-500/10', text: 'text-slate-600 dark:text-slate-300', dot: 'bg-slate-400' },
-  'Bồi dưỡng': { bg: 'bg-indigo-50 dark:bg-indigo-500/10', text: 'text-indigo-700 dark:text-indigo-300', dot: 'bg-indigo-500 dark:bg-indigo-400' },
+const SUBJECT_STYLES: Record<string, { bg: string; text: string }> = {
+  'Toán': { bg: 'bg-red-50 dark:bg-red-500/12', text: 'text-red-700 dark:text-rose-300' },
+  'Ngữ Văn': { bg: 'bg-rose-50 dark:bg-rose-500/12', text: 'text-rose-700 dark:text-rose-300' },
+  'Tiếng Anh': { bg: 'bg-emerald-50 dark:bg-emerald-500/12', text: 'text-emerald-700 dark:text-emerald-300' },
+  'Vật Lý': { bg: 'bg-amber-50 dark:bg-amber-500/12', text: 'text-amber-700 dark:text-amber-300' },
+  'Hóa Học': { bg: 'bg-orange-50 dark:bg-orange-500/12', text: 'text-orange-700 dark:text-orange-300' },
+  'Sinh Học': { bg: 'bg-teal-50 dark:bg-teal-500/12', text: 'text-teal-700 dark:text-teal-300' },
+  'Lịch Sử': { bg: 'bg-yellow-50 dark:bg-yellow-500/12', text: 'text-yellow-800 dark:text-yellow-300' },
+  'Địa Lý': { bg: 'bg-sky-50 dark:bg-sky-500/12', text: 'text-sky-700 dark:text-sky-300' },
+  'Tin Học': { bg: 'bg-indigo-50 dark:bg-indigo-500/12', text: 'text-indigo-700 dark:text-indigo-300' },
+  'GDCD': { bg: 'bg-lime-50 dark:bg-lime-500/12', text: 'text-lime-700 dark:text-lime-300' },
+  'Thể Dục': { bg: 'bg-emerald-50 dark:bg-emerald-500/12', text: 'text-emerald-700 dark:text-emerald-300' },
+  'GDQP-AN': { bg: 'bg-amber-50 dark:bg-amber-500/12', text: 'text-amber-800 dark:text-amber-300' },
+  'Chào cờ': { bg: 'bg-red-50 dark:bg-red-500/12', text: 'text-red-700 dark:text-red-300' },
+  'Sinh hoạt lớp': { bg: 'bg-purple-50 dark:bg-purple-500/12', text: 'text-purple-700 dark:text-purple-300' },
+  'Tự học': { bg: 'bg-stone-100 dark:bg-stone-500/10', text: 'text-stone-600 dark:text-stone-300' },
+  'Bồi dưỡng': { bg: 'bg-amber-50 dark:bg-amber-500/12', text: 'text-amber-700 dark:text-amber-300' },
 };
 
 function getSubjectStyle(subject: string) {
-  if (!subject) return { bg: 'bg-slate-100 dark:bg-white/[0.03]', text: 'text-slate-600 dark:text-slate-300', dot: 'bg-slate-400' };
+  if (!subject) return { bg: 'bg-stone-100 dark:bg-white/[0.04]', text: 'text-stone-600 dark:text-stone-300' };
   for (const [key, val] of Object.entries(SUBJECT_STYLES)) {
     if (subject.toLowerCase().includes(key.toLowerCase())) return val;
   }
-  return { bg: 'bg-indigo-50 dark:bg-indigo-500/10', text: 'text-indigo-700 dark:text-indigo-300', dot: 'bg-indigo-500 dark:bg-indigo-400' };
+  return { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-800 dark:text-amber-300' };
 }
 
 const DAYS_LIST = [
@@ -76,8 +77,13 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
   const [timetable, setTimetable] = useState<Timetable>(() => loadTimetableFromStorage() || INITIAL_TIMETABLE);
   const [sessionFilter, setSessionFilter] = useState<'all' | 'morning' | 'afternoon'>('all');
   const [isDesktop, setIsDesktop] = useState(false);
+  const [now, setNow] = useState(() => new Date());
 
-  const now = new Date();
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
   const dayIndex = now.getDay();
   const todayKey = dayIndex === 0 ? 'CN' : String(dayIndex + 1);
   const currentDayInfo = DAYS_LIST.find((d) => d.key === todayKey) || DAYS_LIST[0];
@@ -106,8 +112,8 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    setMouseOffsetY(((y - centerY) / centerY) * -3);
-    setMouseOffsetX(((x - centerX) / centerX) * 3);
+    setMouseOffsetY(((y - centerY) / centerY) * -2.5);
+    setMouseOffsetX(((x - centerX) / centerX) * 2.5);
   };
 
   const handleMouseLeave = () => {
@@ -207,13 +213,11 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
         className="relative w-full flex"
         style={{ perspective: 1100 }}
       >
-        {/* Subtle ambient aura */}
         <div
-          className="absolute -inset-2 rounded-[2rem] bg-gradient-to-tr from-blue-500/20 via-indigo-500/15 to-cyan-400/20 blur-2xl transition-opacity duration-500 pointer-events-none"
-          style={{ opacity: isHovered ? 1 : 0.55 }}
+          className="absolute -inset-2 rounded-[2rem] bg-gradient-to-tr from-red-600/15 via-orange-500/10 to-amber-400/20 blur-2xl transition-opacity duration-500 pointer-events-none"
+          style={{ opacity: isHovered ? 0.95 : 0.45 }}
         />
 
-        {/* Bento Card Shell */}
         <div
           className="glass-card-element relative w-full rounded-3xl overflow-hidden transition-transform duration-200 ease-out flex flex-col justify-between"
           style={{
@@ -223,45 +227,45 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
         >
           <div className="glass-card-sheen" />
 
-          {/* Top Window Bar */}
-          <div className="relative z-10 px-5 py-3 bg-slate-50/80 dark:bg-white/[0.04] border-b border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+          {/* VIP Live Radar Header */}
+          <div className="relative z-10 px-5 py-3 bg-stone-50/90 dark:bg-white/[0.035] border-b border-stone-200/80 dark:border-white/[0.08] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Radio className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
+              <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-stone-700 dark:text-stone-300">
+                11A10 • LIVE RADAR
+              </span>
             </div>
-            <div className="flex items-center gap-2 text-[10px] font-mono font-semibold">
-              <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2 text-[10px] font-mono font-semibold tabular-nums">
+              <span className="inline-flex items-center gap-1 text-stone-500 dark:text-stone-400">
                 <Clock className="w-3 h-3" />
                 {formattedTime}
               </span>
-              <span className="w-px h-3 bg-slate-300 dark:bg-white/15" />
-              <span className={`inline-flex items-center gap-1.5 ${!isOffDay ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}`}>
+              <span className="w-px h-3 bg-stone-300 dark:bg-white/15" />
+              <span className={`inline-flex items-center gap-1.5 ${!isOffDay ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${!isOffDay ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-                {!isOffDay ? 'LIVE' : 'OFF'}
+                {!isOffDay ? 'ACTIVE' : 'WEEKEND'}
               </span>
             </div>
           </div>
 
           {/* Body Content */}
           <div className="relative z-10 p-5 sm:p-6 flex-1 flex flex-col gap-4">
-            {/* Header */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <span className="font-mono text-[10px] text-blue-600 dark:text-cyan-300 uppercase tracking-widest font-bold flex items-center gap-1.5">
+                <span className="font-mono text-[10px] text-red-700 dark:text-amber-300 uppercase tracking-widest font-bold flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   Lịch học hôm nay
                 </span>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <span className="text-[11px] font-mono tabular-nums text-stone-500 dark:text-stone-400">
                   {totalClassesCount > 0 ? `${totalClassesCount} tiết` : isWeekend ? 'Cuối tuần' : 'Trống'}
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="font-display text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white tracking-tight">
                   {currentDayInfo.fullLabel}
-                </h3>
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                </h2>
+                <span className="font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400 shrink-0">
                   {formattedDate}
                 </span>
               </div>
@@ -271,12 +275,12 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                 <div
                   className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                     isOffDay
-                      ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-400/25'
+                      ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-400/25'
                       : livePeriodKey
                       ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-400/25'
                       : isRecess
-                      ? 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200/80 dark:border-sky-400/25'
-                      : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                      ? 'bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-200/80 dark:border-orange-400/25'
+                      : 'bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/10'
                   }`}
                 >
                   <span
@@ -286,8 +290,8 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                         : livePeriodKey
                         ? 'bg-emerald-500 animate-ping'
                         : isRecess
-                        ? 'bg-sky-500'
-                        : 'bg-slate-400'
+                        ? 'bg-orange-500'
+                        : 'bg-stone-400'
                     }`}
                   />
                   <span className="truncate max-w-[290px]">{liveStatusText}</span>
@@ -297,8 +301,8 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
 
             {/* Session Filter Tabs */}
             {!isOffDay && hasAfternoon && (
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
-                <div className="flex items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-white/[0.05]">
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-stone-200/80 dark:border-white/[0.08]">
+                <div className="flex items-center gap-1 p-0.5 rounded-xl bg-stone-100 dark:bg-white/[0.05]">
                   {([
                     { id: 'all', label: `Tất cả (${totalClassesCount})` },
                     { id: 'morning', label: `Sáng (${morningSlots.length})` },
@@ -310,8 +314,8 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                       onClick={() => setSessionFilter(tab.id)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
                         sessionFilter === tab.id
-                          ? 'bg-white dark:bg-blue-600 text-blue-700 dark:text-white shadow-sm'
-                          : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-white dark:bg-red-700 text-red-700 dark:text-white shadow-sm'
+                          : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                       }`}
                     >
                       {tab.label}
@@ -323,17 +327,17 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
 
             {/* Main Timetable List or Off Day */}
             {isOffDay ? (
-              <div className="flex-1 flex flex-col items-center justify-center rounded-2xl p-6 text-center space-y-3 bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08]">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/30 text-blue-600 dark:text-cyan-300 flex items-center justify-center shadow-sm">
+              <div className="flex-1 flex flex-col items-center justify-center rounded-2xl p-6 text-center space-y-3 bg-stone-50/95 dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
+                <div className="w-12 h-12 rounded-2xl varsity-badge-pill text-red-700 dark:text-amber-300 flex items-center justify-center shadow-sm">
                   <Calendar className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="font-display text-sm font-bold text-stone-900 dark:text-white">
                     {isWeekend ? 'Hôm nay nghỉ học cuối tuần' : 'Chưa có lịch học hôm nay'}
-                  </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+                  </h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-xs mx-auto leading-relaxed">
                     {isWeekend
-                      ? 'Nạp đầy năng lượng để sẵn sàng cho tuần học mới cùng tập thể 11A10 nhé!'
+                      ? 'Nạp đầy năng lượng để sẵn sàng bứt phá tuần mới cùng tập thể 11A10 nhé!'
                       : 'Ban cán sự có thể xem hoặc cập nhật thời khóa biểu mới trong mục Thời khóa biểu.'}
                   </p>
                 </div>
@@ -363,18 +367,18 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                       key={p.key}
                       className={`flex items-center justify-between p-2.5 rounded-xl transition-all duration-200 border ${
                         isLiveNow
-                          ? 'bg-blue-50 dark:bg-blue-500/15 border-blue-400/60 dark:border-cyan-400/50 shadow-sm ring-1 ring-blue-400/30 dark:ring-cyan-400/30'
+                          ? 'bg-red-50/90 dark:bg-red-500/15 border-red-500/50 dark:border-amber-400/50 shadow-sm ring-1 ring-red-500/20 dark:ring-amber-400/25'
                           : hasSubject
-                          ? 'bg-slate-50/80 dark:bg-white/[0.04] border-slate-200/70 dark:border-white/[0.08] hover:border-blue-300/70 dark:hover:border-white/20'
-                          : 'bg-slate-50/40 dark:bg-white/[0.02] border-slate-200/40 dark:border-white/[0.04] opacity-55'
+                          ? 'bg-stone-50/90 dark:bg-white/[0.04] border-stone-200/75 dark:border-white/[0.08] hover:border-red-300/70 dark:hover:border-amber-400/25'
+                          : 'bg-stone-50/40 dark:bg-white/[0.02] border-stone-200/40 dark:border-white/[0.04] opacity-55'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 pr-2">
                         <div
                           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-mono text-[11px] font-bold border ${
                             isLiveNow
-                              ? 'bg-blue-600 dark:bg-cyan-500 text-white border-blue-600 dark:border-cyan-400 shadow-sm'
-                              : `${style.bg} ${style.text} border-slate-200/60 dark:border-white/10`
+                              ? 'bg-red-700 dark:bg-amber-500 text-white border-red-700 dark:border-amber-400 shadow-sm'
+                              : `${style.bg} ${style.text} border-stone-200/60 dark:border-white/10`
                           }`}
                         >
                           {p.num}
@@ -382,11 +386,11 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
 
                         <div className="min-w-0 truncate">
                           <div className="flex items-center gap-2">
-                            <span className={`font-bold text-xs truncate ${hasSubject ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
+                            <span className={`font-bold text-xs truncate ${hasSubject ? 'text-stone-900 dark:text-white' : 'text-stone-400'}`}>
                               {subjectName}
                             </span>
                             {p.session === 'afternoon' && sessionFilter === 'all' && (
-                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">
                                 Chiều
                               </span>
                             )}
@@ -397,7 +401,7 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                          <div className="flex items-center gap-1.5 text-[10px] text-stone-500 dark:text-stone-400 mt-0.5 truncate tabular-nums">
                             <span className="font-mono">{p.time}</span>
                             {hasSubject && slot.teacher && <span className="truncate">• {slot.teacher}</span>}
                           </div>
@@ -411,7 +415,7 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                             <span className="hidden sm:inline">Xong</span>
                           </span>
                         ) : hasSubject ? (
-                          <span className="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/[0.06]">
+                          <span className="text-[10px] font-mono font-semibold text-stone-500 dark:text-stone-400 px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-white/[0.06]">
                             {slot.room ? slot.room.replace('Phòng ', 'P.') : 'P.204'}
                           </span>
                         ) : null}
@@ -422,15 +426,14 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
               </div>
             )}
 
-            {/* Footer Link */}
             {!isOffDay && (
-              <div className="pt-2 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Cập nhật tự động theo giờ thực
+              <div className="pt-2 border-t border-stone-200/80 dark:border-white/[0.08] flex items-center justify-between">
+                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                  Đồng bộ theo giờ học thực tế
                 </span>
                 <Link
                   to="/thoi-khoa-bieu"
-                  className="text-xs font-semibold text-blue-600 dark:text-cyan-300 hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-red-700 dark:text-amber-300 hover:underline inline-flex items-center gap-1"
                 >
                   <span>Đầy đủ</span>
                   <ArrowRight className="w-3 h-3" />
