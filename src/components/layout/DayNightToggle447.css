@@ -9,6 +9,7 @@
   height: calc(74px * var(--u447-scale));
   display: grid;
   place-items: center;
+  align-self: center;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 }
@@ -32,8 +33,7 @@ html.dark .u447 {
 
 .u447-scale {
   display: inline-flex;
-  transform: scale(var(--u447-scale));
-  transform-origin: center center;
+  zoom: var(--u447-scale);
   flex-shrink: 0;
 }
 
