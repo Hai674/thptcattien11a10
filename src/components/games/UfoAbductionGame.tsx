@@ -34,8 +34,16 @@ const getStudentSpot = (index: number, total: number): [number, number] => {
   const columns = Math.ceil(count / rows);
   const row = Math.floor(index / columns);
   const column = index % columns;
-  const x = columns === 1 ? 50 : 5 + (column * 90) / (columns - 1);
+  const x = columns === 1 ? 50 : 10 + (column * 80) / (columns - 1);
   return [x, 94 - row * 4];
+};
+
+const getRandomRoadSpot = (index: number, total: number): [number, number] => {
+  const [x, y] = getStudentSpot(index, total);
+  return [
+    Math.max(10, Math.min(90, x + (Math.random() - 0.5) * 6)),
+    Math.max(82, Math.min(94, y + (Math.random() - 0.5) * 2)),
+  ];
 };
 
 const SKIN_TONES = ["#f5cbb0", "#e6b08e", "#d4956e", "#f7d7be"];
@@ -92,6 +100,15 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   const [ufoX, setUfoX] = useState<number>(50);
   const [liftProgress, setLiftProgress] = useState<number>(0);
   const [idleBubble, setIdleBubble] = useState<{ index: number; text: string } | null>(null);
+  const [studentPositions, setStudentPositions] = useState<Map<string, [number, number]>>(
+    () =>
+      new Map(
+        candidates.map((student, index) => [
+          student.id,
+          getRandomRoadSpot(index, candidates.length),
+        ])
+      )
+  );
 
   // Cài đặt âm thanh & tốc độ giống trang gốc
   const [soundEnabled, setSoundEnabled] = useState<boolean>(soundEnabledProp ?? true);
@@ -106,6 +123,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   const rafsRef = useRef<number[]>([]);
   const isStartingRef = useRef<boolean>(false);
   const candidatesRef = useRef<UfoStudent[]>(candidates);
+  const studentPositionsRef = useRef(studentPositions);
   const onSelectWinnerRef = useRef(onSelectWinner);
   const onSelectWinnersRef = useRef(onSelectWinners);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
@@ -121,6 +139,10 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   }, [candidates]);
 
   useEffect(() => {
+    studentPositionsRef.current = studentPositions;
+  }, [studentPositions]);
+
+  useEffect(() => {
     onSelectWinnerRef.current = onSelectWinner;
   }, [onSelectWinner]);
 
@@ -134,6 +156,38 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
   const available = candidates.filter((s) => !absentIds.includes(s.id));
   const maxCallCount = Math.max(1, Math.min(10, available.length));
+
+  useEffect(() => {
+    setStudentPositions((prev) => {
+      const next = new Map<string, [number, number]>();
+      candidates.forEach((student, index) => {
+        next.set(
+          student.id,
+          prev.get(student.id) ?? getRandomRoadSpot(index, candidates.length)
+        );
+      });
+      return next;
+    });
+  }, [candidates]);
+
+  useEffect(() => {
+    if (phase !== "idle" || candidates.length === 0) return;
+    const id = window.setInterval(() => {
+      setStudentPositions((prev) => {
+        const next = new Map(prev);
+        candidates.forEach((student) => {
+          if (absentIds.includes(student.id) || Math.random() > 0.25) return;
+          const [x, y] = prev.get(student.id) ?? [50, 90];
+          next.set(student.id, [
+            Math.max(10, Math.min(90, x + (Math.random() - 0.5) * 8)),
+            Math.max(82, Math.min(94, y + (Math.random() - 0.5) * 4)),
+          ]);
+        });
+        return next;
+      });
+    }, 650);
+    return () => window.clearInterval(id);
+  }, [phase, candidates, absentIds]);
 
   // Đồng bộ absentIds & callCount khi danh sách candidates thay đổi
   useEffect(() => {
@@ -200,7 +254,9 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
       const chosen = pool[chosenIndex];
       const currentList = candidatesRef.current;
       const spotIndex = currentList.findIndex((c) => c.id === chosen.id);
-      const targetSpot = getStudentSpot(Math.max(0, spotIndex), currentList.length);
+      const targetSpot =
+        studentPositionsRef.current.get(chosen.id) ??
+        getRandomRoadSpot(Math.max(0, spotIndex), currentList.length);
       const targetX = targetSpot[0];
 
       const scanDurationMs = Math.max(
@@ -355,10 +411,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
         @keyframes ufo-walk {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-2.5px); }
-        }
-        @keyframes ufo-wander {
-          from { transform: translateX(-8px); }
-          to { transform: translateX(8px); }
         }
         @keyframes ufo-sleigh-fly {
           from { transform: translateX(-180px) translateY(12px); opacity: 0.9; }
@@ -627,7 +679,8 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
         {/* Danh sách học sinh dưới phố */}
         {candidates.map((student, index) => {
-          const spot = getStudentSpot(index, candidates.length);
+          const spot =
+            studentPositions.get(student.id) ?? getStudentSpot(index, candidates.length);
           const isCurrent = currentTarget?.id === student.id;
           const isAlreadyPicked = pickedWinners.some((w) => w.id === student.id);
           const isAbsent = absentIds.includes(student.id);
@@ -704,15 +757,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 </div>
               )}
 
-              <div
-                className="flex flex-col items-center"
-                style={{
-                  animation:
-                    phase === "idle" && !isAbsent
-                      ? `ufo-wander ${2.4 + (index % 5) * 0.45}s ease-in-out -${(index * 7) % 10 / 10}s infinite alternate`
-                      : undefined,
-                }}
-              >
+              <div className="flex flex-col items-center">
                 {/* Thẻ tên viên thuốc trắng nối xuống đầu */}
                 <span
                   className={`max-w-[96px] truncate rounded-full border bg-white px-2 py-0.5 text-[10px] font-extrabold shadow sm:max-w-[118px] ${
