@@ -356,6 +356,10 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-2.5px); }
         }
+        @keyframes ufo-wander {
+          from { transform: translateX(-8px); }
+          to { transform: translateX(8px); }
+        }
         @keyframes ufo-sleigh-fly {
           from { transform: translateX(-180px) translateY(12px); opacity: 0.9; }
           to { transform: translateX(1080px) translateY(-18px); opacity: 0.95; }
@@ -700,7 +704,15 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 </div>
               )}
 
-              <div className="flex flex-col items-center">
+              <div
+                className="flex flex-col items-center"
+                style={{
+                  animation:
+                    phase === "idle" && !isAbsent
+                      ? `ufo-wander ${2.4 + (index % 5) * 0.45}s ease-in-out -${(index * 7) % 10 / 10}s infinite alternate`
+                      : undefined,
+                }}
+              >
                 {/* Thẻ tên viên thuốc trắng nối xuống đầu */}
                 <span
                   className={`max-w-[96px] truncate rounded-full border bg-white px-2 py-0.5 text-[10px] font-extrabold shadow sm:max-w-[118px] ${
