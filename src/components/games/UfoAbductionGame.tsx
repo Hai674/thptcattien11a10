@@ -9,8 +9,6 @@ import {
   Users,
   HelpCircle,
   Settings,
-  Mic,
-  MicOff,
   X,
   Sparkles,
 } from "lucide-react";
@@ -94,9 +92,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
   // Cài đặt âm thanh & tốc độ giống trang gốc
   const [soundEnabled, setSoundEnabled] = useState<boolean>(soundEnabledProp ?? true);
-  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
   const [sirenEnabled, setSirenEnabled] = useState<boolean>(false);
-  const [autoReadResult, setAutoReadResult] = useState<boolean>(true);
   const [suspenseRounds, setSuspenseRounds] = useState<1 | 2 | 3>(2);
   const [durationPreset, setDurationPreset] = useState<"fast" | "medium" | "long">("medium");
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -110,8 +106,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   const onSelectWinnerRef = useRef(onSelectWinner);
   const onSelectWinnersRef = useRef(onSelectWinners);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
-  const voiceEnabledRef = useRef<boolean>(voiceEnabled);
-  const autoReadResultRef = useRef<boolean>(autoReadResult);
 
   useEffect(() => {
     if (soundEnabledProp !== undefined) {
@@ -135,14 +129,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
-  useEffect(() => {
-    voiceEnabledRef.current = voiceEnabled;
-  }, [voiceEnabled]);
-
-  useEffect(() => {
-    autoReadResultRef.current = autoReadResult;
-  }, [autoReadResult]);
-
   const available = candidates.filter((s) => !absentIds.includes(s.id));
   const maxCallCount = Math.max(1, Math.min(10, available.length));
 
@@ -150,19 +136,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   useEffect(() => {
     setAbsentIds((prev) => prev.filter((id) => candidates.some((c) => c.id === id)));
   }, [candidates]);
-
-  const speakVietnamese = useCallback((text: string) => {
-    if (!voiceEnabledRef.current || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "vi-VN";
-      utter.rate = 0.98;
-      window.speechSynthesis.speak(utter);
-    } catch {
-      // Bỏ qua nếu không hỗ trợ giọng đọc
-    }
-  }, []);
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -175,11 +148,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   useEffect(() => {
     return () => {
       clearAllTimers();
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {}
-      }
     };
   }, [clearAllTimers]);
 
@@ -199,11 +167,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
   const reset = useCallback(() => {
     clearAllTimers();
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {}
-    }
     setPhase("idle");
     setCurrentTarget(null);
     setPickedWinners([]);
@@ -298,10 +261,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                       origin: { y: 0.55 },
                     });
                   } catch {}
-                  if (autoReadResultRef.current) {
-                    const names = nextPicked.map((w) => w.fullName).join(", ");
-                    speakVietnamese(`Chúc mừng ${names}`);
-                  }
                 }, 450);
                 timersRef.current.push(doneTimer);
               }
@@ -314,7 +273,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
       const scanRafId = requestAnimationFrame(scanStep);
       rafsRef.current.push(scanRafId);
     },
-    [durationPreset, suspenseRounds, speakVietnamese]
+    [durationPreset, suspenseRounds]
   );
 
   const start = useCallback(() => {
@@ -852,14 +811,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => speakVietnamese(w.fullName)}
-                      title="Đọc lại tên"
-                      className="rounded-xl border border-[#dce6d5] p-2 text-[#3a6b4d] hover:bg-[#edf5ef]"
-                    >
-                      <Volume2 className="h-4 w-4" />
-                    </button>
                   </div>
                 ))}
               </div>
@@ -952,24 +903,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                     />
                   </label>
                   <label className="flex items-center justify-between cursor-pointer">
-                    <span className="font-bold">Giọng đọc tên (Web Speech)</span>
-                    <input
-                      type="checkbox"
-                      checked={voiceEnabled}
-                      onChange={(e) => setVoiceEnabled(e.target.checked)}
-                      className="h-4 w-4 accent-[#3c8c62]"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="font-bold">Tự động đọc tên kết quả</span>
-                    <input
-                      type="checkbox"
-                      checked={autoReadResult}
-                      onChange={(e) => setAutoReadResult(e.target.checked)}
-                      className="h-4 w-4 accent-[#3c8c62]"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between cursor-pointer">
                     <span className="font-bold">Còi báo động khi UFO đến</span>
                     <input
                       type="checkbox"
@@ -1002,7 +935,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 <li>• Nhấn nút <strong>Bắt đầu</strong> hoặc phím <strong>SPACE</strong> để gọi đĩa bay UFO xuống lớp.</li>
                 <li>• Chỉnh ô <strong>Số bạn được gọi</strong> để gọi cùng lúc 1 hoặc nhiều học sinh trong 1 lượt.</li>
                 <li>• Nhấn trực tiếp vào học sinh đang đứng dưới phố để <strong>báo vắng</strong> (mờ đi) hoặc khôi phục lại.</li>
-                <li>• Mở <strong>Cài đặt</strong> để tùy chỉnh số vòng hồi hộp, tốc độ và giọng đọc tên tự động.</li>
+                <li>• Mở <strong>Cài đặt</strong> để tùy chỉnh số vòng hồi hộp, tốc độ và âm thanh trò chơi.</li>
               </ul>
             </div>
           </div>
@@ -1112,16 +1045,6 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             <span className="hidden sm:inline">Âm thanh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setVoiceEnabled((prev) => !prev)}
-            title="Bật/tắt giọng đọc tên"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfe4d4] bg-white px-3 py-2 text-xs font-bold text-[#5e7261] hover:bg-[#f2f6ee]"
-          >
-            {voiceEnabled ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-            <span className="hidden sm:inline">Giọng nói</span>
           </button>
 
           <button
