@@ -561,56 +561,60 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
           </span>
         </div>
 
-        {/* Luồng ánh sáng xanh ngọc hút lên UFO */}
-        {(phase === "scanning" || phase === "abducting") && (
-          <div
-            className="pointer-events-none absolute top-[19%] z-20 h-[66%] w-[28%] -translate-x-1/2 origin-top"
-            style={{
-              left: `${ufoX}%`,
-              background:
-                "linear-gradient(180deg, rgba(110, 245, 215, 0.72), rgba(145, 240, 255, 0.2) 78%, transparent)",
-              clipPath: "polygon(36% 0, 64% 0, 100% 100%, 0 100%)",
-              animation: "ufo-beam-pulse 1s ease-in-out infinite",
-            }}
-          />
-        )}
-
-        {/* Chiếc UFO 2D trắng bạc + sinh vật xanh trong vòm kính + bộ đếm 0/1 */}
+        {/* Tia sáng và UFO dùng chung một trục để không bị lệch nhau */}
         <div
-          className="ufo-craft pointer-events-none absolute z-30"
+          className="pointer-events-none absolute z-30 h-[90%] w-[28%] -translate-x-1/2"
           style={{
             left: `${ufoX}%`,
             top: phase === "idle" ? "-110px" : "10%",
-            animation: phase !== "idle" ? "ufo-hover 2s ease-in-out infinite" : undefined,
           }}
         >
-          <div className="relative flex flex-col items-center">
-            {phase !== "idle" && (
-              <span className="mb-1 rounded-full border border-emerald-300/60 bg-[#132620]/85 px-2.5 py-0.5 text-[11px] font-black text-emerald-200 shadow">
-                {pickedWinners.length} / {Math.max(1, Math.min(callCount, available.length || 1))}
-              </span>
-            )}
-            <svg width="160" height="80" viewBox="0 0 160 80" aria-label="UFO">
-              {/* Vòm kính + người ngoài hành tinh xanh */}
-              <ellipse cx="80" cy="34" rx="34" ry="24" fill="#c3ebef" fillOpacity="0.88" stroke="#eef7f0" strokeWidth="3.5" />
-              <ellipse cx="80" cy="34" rx="14" ry="13" fill="#46b872" />
-              <circle cx="75" cy="32" r="2.5" fill="#102418" />
-              <circle cx="85" cy="32" r="2.5" fill="#102418" />
-              <path d="M75 39 Q80 43 85 39" stroke="#102418" strokeWidth="2" fill="none" strokeLinecap="round" />
-              {/* Thân đĩa bay trắng bạc */}
-              <ellipse cx="80" cy="46" rx="74" ry="18" fill="#dbe3e6" stroke="#ffffff" strokeWidth="3.5" />
-              <ellipse cx="80" cy="49" rx="56" ry="8" fill="#9fb0b6" />
-              {/* Đèn nhấp nháy nhiều màu */}
-              {[24, 48, 80, 112, 136].map((x, idx) => (
-                <circle
-                  key={x}
-                  cx={x}
-                  cy="49"
-                  r="4"
-                  fill={["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff6b6b"][idx]}
-                />
-              ))}
-            </svg>
+          {(phase === "scanning" || phase === "abducting") && (
+            <div
+              className="absolute inset-x-0 bottom-0 top-[80px] origin-top"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(110, 245, 215, 0.72), rgba(145, 240, 255, 0.2) 78%, transparent)",
+                clipPath: "polygon(36% 0, 64% 0, 100% 100%, 0 100%)",
+                animation: "ufo-beam-pulse 1s ease-in-out infinite",
+              }}
+            />
+          )}
+          {/* Chiếc UFO 2D trắng bạc + sinh vật xanh trong vòm kính + bộ đếm 0/1 */}
+          <div
+            className="ufo-craft pointer-events-none absolute left-1/2 top-0 z-10"
+            style={{
+              animation: phase !== "idle" ? "ufo-hover 2s ease-in-out infinite" : undefined,
+            }}
+          >
+            <div className="relative flex flex-col items-center">
+              {phase !== "idle" && (
+                <span className="mb-1 rounded-full border border-emerald-300/60 bg-[#132620]/85 px-2.5 py-0.5 text-[11px] font-black text-emerald-200 shadow">
+                  {pickedWinners.length} / {Math.max(1, Math.min(callCount, available.length || 1))}
+                </span>
+              )}
+              <svg width="160" height="80" viewBox="0 0 160 80" aria-label="UFO">
+                {/* Vòm kính + người ngoài hành tinh xanh */}
+                <ellipse cx="80" cy="34" rx="34" ry="24" fill="#c3ebef" fillOpacity="0.88" stroke="#eef7f0" strokeWidth="3.5" />
+                <ellipse cx="80" cy="34" rx="14" ry="13" fill="#46b872" />
+                <circle cx="75" cy="32" r="2.5" fill="#102418" />
+                <circle cx="85" cy="32" r="2.5" fill="#102418" />
+                <path d="M75 39 Q80 43 85 39" stroke="#102418" strokeWidth="2" fill="none" strokeLinecap="round" />
+                {/* Thân đĩa bay trắng bạc */}
+                <ellipse cx="80" cy="46" rx="74" ry="18" fill="#dbe3e6" stroke="#ffffff" strokeWidth="3.5" />
+                <ellipse cx="80" cy="49" rx="56" ry="8" fill="#9fb0b6" />
+                {/* Đèn nhấp nháy nhiều màu */}
+                {[24, 48, 80, 112, 136].map((x, idx) => (
+                  <circle
+                    key={x}
+                    cx={x}
+                    cy="49"
+                    r="4"
+                    fill={["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff6b6b"][idx]}
+                  />
+                ))}
+              </svg>
+            </div>
           </div>
         </div>
 
