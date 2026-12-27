@@ -532,7 +532,7 @@ export const RandomGamePage: React.FC = () => {
           <div className="inline-flex items-center gap-2 text-cyan-300 text-xs font-mono">
             <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
             <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
-            <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-bold">
+            <span className="text-[10px] font-bold">
               12 MINI GAMES
             </span>
           </div>
@@ -546,7 +546,7 @@ export const RandomGamePage: React.FC = () => {
               {allStudents.length} học sinh
             </strong>
             {isCustomList && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono">
+              <span className="ml-2 text-amber-300 text-[10px] font-mono">
                 Tùy chỉnh
               </span>
             )}{' '}
@@ -638,8 +638,8 @@ export const RandomGamePage: React.FC = () => {
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                      isActive ? 'bg-cyan-400/20 text-cyan-200' : 'bg-white/5 text-slate-500'
+                    className={`text-[10px] font-mono ${
+                      isActive ? 'text-cyan-200' : 'text-slate-500'
                     }`}
                   >
                     {count}
@@ -710,7 +710,7 @@ export const RandomGamePage: React.FC = () => {
                     <Icon className="w-4.5 h-4.5 text-white" />
                   </div>
                   <span
-                    className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/5 ${
+                    className={`text-[9px] font-mono uppercase tracking-wider ${
                       isActive ? 'text-stone-300' : 'text-slate-400'
                     }`}
                   >
