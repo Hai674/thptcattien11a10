@@ -17,9 +17,9 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'sans-serif'],
-        display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'sans-serif'],
+        display: ['"Be Vietnam Pro"', 'sans-serif'],
         serif: ['"Fraunces"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        mono: ['"Be Vietnam Pro"', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

@@ -42,18 +42,18 @@ interface LayoutContextType {
 }
 
 const ARENA_GAME_CHIPS = [
-  { id: 'wheel', label: 'Vòng Quay', icon: CircleDot, color: 'text-amber-200 border-amber-400/35 bg-amber-500/15 hover:bg-amber-500/25' },
-  { id: 'flick', label: 'Quay Vuốt Tay', icon: Hand, color: 'text-violet-200 border-violet-400/35 bg-violet-500/15 hover:bg-violet-500/25' },
-  { id: 'scratch', label: 'Thẻ Cào 11A10', icon: Ticket, color: 'text-amber-100 border-amber-300/40 bg-orange-500/20 hover:bg-orange-500/30' },
-  { id: 'duck', label: 'Đua Vịt', icon: Zap, color: 'text-yellow-200 border-yellow-400/35 bg-yellow-500/15 hover:bg-yellow-500/25' },
-  { id: 'slot', label: 'Máy Xèng', icon: Dices, color: 'text-orange-200 border-orange-400/35 bg-orange-500/15 hover:bg-orange-500/25' },
-  { id: 'card', label: 'Lật Bài', icon: Sparkles, color: 'text-rose-200 border-rose-400/35 bg-rose-500/15 hover:bg-rose-500/25' },
-  { id: 'ufo', label: 'UFO', icon: Rocket, color: 'text-emerald-200 border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25' },
-  { id: 'plinko', label: 'Plinko', icon: Flame, color: 'text-pink-200 border-pink-400/35 bg-pink-500/15 hover:bg-pink-500/25' },
-  { id: 'bomb', label: 'Bom Hẹn Giờ', icon: Bomb, color: 'text-red-200 border-red-400/35 bg-red-500/15 hover:bg-red-500/25' },
-  { id: 'meteor', label: 'Thiên Thạch', icon: Sparkles, color: 'text-sky-200 border-sky-400/35 bg-sky-500/15 hover:bg-sky-500/25' },
-  { id: 'bracket', label: 'Đấu Trường 1v1', icon: Swords, color: 'text-amber-100 border-amber-300/35 bg-red-600/20 hover:bg-red-600/30' },
-  { id: 'dice', label: 'Xí Ngầu', icon: Trophy, color: 'text-yellow-100 border-yellow-300/35 bg-amber-600/20 hover:bg-amber-600/30' },
+  { id: 'wheel', label: 'Vòng Quay', icon: CircleDot, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'flick', label: 'Quay Vuốt Tay', icon: Hand, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'scratch', label: 'Thẻ Cào 11A10', icon: Ticket, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'duck', label: 'Đua Vịt', icon: Zap, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'slot', label: 'Máy Xèng', icon: Dices, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'card', label: 'Lật Bài', icon: Sparkles, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'ufo', label: 'UFO', icon: Rocket, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'plinko', label: 'Plinko', icon: Flame, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'bomb', label: 'Bom Hẹn Giờ', icon: Bomb, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'meteor', label: 'Thiên Thạch', icon: Sparkles, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'bracket', label: 'Đấu Trường 1v1', icon: Swords, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'dice', label: 'Xí Ngầu', icon: Trophy, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
 ];
 
 export const Home: React.FC = () => {
@@ -99,7 +99,7 @@ export const Home: React.FC = () => {
                 <span>THPT Cát Tiên • Niên khóa 2026 – 2027</span>
               </div>
 
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-stone-100/90 dark:bg-white/[0.05] border border-stone-200/80 dark:border-white/10 text-[10px] font-mono font-bold tracking-wider uppercase text-stone-600 dark:text-stone-300">
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-stone-100/90 dark:bg-white/[0.05] border border-stone-200/80 dark:border-white/10 text-[10px] font-sans font-bold tracking-[0.06em] uppercase text-stone-600 dark:text-stone-300">
                 <ShieldCheck className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
                 <span>VIP EDITION</span>
               </div>
@@ -137,7 +137,7 @@ export const Home: React.FC = () => {
                     />
                   </div>
                 </div>
-                <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-red-800 dark:text-amber-300">
+                <span className="font-sans text-[10px] font-bold tracking-[0.06em] uppercase text-red-800 dark:text-amber-300">
                   TỰ HÀO 11A10
                 </span>
               </div>
@@ -159,6 +159,7 @@ export const Home: React.FC = () => {
                 <GlassButton
                   size="default"
                   variant="secondary"
+                  buttonClassName="bg-white/95 dark:bg-white/10 border border-[#E7E0D6] dark:border-white/15 shadow-[0_8px_22px_-12px_rgba(28,25,23,0.35)]"
                   contentClassName="flex items-center gap-2 text-sm font-semibold"
                 >
                   <Gamepad2 className="w-4 h-4 text-red-700 dark:text-amber-300" />
@@ -228,7 +229,7 @@ export const Home: React.FC = () => {
 
         <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-4 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-mono font-bold tracking-wider uppercase">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-sans font-bold tracking-[0.06em] uppercase">
               <Sparkles className="w-3.5 h-3.5" />
               <span>11A10 Arena • 12 Chế Độ Gọi Tên Độc Quyền</span>
             </div>
@@ -267,14 +268,14 @@ export const Home: React.FC = () => {
             <Link to="/vong-quay" className="w-full sm:w-auto">
               <button
                 type="button"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 hover:from-red-500 hover:via-orange-500 hover:to-amber-400 text-white font-bold text-sm shadow-[0_12px_32px_-8px_rgba(234,88,12,0.65)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-sm border border-[#C2410C] shadow-[0_12px_32px_-8px_rgba(194,65,12,0.65)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
               >
                 <Gamepad2 className="w-5 h-5" />
                 <span>Mở Đấu Trường</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </button>
             </Link>
-            <span className="text-[11px] font-mono text-amber-200/80 text-center lg:text-right">
+            <span className="text-[11px] font-sans font-medium text-amber-100/90 text-center lg:text-right">
               Chế độ chiếu Tivi • Không cần đăng nhập
             </span>
           </div>
@@ -354,7 +355,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <Link
               to="/thanh-vien"
-              className="group p-4 rounded-2xl bg-stone-50/90 dark:bg-white/[0.04] hover:bg-red-50/80 dark:hover:bg-red-500/10 border border-stone-200/75 dark:border-white/[0.06] hover:border-red-300/70 dark:hover:border-red-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-red-50/80 dark:hover:bg-red-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-red-300/70 dark:hover:border-red-400/30 transition-all space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-red-100/80 dark:bg-red-500/15 flex items-center justify-center text-red-700 dark:text-rose-400 group-hover:scale-105 transition-transform">
                 <Users className="w-4 h-4" />
@@ -367,7 +368,7 @@ export const Home: React.FC = () => {
 
             <Link
               to="/thu-vien"
-              className="group p-4 rounded-2xl bg-stone-50/90 dark:bg-white/[0.04] hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 border border-stone-200/75 dark:border-white/[0.06] hover:border-emerald-300/70 dark:hover:border-emerald-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-emerald-300/70 dark:hover:border-emerald-400/30 transition-all space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-emerald-100/80 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-400 group-hover:scale-105 transition-transform">
                 <ImageIcon className="w-4 h-4" />
@@ -380,7 +381,7 @@ export const Home: React.FC = () => {
 
             <Link
               to="/vong-quay"
-              className="group p-4 rounded-2xl bg-stone-50/90 dark:bg-white/[0.04] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 border border-stone-200/75 dark:border-white/[0.06] hover:border-amber-300/70 dark:hover:border-amber-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-amber-300/70 dark:hover:border-amber-400/30 transition-all space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400 group-hover:scale-105 transition-transform">
                 <Gamepad2 className="w-4 h-4" />
@@ -395,7 +396,7 @@ export const Home: React.FC = () => {
               href="https://www.tiktok.com/@11a10bomaylanhat"
               target="_blank"
               rel="noopener noreferrer"
-              className="group p-4 rounded-2xl bg-stone-50/90 dark:bg-white/[0.04] hover:bg-rose-50/80 dark:hover:bg-rose-500/10 border border-stone-200/75 dark:border-white/[0.06] hover:border-rose-300/70 dark:hover:border-rose-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-rose-50/80 dark:hover:bg-rose-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-rose-300/70 dark:hover:border-rose-400/30 transition-all space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-rose-100/80 dark:bg-rose-500/15 flex items-center justify-center text-rose-700 dark:text-rose-400 group-hover:scale-105 transition-transform">
                 <ExternalLink className="w-4 h-4" />
@@ -473,7 +474,7 @@ export const Home: React.FC = () => {
                     </p>
                   )}
 
-                  <div className="pt-3 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between text-xs font-mono text-stone-500 dark:text-stone-400 tabular-nums">
+                  <div className="pt-3 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between text-xs font-sans text-stone-500 dark:text-stone-400 tabular-nums">
                     <span>{member.birthDate}</span>
                     <span className="text-red-700 dark:text-amber-300 font-bold">11A10</span>
                   </div>

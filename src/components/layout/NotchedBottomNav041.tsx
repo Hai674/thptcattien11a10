@@ -42,7 +42,7 @@ export const NotchedBottomNav041: React.FC = () => {
     },
     {
       to: '/',
-      label: 'Trang chủ',
+      label: '',
       icon: (
         <svg viewBox="0 0 24 24">
           <path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />

@@ -131,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="font-display font-extrabold text-sm sm:text-base tracking-tight text-stone-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors whitespace-nowrap">
                   11A10
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold varsity-badge-pill text-red-800 dark:text-amber-300 whitespace-nowrap">
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-[0.06em] varsity-badge-pill text-red-800 dark:text-amber-300 whitespace-nowrap">
                   <Crown className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
                   <span>THPT CÁT TIÊN</span>
                 </span>
@@ -205,7 +205,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <h4 className="font-display font-bold text-xs text-stone-900 dark:text-white">
                     Bảng tin lớp học
                   </h4>
-                  <span className="text-[10px] text-red-700 dark:text-amber-300 font-mono font-semibold">
+                  <span className="text-[10px] text-red-700 dark:text-amber-300 font-sans font-semibold">
                     2026–2027
                   </span>
                 </div>
