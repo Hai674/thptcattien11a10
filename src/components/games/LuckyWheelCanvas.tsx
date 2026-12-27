@@ -138,7 +138,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
 
     ctx.beginPath();
     ctx.arc(CENTER, CENTER, RADIUS + 4, 0, 2 * Math.PI);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.32)";
+    ctx.strokeStyle = "rgba(194, 65, 12, 0.22)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
@@ -163,13 +163,13 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
 
       const radGrad = ctx.createRadialGradient(CENTER, CENTER, INNER_RADIUS, CENTER, CENTER, RADIUS);
       if (i % 2 === 0) {
-        radGrad.addColorStop(0, "#080d1a");
-        radGrad.addColorStop(0.4, "#0f172a");
-        radGrad.addColorStop(1, "#17233f");
+        radGrad.addColorStop(0, "#211A16");
+        radGrad.addColorStop(0.4, "#2A211C");
+        radGrad.addColorStop(1, "#36271F");
       } else {
-        radGrad.addColorStop(0, "#0c081a");
-        radGrad.addColorStop(0.4, "#130f28");
-        radGrad.addColorStop(1, "#1e1642");
+        radGrad.addColorStop(0, "#191512");
+        radGrad.addColorStop(0.4, "#241B17");
+        radGrad.addColorStop(1, "#301F18");
       }
       ctx.fillStyle = radGrad;
       ctx.fill();
@@ -188,7 +188,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
       const isMany = count > 20;
       if (isMany) {
         ctx.font = '800 13px "JetBrains Mono", monospace';
-        ctx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#fbbf24";
+        ctx.fillStyle = i % 2 === 0 ? "#E7E0D6" : "#FBBF24";
         ctx.fillText(String(i + 1).padStart(2, "0"), RADIUS - 10, 0);
 
         ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
@@ -307,9 +307,9 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
           ? "#fef08a"
           : isBulbLit
           ? b % 2 === 0
-            ? "#38bdf8"
+            ? "#D97706"
             : "#fbbf24"
-          : "#1e293b";
+          : "#2A211C";
       ctx.fill();
     }
 
@@ -318,8 +318,8 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
     ctx.beginPath();
     ctx.arc(CENTER, CENTER, INNER_RADIUS, 0, 2 * Math.PI);
     const hubGrad = ctx.createRadialGradient(CENTER, CENTER, 10, CENTER, CENTER, INNER_RADIUS);
-    hubGrad.addColorStop(0, "#0b0f19");
-    hubGrad.addColorStop(1, "#030712");
+    hubGrad.addColorStop(0, "#2A211C");
+    hubGrad.addColorStop(1, "#12100E");
     ctx.fillStyle = hubGrad;
     ctx.fill();
 
@@ -329,7 +329,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
 
     ctx.beginPath();
     ctx.arc(CENTER, CENTER, INNER_RADIUS - 6, 0, 2 * Math.PI);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.strokeStyle = "rgba(194, 65, 12, 0.35)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
@@ -476,19 +476,19 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
       <div
         className={`w-full max-w-[300px] sm:max-w-sm mb-3 px-3 py-2 rounded-xl border backdrop-blur-md transition-all duration-200 flex items-center justify-between gap-2 shadow-lg ${
           isWaitingSuspense
-            ? "bg-amber-950/90 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+            ? "bg-[#261E19] border-amber-400/45"
             : isSpinning
-            ? "bg-slate-950/90 border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.2)]"
-            : "bg-slate-900/90 dark:bg-slate-950/80 border-slate-700/60 dark:border-white/10"
+            ? "bg-[#1A1614] border-[#C2410C]/35"
+            : "bg-[#1A1614] border-white/10"
         }`}
       >
         <div className="flex items-center gap-2 truncate">
           <span
             className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               isWaitingSuspense
-                ? "bg-amber-400 animate-bounce"
+                ? "bg-[#FBBF24]"
                 : isSpinning
-                ? "bg-cyan-400 animate-ping"
+                ? "bg-[#C2410C]"
                 : "bg-emerald-400"
             }`}
           />
@@ -499,7 +499,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
             ref={hudNameRef}
             className={`font-display font-bold text-xs sm:text-sm truncate ${
               isWaitingSuspense
-                ? "text-amber-200 drop-shadow-[0_0_8px_rgba(245,158,11,0.9)]"
+                ? "text-amber-200"
                 : "text-white"
             }`}
           >
@@ -516,7 +516,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
         {/* Kim chỉ thị cơ học Cyber Gold */}
         <div
           ref={needleRef}
-          className="absolute -top-3 sm:-top-4 z-20 pointer-events-none transition-transform duration-75 origin-top filter drop-shadow-[0_6px_16px_rgba(245,158,11,0.85)]"
+          className="absolute -top-3 sm:-top-4 z-20 pointer-events-none transition-transform duration-75 origin-top drop-shadow-[0_4px_8px_rgba(28,25,23,0.45)]"
         >
           <div className="relative flex flex-col items-center">
             <svg width="32" height="44" viewBox="0 0 32 44" fill="none" className="sm:w-[38px] sm:h-[50px]">
@@ -530,14 +530,12 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
               <path d="M16 44L29 12C31 7 28 0 22 0H16V44Z" fill="rgba(0, 0, 0, 0.18)" />
               <defs>
                 <linearGradient id="needleMetallicGrad" x1="16" y1="0" x2="16" y2="44" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#fef08a" />
-                  <stop offset="0.3" stopColor="#f59e0b" />
-                  <stop offset="0.7" stopColor="#d97706" />
-                  <stop offset="1" stopColor="#92400e" />
+                  <stop stopColor="#FBBF24" />
+                  <stop offset="1" stopColor="#C2410C" />
                 </linearGradient>
               </defs>
             </svg>
-            <div className="absolute top-2.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-gradient-to-tr from-rose-500 to-amber-300 border-2 border-white shadow-[0_0_8px_#f59e0b]" />
+            <div className="absolute top-2.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#C2410C] border-2 border-[#FDE68A]" />
           </div>
         </div>
 
@@ -555,8 +553,8 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
           onClick={onSpinStart}
           className={`absolute z-10 w-16 h-16 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center font-display font-black text-[10px] sm:text-xs tracking-wider uppercase transition-all shadow-2xl active:scale-95 border-2 ${
             isSpinning || isWaitingSuspense
-              ? "bg-slate-900 border-indigo-500/60 text-cyan-300 cursor-not-allowed opacity-95 animate-pulse shadow-indigo-500/30"
-              : "bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-amber-400 text-amber-300 hover:scale-105 hover:border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.35)] cursor-pointer"
+              ? "bg-[#1A1614] border-[#D6C7B2]/30 text-stone-300 cursor-not-allowed opacity-95"
+              : "bg-[#C2410C] border-[#FDBA74] text-white hover:bg-[#9A3412] shadow-[0_10px_24px_-12px_rgba(194,65,12,0.75)] cursor-pointer"
           }`}
         >
           <span>{isSpinning ? "ĐANG QUAY" : isWaitingSuspense ? "HỒI HỘP..." : "BẤM QUAY"}</span>

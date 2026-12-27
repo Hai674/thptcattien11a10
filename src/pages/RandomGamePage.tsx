@@ -28,7 +28,6 @@ import {
   Users,
   CheckCircle2,
   History,
-  Sparkles,
   Layers,
   GraduationCap,
   RefreshCw,
@@ -48,7 +47,6 @@ import {
   Hand,
   Ticket,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { cyberAudio } from '@/utils/cyberAudio';
 import { toast } from 'sonner';
 
@@ -89,18 +87,18 @@ const GAME_CATALOG: GameMeta[] = [
     categoryLabel: 'May rủi',
     icon: Disc3,
     accent: 'from-[#9A3412] to-[#C2410C]',
-    glow: 'shadow-[0_0_24px_rgba(194,65,12,0.28)] border-orange-400/70',
+    glow: 'border-[#C2410C]/45',
     supportsSpace: true,
   },
   {
     id: 'flick',
     label: 'Quay Vuốt Tay',
-    tagline: 'Vuốt quán tính 8 ô cực mượt',
+    tagline: 'Vuốt quán tính 8 ô mượt mà',
     category: 'luck',
     categoryLabel: 'May rủi',
     icon: Hand,
-    accent: 'from-violet-500 to-indigo-600',
-    glow: 'shadow-[0_0_24px_rgba(124,58,237,0.3)] border-violet-400/70',
+    accent: 'from-[#9A3412] to-[#C2410C]',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'scratch',
@@ -110,7 +108,7 @@ const GAME_CATALOG: GameMeta[] = [
     categoryLabel: 'May rủi',
     icon: Ticket,
     accent: 'from-amber-400 to-orange-500',
-    glow: 'shadow-[0_0_24px_rgba(245,158,11,0.3)] border-amber-400/70',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'duck',
@@ -120,17 +118,17 @@ const GAME_CATALOG: GameMeta[] = [
     categoryLabel: 'Hành động',
     icon: Flag,
     accent: 'from-yellow-400 to-amber-500',
-    glow: 'shadow-[0_0_24px_rgba(250,204,21,0.25)] border-yellow-400/70',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'slot',
     label: 'Máy Xèng Số Cyber',
-    tagline: 'Cuộn số neon tốc độ cao',
+    tagline: 'Cuộn số tốc độ cao',
     category: 'luck',
     categoryLabel: 'May rủi',
     icon: Cpu,
     accent: 'from-amber-400 to-orange-600',
-    glow: 'shadow-[0_0_24px_rgba(251,146,60,0.25)] border-amber-400/70',
+    glow: 'border-[#C2410C]/45',
     supportsSpace: true,
   },
   {
@@ -140,28 +138,28 @@ const GAME_CATALOG: GameMeta[] = [
     category: 'luck',
     categoryLabel: 'May rủi',
     icon: Layers,
-    accent: 'from-violet-400 to-fuchsia-600',
-    glow: 'shadow-[0_0_24px_rgba(192,132,252,0.25)] border-violet-400/70',
+    accent: 'from-[#9A3412] to-[#C2410C]',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'ufo',
     label: 'UFO Bắt Cóc',
-    tagline: 'Đĩa bay chiếu tia chọn bạn',
+    tagline: 'Đĩa bay chọn người',
     category: 'action',
     categoryLabel: 'Hành động',
     icon: Orbit,
     accent: 'from-emerald-400 to-teal-600',
-    glow: 'shadow-[0_0_24px_rgba(52,211,153,0.25)] border-emerald-400/70',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'plinko',
     label: 'Thả Bóng Plinko',
-    tagline: 'Vật lý va chạm neon rực rỡ',
+    tagline: 'Vật lý va chạm rơi bóng',
     category: 'luck',
     categoryLabel: 'May rủi',
     icon: CircleDot,
     accent: 'from-pink-400 to-rose-600',
-    glow: 'shadow-[0_0_24px_rgba(244,114,182,0.25)] border-pink-400/70',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'bomb',
@@ -171,7 +169,7 @@ const GAME_CATALOG: GameMeta[] = [
     categoryLabel: 'Hành động',
     icon: Bomb,
     accent: 'from-red-500 to-orange-600',
-    glow: 'shadow-[0_0_24px_rgba(239,68,68,0.28)] border-red-400/70',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'meteor',
@@ -180,8 +178,8 @@ const GAME_CATALOG: GameMeta[] = [
     category: 'action',
     categoryLabel: 'Hành động',
     icon: Crosshair,
-    accent: 'from-sky-400 to-indigo-600',
-    glow: 'shadow-[0_0_24px_rgba(56,189,248,0.28)] border-sky-400/70',
+    accent: 'from-[#9A3412] to-[#C2410C]',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'bracket',
@@ -191,17 +189,17 @@ const GAME_CATALOG: GameMeta[] = [
     categoryLabel: 'Đối kháng',
     icon: Swords,
     accent: 'from-rose-500 to-amber-500',
-    glow: 'shadow-[0_0_24px_rgba(244,63,94,0.28)] border-rose-400/70',
+    glow: 'border-[#C2410C]/45',
   },
   {
     id: 'dice',
     label: 'Đổ Xí Ngầu Tốc Độ',
-    tagline: 'Xúc xắc neon & hiệp phụ',
+    tagline: 'Xúc xắc & hiệp phụ',
     category: 'versus',
     categoryLabel: 'Đối kháng',
     icon: Dices,
-    accent: 'from-cyan-400 to-violet-600',
-    glow: 'shadow-[0_0_24px_rgba(129,140,248,0.28)] border-indigo-400/70',
+    accent: 'from-[#9A3412] to-[#C2410C]',
+    glow: 'border-[#C2410C]/45',
   },
 ];
 
@@ -421,13 +419,6 @@ export const RandomGamePage: React.FC = () => {
 
       if (soundEnabled) cyberAudio.playFanfare();
 
-      confetti({
-        particleCount: 120,
-        spread: 75,
-        origin: { y: 0.6 },
-        colors: ['#38bdf8', '#818cf8', '#c084fc', '#f59e0b', '#10b981'],
-      });
-
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(
         now.getMinutes()
@@ -527,7 +518,6 @@ export const RandomGamePage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300 pb-20">
       {/* ================= HEADER BANNER ================= */}
       <Card className="rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-orange-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="space-y-2 max-w-2xl relative z-10">
           <div className="inline-flex items-center gap-2 text-amber-700 dark:text-amber-300 text-xs font-sans font-semibold">
             <GraduationCap className="w-3.5 h-3.5 text-[#C2410C] dark:text-amber-400" />
@@ -562,7 +552,7 @@ export const RandomGamePage: React.FC = () => {
             contentClassName="flex items-center gap-1.5 text-xs text-slate-200"
             title="Nhập danh sách tùy chỉnh cho một lượt chơi riêng"
           >
-            <ListPlus className="w-3.5 h-3.5 text-violet-400" />
+            <ListPlus className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span className="hidden sm:inline">Danh sách riêng</span>
           </GlassButton>
 
@@ -696,14 +686,14 @@ export const RandomGamePage: React.FC = () => {
                 onClick={() => handleSelectGame(game.id)}
                 className={`group relative p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer overflow-hidden ${
                   isActive
-                    ? `bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-900 ${game.glow} scale-[1.01]`
+                    ? `bg-[#1A1614] ${game.glow} scale-[1.01]`
                     : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-white/20 hover:-translate-y-0.5'
                 }`}
                 data-keep-white={isActive ? 'true' : undefined}
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div
-                    className={`w-9 h-9 rounded-xl bg-gradient-to-tr ${game.accent} flex items-center justify-center shadow-lg transition-transform ${
+                    className={`w-9 h-9 rounded-xl bg-[#C2410C] flex items-center justify-center shadow-sm transition-transform ${
                       isActive ? 'scale-105' : 'opacity-85 group-hover:opacity-100 group-hover:scale-105'
                     }`}
                   >
@@ -746,18 +736,13 @@ export const RandomGamePage: React.FC = () => {
           className={
             isProjectorMode
               ? 'fixed inset-0 z-[100] w-screen h-screen flex flex-col items-center justify-center p-4 sm:p-8 bg-slate-950 overflow-y-auto text-white'
-              : 'lg:col-span-8 flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-900/95 via-indigo-950/40 to-slate-900/95 border border-white/10 backdrop-blur-2xl relative min-h-[440px] sm:min-h-[520px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.1)] text-white'
+              : 'lg:col-span-8 flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-[#171512] border border-white/10 relative min-h-[440px] sm:min-h-[520px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.55)] text-white'
           }
         >
-          {/* Cosmic Ambient Glow */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] bg-gradient-to-tr from-indigo-600/20 via-purple-600/15 to-cyan-500/20 rounded-full blur-3xl opacity-85" />
-          </div>
-
           {/* Stage Top HUD */}
           <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-4 relative z-20">
             <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-sans text-stone-300">
-              <Users className="w-3.5 h-3.5 text-cyan-400" />
+              <Users className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>
                 Sẵn sàng:{' '}
                 <strong className="text-white">{activeCandidates.length}</strong> /{' '}
@@ -767,7 +752,7 @@ export const RandomGamePage: React.FC = () => {
 
             <div className="inline-flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-stone-200 font-semibold">
-                <CurrentGameIcon className="w-3.5 h-3.5 text-cyan-400" />
+                <CurrentGameIcon className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span>{currentGame.label}</span>
               </div>
               {currentGame.supportsSpace && (
@@ -926,12 +911,8 @@ export const RandomGamePage: React.FC = () => {
 
           {/* ================= WINNER CELEBRATION OVERLAY ================= */}
           {winner && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-300">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] bg-gradient-to-tr from-amber-500/25 via-purple-600/20 to-indigo-500/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
-
-              <div className="w-full max-w-[90vw] sm:max-w-sm rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-900/95 via-indigo-950/90 to-slate-900/95 border border-white/15 p-5 sm:p-7 text-center space-y-4 sm:space-y-5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(245,158,11,0.2)] relative overflow-hidden">
-                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-rose-400 to-indigo-400" />
-
+            <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-[#0F0D0B]/88 backdrop-blur-md animate-in fade-in duration-200">
+              <div className="w-full max-w-[90vw] sm:max-w-sm rounded-2xl bg-[#1A1614] border border-white/12 p-5 sm:p-7 text-center space-y-4 sm:space-y-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] relative">
                 <button
                   type="button"
                   onClick={() => setWinner(null)}
@@ -940,20 +921,11 @@ export const RandomGamePage: React.FC = () => {
                   <X className="w-4 h-4" />
                 </button>
 
-                <div className="relative mx-auto w-16 h-16 sm:w-20 sm:h-20 pt-1">
-                  <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-amber-400 to-orange-500 blur-lg opacity-50 animate-pulse" />
-                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-amber-400 via-amber-500 to-rose-500 flex items-center justify-center text-white shadow-xl ring-4 ring-white/20">
-                    <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-amber-100 drop-shadow" />
-                  </div>
-                </div>
-
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-sans tracking-wider uppercase">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>CHÚC MỪNG BẠN</span>
+                  <div className="text-[#FBBF24] text-xs font-semibold uppercase tracking-[0.08em]">
+                    Kết quả lượt bốc thăm
                   </div>
-
-                  <h2 className="text-xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-amber-100 via-white to-amber-200 bg-clip-text text-transparent pt-1">
+                  <h2 className="text-xl sm:text-3xl font-black tracking-tight text-white pt-1">
                     {winner.fullName}
                   </h2>
 
@@ -985,7 +957,7 @@ export const RandomGamePage: React.FC = () => {
                     className="w-full"
                     contentClassName="flex items-center justify-center gap-2 text-sm font-semibold text-slate-200 py-1"
                   >
-                    <RotateCcw className="w-4 h-4 text-cyan-400" />
+                    <RotateCcw className="w-4 h-4 text-[var(--accent-text)]" />
                     <span>Bốc bạn tiếp theo</span>
                   </GlassButton>
                 </div>
@@ -1000,10 +972,10 @@ export const RandomGamePage: React.FC = () => {
             <CardContent className="p-5 space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <div className="flex items-center gap-2">
-                  <History className="w-4 h-4 text-cyan-400" />
+                  <History className="w-4 h-4 text-[var(--accent-text)]" />
                   <h3 className="font-bold text-sm text-white">Lịch sử lượt gọi</h3>
                 </div>
-                <span className="text-xs font-sans text-cyan-400">{history.length} lượt</span>
+                <span className="text-xs font-sans text-[var(--accent-text)]">{history.length} lượt</span>
               </div>
 
               {history.length === 0 ? (
@@ -1021,7 +993,7 @@ export const RandomGamePage: React.FC = () => {
                         <div className="font-bold text-slate-200 truncate">
                           {h.student.fullName}
                         </div>
-                        <div className="text-[10px] text-cyan-300/75 truncate">
+                        <div className="text-[10px] text-stone-400 truncate">
                           {h.gameLabel}
                         </div>
                       </div>
@@ -1096,7 +1068,7 @@ export const RandomGamePage: React.FC = () => {
           <div className="w-full max-w-md rounded-3xl bg-slate-900 border border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-black text-white flex items-center gap-2">
-                <ListPlus className="w-4 h-4 text-violet-400" />
+                <ListPlus className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>Danh sách tùy chỉnh</span>
               </h3>
               <button
@@ -1117,7 +1089,7 @@ export const RandomGamePage: React.FC = () => {
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
               placeholder={'Nguyễn Văn A\nTrần Thị B\nLê Hoàng C'}
-              className="w-full rounded-2xl bg-slate-950 border border-white/15 p-3 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/60"
+              className="w-full rounded-2xl bg-slate-950 border border-white/15 p-3 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-[var(--accent-text)]/60"
             />
 
             <div className="flex items-center gap-2">
@@ -1135,7 +1107,7 @@ export const RandomGamePage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleApplyCustomList}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:brightness-110 text-xs font-bold text-white cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-xs font-bold text-white cursor-pointer"
               >
                 Áp dụng danh sách
               </button>
