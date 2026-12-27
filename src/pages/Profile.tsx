@@ -241,7 +241,7 @@ export const ProfilePage: React.FC = () => {
       {/* Tiêu đề trang */}
       <div>
         <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-          <UserIcon className="w-8 h-8 text-blue-400" />
+          <UserIcon className="w-8 h-8 text-[var(--accent-text)]" />
           <span>Hồ Sơ Cá Nhân</span>
         </h1>
         <p className="text-sm text-slate-400 mt-1">
@@ -275,8 +275,8 @@ export const ProfilePage: React.FC = () => {
           {/* Header trên cùng: Trường lớp & Nút đổi ảnh bìa */}
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 text-xs font-sans font-medium text-blue-300">
-                <GraduationCap className="w-4 h-4 text-blue-400" />
+              <div className="flex items-center gap-2 text-xs font-sans font-medium text-[var(--accent-text)]">
+                <GraduationCap className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>THPT CÁT TIÊN • LỚP 11A10</span>
               </div>
             </div>
@@ -295,7 +295,7 @@ export const ProfilePage: React.FC = () => {
                 onClick={() => bannerFileInputRef.current?.click()}
                 contentClassName="flex items-center gap-1.5 text-xs font-medium text-slate-200"
               >
-                <Camera className="w-3.5 h-3.5 text-cyan-400" />
+                <Camera className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span>Đổi ảnh bìa</span>
               </GlassButton>
               {bannerCustomUrl && (
@@ -315,11 +315,11 @@ export const ProfilePage: React.FC = () => {
           <div className="space-y-4 my-auto">
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
               {/* Avatar với viền phát sáng */}
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-white/30 bg-slate-900/80 backdrop-blur-md overflow-hidden shadow-[0_10px_35px_rgba(0,0,0,0.8)] relative group shrink-0 ring-4 ring-black/40">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-white/30 bg-[#1A1614]/90 backdrop-blur-md overflow-hidden shadow-[0_10px_35px_rgba(0,0,0,0.8)] relative group shrink-0 ring-4 ring-black/40">
                 {photoURL ? (
                   <img src={photoURL} alt="Avatar" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-blue-600 to-indigo-600 font-black text-xl sm:text-2xl text-white select-none px-1 tracking-tight">
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-[#9A3412] to-[#C2410C] font-black text-xl sm:text-2xl text-white select-none px-1 tracking-tight">
                     <span className="truncate max-w-full">{getGivenName(displayName) || 'U'}</span>
                   </div>
                 )}
@@ -332,7 +332,7 @@ export const ProfilePage: React.FC = () => {
                     <span>{displayName}</span>
                     <ShieldCheck className="w-6 h-6 text-emerald-400 shrink-0 drop-shadow" />
                   </h2>
-                  <span className="text-xs font-sans font-medium text-blue-300">
+                  <span className="text-xs font-sans font-medium text-[var(--accent-text)]">
                     {user?.role === 'admin' || isAccountAdmin(user?.email) ? 'Ban Cán Sự (Admin)' : 'Thành viên 11A10'}
                   </span>
                 </div>
@@ -347,12 +347,12 @@ export const ProfilePage: React.FC = () => {
               "p-4 rounded-2xl max-w-2xl transition-all",
               bannerCustomUrl ? "bg-black/40 backdrop-blur-md border border-white/15 shadow-2xl" : "bg-white/[0.03] border border-white/10"
             )}>
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5 font-sans">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent-text)] uppercase tracking-wider mb-1.5 font-sans">
+                <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span>Ghi chú &amp; Châm ngôn cá nhân (Bio)</span>
               </div>
               {bio ? (
-                <p className="text-sm sm:text-base text-white font-medium italic leading-relaxed pl-2 border-l-2 border-cyan-400/80 ml-0.5">
+                <p className="text-sm sm:text-base text-white font-medium italic leading-relaxed pl-2 border-l-2 border-[var(--accent-text)] ml-0.5">
                   “{bio}”
                 </p>
               ) : (
@@ -366,7 +366,7 @@ export const ProfilePage: React.FC = () => {
           {/* Footer dưới cùng: Email & Số điện thoại (chỉ hiển thị khi có thông tin) */}
           <div className="pt-4 mt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-200">
             <div className="flex items-center gap-2 text-slate-300 font-sans">
-              <Mail className="w-3.5 h-3.5 text-cyan-400" />
+              <Mail className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <span>{user?.email || 'Chưa liên kết email'}</span>
             </div>
             {phoneNumber && (
@@ -387,7 +387,7 @@ export const ProfilePage: React.FC = () => {
         <Card className="text-white shadow-2xl rounded-3xl bg-slate-950/70 border border-white/10 backdrop-blur-2xl">
           <CardContent className="p-6 space-y-5">
             <div className="flex items-center gap-2 pb-3 border-b border-white/10">
-              <UserIcon className="w-4 h-4 text-cyan-400" />
+              <UserIcon className="w-4 h-4 text-[var(--accent-text)]" />
               <h3 className="font-bold text-white text-sm uppercase tracking-wide">
                 Thông tin học sinh & Avatar
               </h3>
@@ -398,7 +398,7 @@ export const ProfilePage: React.FC = () => {
               <div className="space-y-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-300 font-semibold flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-cyan-400" />
+                    <Camera className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                     <span>Ảnh đại diện</span>
                   </span>
                   {photoURL && (
@@ -427,7 +427,7 @@ export const ProfilePage: React.FC = () => {
                   onClick={() => fileInputRef.current?.click()}
                   className="w-full"
                 >
-                  <Upload className="w-3.5 h-3.5 text-blue-400" />
+                  <Upload className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>Tải ảnh từ máy tính lên</span>
                 </GlassButton>
 
@@ -442,7 +442,7 @@ export const ProfilePage: React.FC = () => {
                         onClick={() => handleSelectPresetAvatar(url)}
                         className={`w-9 h-9 rounded-full overflow-hidden border-2 shrink-0 transition-transform hover:scale-110 ${
                           photoURL === url
-                            ? 'border-blue-500 ring-2 ring-blue-500/40'
+                            ? 'border-[var(--accent-text)] ring-2 ring-[var(--accent-border)]'
                             : 'border-transparent opacity-70 hover:opacity-100'
                         }`}
                       >
@@ -460,7 +460,7 @@ export const ProfilePage: React.FC = () => {
                 <Input
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
+                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-[var(--accent-text)] focus:ring-2 focus:ring-[var(--accent-border)] text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
                   required
                 />
               </div>
@@ -484,7 +484,7 @@ export const ProfilePage: React.FC = () => {
                 <Input
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
+                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-[var(--accent-text)] focus:ring-2 focus:ring-[var(--accent-border)] text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
                   placeholder="Ví dụ: 0912 345 678"
                 />
               </div>
@@ -492,14 +492,14 @@ export const ProfilePage: React.FC = () => {
               {/* Nội dung ghi chú / Châm ngôn cá nhân (Bio) */}
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>Nội dung ghi chú &amp; Châm ngôn cá nhân (Bio)</span>
                 </Label>
                 <textarea
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   rows={3}
-                  className="w-full bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 text-white text-xs rounded-2xl p-3.5 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200 leading-relaxed resize-none placeholder:text-slate-500"
+                  className="w-full bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 text-white text-xs rounded-2xl p-3.5 focus:border-[var(--accent-text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-border)] transition-all duration-200 leading-relaxed resize-none placeholder:text-slate-500"
                   placeholder="Nhập nội dung ghi chú, châm ngôn tuổi học trò hoặc thông điệp cá nhân..."
                 />
               </div>
@@ -524,7 +524,7 @@ export const ProfilePage: React.FC = () => {
         <Card className="text-white shadow-2xl rounded-3xl bg-slate-950/70 border border-white/10 backdrop-blur-2xl">
           <CardContent className="p-6 space-y-5">
             <div className="flex items-center gap-2 pb-3 border-b border-white/10">
-              <Lock className="w-4 h-4 text-cyan-400" />
+              <Lock className="w-4 h-4 text-[var(--accent-text)]" />
               <h3 className="font-bold text-white text-sm uppercase tracking-wide">
                 Bảo mật & Đổi mật khẩu
               </h3>
@@ -538,7 +538,7 @@ export const ProfilePage: React.FC = () => {
                   placeholder="••••••••"
                   value={currentPass}
                   onChange={(e) => setCurrentPass(e.target.value)}
-                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
+                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-[var(--accent-text)] focus:ring-2 focus:ring-[var(--accent-border)] text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
                 />
               </div>
 
@@ -549,7 +549,7 @@ export const ProfilePage: React.FC = () => {
                   placeholder="Tối thiểu 6 ký tự"
                   value={newPass}
                   onChange={(e) => setNewPass(e.target.value)}
-                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
+                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-[var(--accent-text)] focus:ring-2 focus:ring-[var(--accent-border)] text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
                 />
               </div>
 
@@ -560,12 +560,12 @@ export const ProfilePage: React.FC = () => {
                   placeholder="Nhập lại mật khẩu mới"
                   value={confirmPass}
                   onChange={(e) => setConfirmPass(e.target.value)}
-                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
+                  className="bg-white/[0.04] hover:bg-white/[0.07] border-white/10 hover:border-white/20 focus:border-[var(--accent-text)] focus:ring-2 focus:ring-[var(--accent-border)] text-white text-xs rounded-2xl h-11 px-4 transition-all duration-200"
                 />
               </div>
 
-              <div className="p-3.5 bg-cyan-500/[0.06] rounded-2xl border border-cyan-400/20 text-[11px] text-cyan-200/80 leading-relaxed flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+              <div className="p-3.5 bg-[var(--accent-soft)] rounded-2xl border border-[var(--accent-border)] text-[11px] text-[var(--text-secondary)] leading-relaxed flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
                 <span>Mẹo: Mật khẩu mới bảo vệ tài khoản quản trị và hoạt động của bạn tại lớp 11A10, hãy lưu giữ cẩn thận để tránh gián đoạn truy cập</span>
               </div>
 

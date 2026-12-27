@@ -86,8 +86,7 @@ export const NotchedBottomNav041: React.FC = () => {
   const matchedIndex = tabs.findIndex((tab) =>
     tab.to === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.to)
   );
-  const activeIndex =
-    matchedIndex === -1 ? tabs.findIndex((tab) => tab.to === '/') : matchedIndex;
+  const activeIndex = matchedIndex;
 
   const getTabCenter = useCallback((idx: number) => {
     const btn = tabRefs.current[idx];
@@ -152,12 +151,14 @@ export const NotchedBottomNav041: React.FC = () => {
   useEffect(() => {
     const isInitial = !hasMountedRef.current;
     hasMountedRef.current = true;
-    moveNotchTo(activeIndex, isInitial);
+    if (activeIndex !== -1) moveNotchTo(activeIndex, isInitial);
   }, [activeIndex, moveNotchTo]);
 
   // Đồng bộ vị trí khi xoay màn hình / thay đổi kích thước
   useEffect(() => {
-    const onResize = () => moveNotchTo(activeIndex, true);
+    const onResize = () => {
+      if (activeIndex !== -1) moveNotchTo(activeIndex, true);
+    };
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
@@ -188,7 +189,12 @@ export const NotchedBottomNav041: React.FC = () => {
 
   return (
     <div className="u041-wrap">
-      <nav ref={rootRef} className="u041" aria-label="Điều hướng nhanh">
+      <nav
+        ref={rootRef}
+        className="u041"
+        data-has-active={activeIndex !== -1}
+        aria-label="Điều hướng nhanh"
+      >
         <span className="u041-shadow" aria-hidden="true" />
         <div className="u041-bar" aria-hidden="true" />
         <span className="u041-bub" aria-hidden="true" />
@@ -205,7 +211,7 @@ export const NotchedBottomNav041: React.FC = () => {
                   role="tab"
                   aria-label={tab.label || 'Trang chủ'}
                   aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
+                  tabIndex={isSelected || (activeIndex === -1 && i === 2) ? 0 : -1}
                   className="u041-tab"
                   onClick={() => handleSelectTab(i, false)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
