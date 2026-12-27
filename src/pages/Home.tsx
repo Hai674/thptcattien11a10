@@ -28,6 +28,8 @@ import {
   Bomb,
   CircleDot,
   ShieldCheck,
+  Hand,
+  Ticket,
 } from 'lucide-react';
 import { getGivenName, getAvatarGradient } from '@/utils/nameUtils';
 import { cn } from '@/utils/cn';
@@ -39,6 +41,8 @@ interface LayoutContextType {
 
 const ARENA_GAME_CHIPS = [
   { id: 'wheel', label: 'Vòng Quay', icon: CircleDot, color: 'text-amber-200 border-amber-400/35 bg-amber-500/15 hover:bg-amber-500/25' },
+  { id: 'flick', label: 'Quay Vuốt Tay', icon: Hand, color: 'text-violet-200 border-violet-400/35 bg-violet-500/15 hover:bg-violet-500/25' },
+  { id: 'scratch', label: 'Thẻ Cào 11A10', icon: Ticket, color: 'text-amber-100 border-amber-300/40 bg-orange-500/20 hover:bg-orange-500/30' },
   { id: 'duck', label: 'Đua Vịt', icon: Zap, color: 'text-yellow-200 border-yellow-400/35 bg-yellow-500/15 hover:bg-yellow-500/25' },
   { id: 'slot', label: 'Máy Xèng', icon: Dices, color: 'text-orange-200 border-orange-400/35 bg-orange-500/15 hover:bg-orange-500/25' },
   { id: 'card', label: 'Lật Bài', icon: Sparkles, color: 'text-rose-200 border-rose-400/35 bg-rose-500/15 hover:bg-rose-500/25' },
@@ -152,7 +156,7 @@ export const Home: React.FC = () => {
                   contentClassName="flex items-center gap-2 text-sm font-semibold"
                 >
                   <Gamepad2 className="w-4 h-4 text-red-700 dark:text-amber-300" />
-                  <span>Đấu trường 10 Game</span>
+                  <span>Đấu trường 12 Game</span>
                 </GlassButton>
               </Link>
 
@@ -230,7 +234,7 @@ export const Home: React.FC = () => {
           <div className="space-y-4 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-mono font-bold tracking-wider uppercase">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>11A10 Arena • 10 Chế Độ Gọi Tên Độc Quyền</span>
+              <span>11A10 Arena • 12 Chế Độ Gọi Tên Độc Quyền</span>
             </div>
 
             <div className="space-y-1.5">

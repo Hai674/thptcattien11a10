@@ -1,0 +1,259 @@
+/* Lucian UX/UI Prompt #320 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#320 */
+.u320 {
+  position: relative;
+  width: 340px;
+  max-width: 100%;
+  height: 340px;
+  border-radius: 30px;
+  overflow: hidden;
+  --ux-page: hsl(var(--background));
+  --ux-surface: hsl(var(--card));
+  --ux-surface-2: hsl(var(--secondary));
+  --ux-ink: hsl(var(--foreground));
+  --ux-line: hsl(var(--border));
+  --ux-accent: hsl(var(--primary));
+  --ux-shadow: rgba(28, 25, 23, 0.14);
+  --ux-shadow-strong: rgba(28, 25, 23, 0.28);
+  background: radial-gradient(90% 80% at 50% 30%, #fff3bf, #ffd8a8);
+  box-shadow:
+    0 0 0 1px var(--ux-line),
+    0 30px 60px -36px var(--ux-shadow-strong);
+  color: #3b2a12;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.dark .u320 {
+  --ux-line: rgba(255, 255, 255, 0.1);
+  --ux-accent: hsl(var(--accent));
+  --ux-shadow: rgba(0, 0, 0, 0.45);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  background: radial-gradient(90% 80% at 50% 30%, #3a2b12, #1e1408);
+  color: #ffe6c2;
+}
+
+.u320,
+.u320 *,
+.u320 *::before,
+.u320 *::after {
+  box-sizing: border-box;
+}
+
+.u320-tk {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 44px;
+  width: 280px;
+  max-width: calc(100% - 32px);
+  height: 230px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 18px 34px -16px rgba(120, 70, 10, 0.55);
+  overflow: hidden;
+}
+
+html.dark .u320-tk {
+  background: #2a2016;
+  box-shadow:
+    0 18px 34px -16px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(255, 230, 194, 0.07);
+}
+
+.u320-tk::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  background: repeating-linear-gradient(45deg, #ff922b 0 10px, #fd7e14 10px 20px);
+}
+
+html.dark .u320-tk::before {
+  background: repeating-linear-gradient(45deg, #de6e1e 0 10px, #c85e10 10px 20px);
+}
+
+.u320-tt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.u320-pz {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 60px;
+  bottom: 20px;
+  border-radius: 14px;
+  background: #fff9db;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+html.dark .u320-pz {
+  background: #3a2c17;
+}
+
+.u320-pz b {
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #e8590c;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.dark .u320-pz b {
+  color: #ff9a45;
+}
+
+.u320-pz span {
+  font-size: 13px;
+  font-weight: 750;
+  color: #5c3d16;
+}
+
+html.dark .u320-pz span {
+  color: #ffe6c2;
+}
+
+.u320-pz.is-pop b {
+  animation: u320-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes u320-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.u320-cv {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 60px;
+  width: 240px;
+  max-width: calc(100% - 40px);
+  height: 150px;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    opacity 0.5s,
+    color 1ms;
+  color: #868e96;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  border-color: #ced4da #f1f3f5 #adb5bd #dee2e6;
+}
+
+html.dark .u320-cv {
+  color: #c2c8cf;
+  text-decoration-color: rgba(255, 255, 255, 0.13);
+  border-color: #4e555d #868d96 #40464d #5d646c;
+}
+
+.u320-cv:active {
+  cursor: grabbing;
+}
+
+.u320-cv.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.u320-ft {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: #8a5a1e;
+}
+
+html.dark .u320-ft {
+  color: #d6a566;
+}
+
+.u320-new {
+  border: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #3b2a12;
+  color: #fff3bf;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html.dark .u320-new {
+  background: #ffe3b0;
+  color: #2e1f08;
+}
+
+.u320-new:focus-visible,
+.u320-cv:focus-visible {
+  outline: 2px solid #3b2a12;
+  outline-offset: 2px;
+}
+
+html.dark .u320-new:focus-visible,
+html.dark .u320-cv:focus-visible {
+  outline-color: #ffe6c2;
+}
+
+.u320-tk > i {
+  background: #adb5bd;
+}
+
+html.dark .u320-tk > i {
+  background: #6e757d;
+}
+
+.u320-cf {
+  position: absolute;
+  left: 50%;
+  top: 150px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: u320-cf 1.2s ease-out forwards;
+}
+
+@keyframes u320-cf {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u320,
+  .u320 *,
+  .u320 *::before,
+  .u320 *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
