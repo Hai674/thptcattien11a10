@@ -24,7 +24,8 @@ export interface UfoStudent {
 
 interface UfoAbductionGameProps {
   candidates: UfoStudent[];
-  onSelectWinner: (winner: UfoStudent) => void;
+  onSelectWinner?: (winner: UfoStudent) => void;
+  onSelectWinners?: (winners: UfoStudent[]) => void;
   className?: string;
   soundEnabled?: boolean;
 }
@@ -78,6 +79,7 @@ function playUfoTone(type: "signal" | "beam" | "siren" | "caught", enabled: bool
 export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   candidates,
   onSelectWinner,
+  onSelectWinners,
   className = "",
   soundEnabled: soundEnabledProp,
 }) => {
@@ -106,6 +108,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   const isStartingRef = useRef<boolean>(false);
   const candidatesRef = useRef<UfoStudent[]>(candidates);
   const onSelectWinnerRef = useRef(onSelectWinner);
+  const onSelectWinnersRef = useRef(onSelectWinners);
   const soundEnabledRef = useRef<boolean>(soundEnabled);
   const voiceEnabledRef = useRef<boolean>(voiceEnabled);
   const autoReadResultRef = useRef<boolean>(autoReadResult);
@@ -123,6 +126,10 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   useEffect(() => {
     onSelectWinnerRef.current = onSelectWinner;
   }, [onSelectWinner]);
+
+  useEffect(() => {
+    onSelectWinnersRef.current = onSelectWinners;
+  }, [onSelectWinners]);
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -269,7 +276,9 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
               const nextPicked = [...alreadyPicked, chosen];
               setPickedWinners(nextPicked);
               playUfoTone("caught", soundEnabledRef.current);
-              onSelectWinnerRef.current(chosen);
+              if (!onSelectWinnersRef.current) {
+                onSelectWinnerRef.current?.(chosen);
+              }
 
               if (nextPicked.length < totalToPick && pool.length > 1) {
                 const remainingPool = pool.filter((s) => s.id !== chosen.id);
@@ -280,6 +289,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
               } else {
                 const doneTimer = window.setTimeout(() => {
                   setPhase("result");
+                  onSelectWinnersRef.current?.(nextPicked);
                   try {
                     void confetti({
                       particleCount: 95,

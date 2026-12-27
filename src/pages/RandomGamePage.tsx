@@ -8,6 +8,7 @@ import { CyberSlotRoller } from '@/components/games/CyberSlotRoller';
 import { MysteryCardDeck } from '@/components/games/MysteryCardDeck';
 import { DuckRaceGame } from '@/components/games/DuckRaceGame';
 import { UfoAbductionGame } from '@/components/games/UfoAbductionGame';
+import { DogCallGame } from '@/components/games/DogCallGame';
 import { PlinkoDropGame } from '@/components/games/PlinkoDropGame';
 import { BombPassGame } from '@/components/games/BombPassGame';
 import { MeteorStrikeGame } from '@/components/games/MeteorStrikeGame';
@@ -46,6 +47,7 @@ import {
   Keyboard,
   Hand,
   Ticket,
+  PawPrint,
 } from 'lucide-react';
 import { cyberAudio } from '@/utils/cyberAudio';
 import { toast } from 'sonner';
@@ -59,6 +61,7 @@ type GameMode =
   | 'plinko'
   | 'duck'
   | 'ufo'
+  | 'dog'
   | 'bomb'
   | 'meteor'
   | 'bracket'
@@ -152,6 +155,16 @@ const GAME_CATALOG: GameMeta[] = [
     glow: 'border-[#C2410C]/45',
   },
   {
+    id: 'dog',
+    label: 'Gọi Lên Bảng',
+    tagline: 'Chú chó đánh thức cả lớp',
+    category: 'action',
+    categoryLabel: 'Hành động',
+    icon: PawPrint,
+    accent: 'from-[#9A3412] to-[#C2410C]',
+    glow: 'border-[#C2410C]/45',
+  },
+  {
     id: 'plinko',
     label: 'Thả Bóng Plinko',
     tagline: 'Vật lý va chạm rơi bóng',
@@ -211,7 +224,7 @@ const CATEGORY_TABS: { id: GameCategory; label: string }[] = [
 ];
 
 const VALID_GAME_MODES: ReadonlySet<GameMode> = new Set([
-  'wheel', 'flick', 'scratch', 'card', 'slot', 'plinko', 'duck', 'ufo', 'bomb', 'meteor', 'bracket', 'dice',
+  'wheel', 'flick', 'scratch', 'card', 'slot', 'plinko', 'duck', 'ufo', 'dog', 'bomb', 'meteor', 'bracket', 'dice',
 ]);
 
 export const RandomGamePage: React.FC = () => {
@@ -430,6 +443,39 @@ export const RandomGamePage: React.FC = () => {
       ]);
     },
     [soundEnabled, currentGame.label]
+  );
+
+  const handleUfoWinnersSelected = useCallback(
+    (winners: StudentCandidate[]) => {
+      if (winners.length === 0) return;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(
+        now.getMinutes()
+      ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+      setHistory((prev) => [
+        ...winners.map((student) => ({
+          student,
+          gameLabel: currentGame.label,
+          time: timeStr,
+        })),
+        ...prev,
+      ].slice(0, 15));
+      setCalledIds((prev) => [...new Set([...prev, ...winners.map((student) => student.id)])]);
+      toast.success(`UFO đã gọi ${winners.length} bạn và ghi vào lịch sử.`);
+    },
+    [currentGame.label]
+  );
+
+  const handleDogWinnerSelected = useCallback(
+    (chosenWinner: StudentCandidate) => {
+      handleSpinEnd(chosenWinner);
+      setWinner(null);
+      setCalledIds((prev) =>
+        prev.includes(chosenWinner.id) ? prev : [...prev, chosenWinner.id]
+      );
+    },
+    [handleSpinEnd]
   );
 
   const handleMarkCalled = useCallback((studentId: string) => {
@@ -874,8 +920,15 @@ export const RandomGamePage: React.FC = () => {
               {gameMode === 'ufo' && (
                 <UfoAbductionGame
                   candidates={activeCandidates}
-                  onSelectWinner={handleSpinEnd}
+                  onSelectWinners={handleUfoWinnersSelected}
                   soundEnabled={soundEnabled}
+                />
+              )}
+              {gameMode === 'dog' && (
+                <DogCallGame
+                  candidates={activeCandidates}
+                  excludeCalled={excludeCalled}
+                  onSelectWinner={handleDogWinnerSelected}
                 />
               )}
               {gameMode === 'bomb' && (
