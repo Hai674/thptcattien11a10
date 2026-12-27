@@ -16,7 +16,7 @@ const ROUTE_META: Record<string, SeoMeta> = {
   '/': {
     title: 'Tập Thể Lớp 11A10 | THPT Cát Tiên — Gắn Kết & Vươn Xa',
     description:
-      'Cổng thông tin độc quyền của Tập thể Lớp 11A10 Trường THPT Cát Tiên: thời khóa biểu trực tiếp, bản tin lớp, danh sách thành viên, kỷ yếu và đấu trường 10 mini game gọi tên.',
+      'Cổng thông tin độc quyền của Tập thể Lớp 11A10 Trường THPT Cát Tiên: thời khóa biểu trực tiếp, bản tin lớp, danh sách thành viên, kỷ yếu và đấu trường mini game gọi tên.',
   },
   '/thoi-khoa-bieu': {
     title: 'Thời Khóa Biểu 11A10 | THPT Cát Tiên',
@@ -39,9 +39,9 @@ const ROUTE_META: Record<string, SeoMeta> = {
       'Lưu giữ khoảnh khắc ảnh kỷ yếu tuổi học trò và tài liệu học tập chia sẻ nội bộ của lớp 11A10 THPT Cát Tiên.',
   },
   '/vong-quay': {
-    title: 'Đấu Trường 10 Mini Game Gọi Tên | Lớp 11A10',
+    title: 'Đấu Trường Mini Game Gọi Tên | Lớp 11A10',
     description:
-      '10 chế độ gọi tên kiểm tra bài cũ cực cháy cho lớp 11A10: Vòng quay, Đua vịt, Máy xèng, Lật bài, UFO, Plinko, Bom hẹn giờ, Thiên thạch, 1v1 và Xí ngầu.',
+      'Các chế độ gọi tên kiểm tra bài cũ cực cháy cho lớp 11A10: Vòng quay, Đua vịt, Máy xèng, Lật bài, UFO, Plinko, Bom hẹn giờ, Thiên thạch, 1v1 và Xí ngầu.',
   },
   '/login': {
     title: 'Đăng Nhập | Lớp 11A10 THPT Cát Tiên',

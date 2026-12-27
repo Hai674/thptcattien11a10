@@ -2,7 +2,6 @@
 .home-page .glass-card-element,
 .home-page .glass-button,
 .home-page .glass-button-wrap,
-.home-page .varsity-badge-pill,
 .home-page [class*="bg-"]:not([class*="w-1.5"]):not([class*="w-px"]) {
   background: transparent !important;
   background-image: none !important;

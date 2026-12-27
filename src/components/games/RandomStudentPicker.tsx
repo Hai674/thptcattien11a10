@@ -387,7 +387,7 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
           <div className="text-left">
             <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-cyan-400">
               <Sparkles className="w-3 h-3" />
-              <span>11A10 Futuristic Arcade • 10 Mini Games</span>
+              <span>11A10 Futuristic Arcade • Mini Games</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-white leading-tight">
               Chọn Ngẫu Nhiên Học Sinh

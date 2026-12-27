@@ -118,11 +118,11 @@
   }
 
   .varsity-badge-pill {
-    background: linear-gradient(135deg, rgba(185, 28, 28, 0.09) 0%, rgba(217, 119, 6, 0.11) 100%);
+    background: transparent;
     border: 1px solid rgba(185, 28, 28, 0.22);
   }
   html.dark .varsity-badge-pill {
-    background: linear-gradient(135deg, rgba(225, 29, 72, 0.16) 0%, rgba(245, 158, 11, 0.14) 100%);
+    background: transparent;
     border: 1px solid rgba(245, 158, 11, 0.28);
   }
 

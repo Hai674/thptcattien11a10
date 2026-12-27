@@ -113,7 +113,7 @@ export const Home: React.FC = () => {
                 </h1>
 
                 <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed max-w-xl">
-                  Không gian số độc quyền của tập thể 11A10 — cập nhật thời khóa biểu theo từng tiết học thực tế, bảng tin lớp, hồ sơ thành viên và đấu trường 10 mini game gọi tên không đụng hàng.
+                  Không gian số độc quyền của tập thể 11A10 — cập nhật thời khóa biểu theo từng tiết học thực tế, bảng tin lớp, hồ sơ thành viên và đấu trường mini game gọi tên không đụng hàng.
                 </p>
               </div>
 
@@ -381,7 +381,7 @@ export const Home: React.FC = () => {
                 <Gamepad2 className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-bold text-stone-900 dark:text-white">10 Mini Game</p>
+                <p className="text-sm font-bold text-stone-900 dark:text-white">Mini Game</p>
                 <p className="text-xs text-stone-500 dark:text-stone-400">Gọi tên cực vui</p>
               </div>
             </Link>
