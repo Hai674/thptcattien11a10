@@ -701,11 +701,6 @@ export const RandomGamePage: React.FC = () => {
                 }`}
                 data-keep-white={isActive ? 'true' : undefined}
               >
-                {isActive && (
-                  <div
-                    className={`absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r ${game.accent}`}
-                  />
-                )}
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div
                     className={`w-9 h-9 rounded-xl bg-gradient-to-tr ${game.accent} flex items-center justify-center shadow-lg transition-transform ${
