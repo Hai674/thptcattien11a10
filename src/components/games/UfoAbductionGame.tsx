@@ -144,6 +144,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   }, [autoReadResult]);
 
   const available = candidates.filter((s) => !absentIds.includes(s.id));
+  const maxCallCount = Math.max(1, Math.min(10, available.length));
 
   // Đồng bộ absentIds & callCount khi danh sách candidates thay đổi
   useEffect(() => {
@@ -320,7 +321,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
     if (phase !== "idle" || available.length === 0 || isStartingRef.current) return;
     clearAllTimers();
     isStartingRef.current = true;
-    const safeCount = Math.max(1, Math.min(callCount, available.length, 10));
+    const safeCount = Math.min(callCount, maxCallCount);
     setPickedWinners([]);
     setCurrentTarget(null);
     setLiftProgress(0);
@@ -336,7 +337,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
       runSingleAbduction(available, [], safeCount, true);
     }, 1350);
     timersRef.current.push(approachTimer);
-  }, [phase, available, callCount, clearAllTimers, sirenEnabled, runSingleAbduction]);
+  }, [phase, available, callCount, maxCallCount, clearAllTimers, sirenEnabled, runSingleAbduction]);
 
   // Hỗ trợ phím tắt SPACE giống trang gốc
   useEffect(() => {
@@ -1058,18 +1059,39 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-[#617863]">Số bạn được gọi</span>
-          <input
-            type="number"
-            min={1}
-            max={Math.max(1, Math.min(10, available.length))}
-            value={Math.min(callCount, Math.max(1, Math.min(10, available.length)))}
-            disabled={phase !== "idle" || available.length === 0}
-            onChange={(e) => {
-              const max = Math.max(1, Math.min(10, available.length || 1));
-              setCallCount(Math.max(1, Math.min(max, Number(e.target.value) || 1)));
-            }}
-            className="w-14 rounded-xl border-2 border-[#d4dec8] bg-white px-2 py-2 text-center text-sm font-extrabold text-[#2f4d39] focus:border-[#3c8c62] focus:outline-none disabled:opacity-50"
-          />
+          <div className="flex items-center rounded-xl border-2 border-[#d4dec8] bg-white">
+            <button
+              type="button"
+              aria-label="Giảm số bạn được gọi"
+              disabled={phase !== "idle" || available.length === 0 || callCount <= 1}
+              onClick={() => setCallCount((count) => Math.max(1, count - 1))}
+              className="px-2 py-1.5 text-sm font-extrabold text-[#2f4d39] disabled:opacity-40"
+            >
+              −
+            </button>
+            <input
+              type="number"
+              min={1}
+              max={maxCallCount}
+              step={1}
+              aria-label="Số bạn được gọi"
+              value={Math.min(callCount, maxCallCount)}
+              disabled={phase !== "idle" || available.length === 0}
+              onChange={(e) => {
+                setCallCount(Math.max(1, Math.min(maxCallCount, Number(e.target.value) || 1)));
+              }}
+              className="w-10 border-0 bg-transparent px-1 py-1.5 text-center text-sm font-extrabold text-[#2f4d39] focus:outline-none disabled:opacity-50"
+            />
+            <button
+              type="button"
+              aria-label="Tăng số bạn được gọi"
+              disabled={phase !== "idle" || available.length === 0 || callCount >= maxCallCount}
+              onClick={() => setCallCount((count) => Math.min(maxCallCount, count + 1))}
+              className="px-2 py-1.5 text-sm font-extrabold text-[#2f4d39] disabled:opacity-40"
+            >
+              +
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
