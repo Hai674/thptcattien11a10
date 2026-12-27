@@ -1,12 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { cyberAudio } from '@/utils/cyberAudio';
-import { Sparkles, Dices, Zap } from 'lucide-react';
+import { Dices, Zap } from 'lucide-react';
+
+interface SlotCandidate {
+  id: string;
+  fullName: string;
+  role?: string;
+  group?: string;
+}
 
 interface CyberSlotRollerProps {
-  candidates: { id: string; fullName: string; role?: string; group?: string }[];
+  candidates: SlotCandidate[];
   isSpinning: boolean;
   onSpinStart: () => void;
-  onSpinEnd: (winner: { id: string; fullName: string; role?: string; group?: string }) => void;
+  onSpinEnd: (winner: SlotCandidate) => void;
+  soundEnabled?: boolean;
 }
 
 export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
@@ -14,33 +22,73 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
   isSpinning,
   onSpinStart,
   onSpinEnd,
+  soundEnabled = true,
 }) => {
-  const [currentIdx, setCurrentIdx] = useState(0);
   const [slotNumber, setSlotNumber] = useState('??');
   const [slotName, setSlotName] = useState('Sẵn sàng quay số...');
   const [slotRole, setSlotRole] = useState('Lớp 11A10 THPT Cát Tiên');
   const [isWaitingSuspense, setIsWaitingSuspense] = useState(false);
 
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const candidatesRef = useRef<SlotCandidate[]>(candidates);
+  const onSpinEndRef = useRef(onSpinEnd);
+  const soundEnabledRef = useRef(soundEnabled);
+  const isAnimatingRef = useRef(false);
+
   useEffect(() => {
-    if (!isSpinning || candidates.length === 0) {
+    candidatesRef.current = candidates;
+  }, [candidates]);
+
+  useEffect(() => {
+    onSpinEndRef.current = onSpinEnd;
+  }, [onSpinEnd]);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    if (candidates.length === 0 && !isSpinning) {
+      setSlotNumber('--');
+      setSlotName('Chưa có học sinh nào');
+      setSlotRole('Vui lòng thêm hoặc khôi phục danh sách');
+    } else if (!isSpinning && !isWaitingSuspense && slotNumber === '--') {
+      setSlotNumber('??');
+      setSlotName('Sẵn sàng quay số...');
+      setSlotRole('Lớp 11A10 THPT Cát Tiên');
+    }
+  }, [candidates.length, isSpinning, isWaitingSuspense, slotNumber]);
+
+  useEffect(() => {
+    if (!isSpinning) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      isAnimatingRef.current = false;
       setIsWaitingSuspense(false);
       return;
     }
 
+    const list = candidatesRef.current;
+    if (list.length === 0 || isAnimatingRef.current) return;
+
+    isAnimatingRef.current = true;
+    const spinList = [...list];
     let count = 0;
-    const maxTicks = 42;
+    const maxTicks = spinList.length === 1 ? 12 : 40;
     let speed = 40;
-    let timer: NodeJS.Timeout;
 
     const tick = () => {
       count++;
-      const randomIdx = Math.floor(Math.random() * candidates.length);
-      const student = candidates[randomIdx];
-      setCurrentIdx(randomIdx);
+      const randomIdx = Math.floor(Math.random() * spinList.length);
+      const student = spinList[randomIdx];
       setSlotNumber(String(randomIdx + 1).padStart(2, '0'));
       setSlotName(student.fullName);
       setSlotRole(student.role || student.group || 'Học sinh 11A10');
-      cyberAudio.playTick();
+      if (soundEnabledRef.current) {
+        cyberAudio.playTick();
+      }
 
       if (count < maxTicks) {
         if (count > maxTicks - 8) {
@@ -48,47 +96,66 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
         } else if (count > maxTicks - 16) {
           speed += 18;
         }
-        timer = setTimeout(tick, speed);
+        timerRef.current = setTimeout(tick, speed);
       } else {
-        const winner = candidates[Math.floor(Math.random() * candidates.length)];
-        const winnerIndex = candidates.findIndex((c) => c.id === winner.id);
-        setSlotNumber(String(winnerIndex >= 0 ? winnerIndex + 1 : 1).padStart(2, '0'));
+        // Chốt kết quả khớp hoàn toàn với số & tên hiển thị cuối cùng
+        const winnerIndex = Math.floor(Math.random() * spinList.length);
+        const winner = spinList[winnerIndex];
+        setSlotNumber(String(winnerIndex + 1).padStart(2, '0'));
         setSlotName(winner.fullName);
         setSlotRole(winner.role || winner.group || 'Học sinh 11A10');
         setIsWaitingSuspense(true);
+        if (soundEnabledRef.current) {
+          cyberAudio.playWin();
+        }
 
-        // Dừng số lại cho cả lớp nhìn rõ con số và tên trúng trong 1.5 giây
-        timer = setTimeout(() => {
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          isAnimatingRef.current = false;
           setIsWaitingSuspense(false);
-          onSpinEnd(winner); // Sau 1.5s mới bật bảng chúc mừng
+          onSpinEndRef.current(winner);
         }, 1500);
       }
     };
 
-    timer = setTimeout(tick, speed);
+    timerRef.current = setTimeout(tick, speed);
 
-    return () => clearTimeout(timer);
-  }, [isSpinning, candidates, onSpinEnd]);
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      isAnimatingRef.current = false;
+    };
+  }, [isSpinning]);
 
   return (
-    <div className="w-full max-w-xs sm:max-w-md mx-auto p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-slate-950/80 border border-indigo-500/30 shadow-2xl backdrop-blur-xl text-center space-y-4 sm:space-y-6 relative overflow-hidden">
+    <div className="w-full max-w-xs sm:max-w-md mx-auto p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/90 dark:bg-slate-950/85 border border-indigo-200 dark:border-indigo-500/30 shadow-xl dark:shadow-2xl backdrop-blur-xl text-center space-y-4 sm:space-y-6 relative overflow-hidden">
       {/* Vệt sáng trang trí Cyber */}
-      <div className="absolute -top-12 -right-12 w-36 h-36 bg-cyan-500/20 rounded-full blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -top-12 -right-12 w-36 h-36 bg-cyan-500/15 dark:bg-cyan-500/20 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-purple-500/15 dark:bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
 
       {/* Tiêu đề máy xèng */}
-      <div className="flex items-center justify-center gap-2 text-[10px] sm:text-xs font-mono text-cyan-400 font-bold uppercase tracking-widest">
-        <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 animate-pulse" />
+      <div className="flex items-center justify-center gap-2 text-[10px] sm:text-xs font-mono text-indigo-600 dark:text-cyan-400 font-bold uppercase tracking-widest">
+        <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 dark:text-amber-400 animate-pulse" />
         <span>11A10 CYBER LOTTO ROLLER</span>
       </div>
 
       {/* Cửa sổ hiển thị cuộn máy xèng */}
-      <div className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-black/80 border-2 border-indigo-500/40 shadow-inner space-y-2 sm:space-y-3 relative overflow-hidden">
+      <div
+        className={`p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-slate-900 dark:bg-black/85 border-2 shadow-inner space-y-2 sm:space-y-3 relative overflow-hidden transition-colors ${
+          isWaitingSuspense
+            ? 'border-amber-400 shadow-[0_0_24px_rgba(245,158,11,0.35)]'
+            : 'border-indigo-500/40'
+        }`}
+      >
         {/* Số thứ tự lớn */}
         <div className="flex items-center justify-center">
           <div
             className={`font-mono font-black text-4xl sm:text-6xl tracking-wider transition-all duration-75 ${
-              isSpinning ? 'text-cyan-400 scale-105 blur-[0.5px]' : 'text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]'
+              isSpinning && !isWaitingSuspense
+                ? 'text-cyan-400 scale-105 blur-[0.5px]'
+                : 'text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]'
             }`}
           >
             {slotNumber}
@@ -98,7 +165,11 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
         {/* Tên học sinh */}
         <div
           className={`font-display font-bold text-lg sm:text-2xl transition-colors duration-75 min-h-[32px] sm:min-h-[40px] flex items-center justify-center px-1 leading-snug ${
-            isSpinning ? 'text-indigo-300' : 'text-white'
+            isSpinning && !isWaitingSuspense
+              ? 'text-indigo-200'
+              : isWaitingSuspense
+              ? 'text-amber-200'
+              : 'text-white'
           }`}
         >
           {slotName}
@@ -120,15 +191,17 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
         onClick={onSpinStart}
         className={`w-full py-3 sm:py-4 px-4 sm:px-6 rounded-xl sm:rounded-2xl font-display font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xl flex items-center justify-center gap-2 active:scale-95 ${
           isSpinning || isWaitingSuspense
-            ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
+            ? 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
             : candidates.length === 0
-            ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-            : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-indigo-600/40 hover:shadow-indigo-600/60'
+            ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+            : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-indigo-600/35 hover:shadow-indigo-600/55 cursor-pointer'
         }`}
       >
         <Dices className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
         <span>
-          {isSpinning
+          {candidates.length === 0
+            ? 'Chưa có học sinh'
+            : isSpinning && !isWaitingSuspense
             ? 'Đang quay số xèng...'
             : isWaitingSuspense
             ? 'Đang chốt số...'

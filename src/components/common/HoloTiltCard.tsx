@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { cn } from '@/utils/cn';
 
 interface HoloTiltCardProps {
   children: React.ReactNode;
@@ -9,13 +10,16 @@ interface HoloTiltCardProps {
 export const HoloTiltCard: React.FC<HoloTiltCardProps> = ({
   children,
   className = '',
+  glowColor = 'rgba(59, 130, 246, 0.22)',
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState('');
   const [glareStyle, setGlareStyle] = useState<React.CSSProperties>({ opacity: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      return;
+    }
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -24,17 +28,17 @@ export const HoloTiltCard: React.FC<HoloTiltCardProps> = ({
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -6;
-    const rotateY = ((x - centerX) / centerX) * 6;
+    const rotateX = ((y - centerY) / centerY) * -5;
+    const rotateY = ((x - centerX) / centerX) * 5;
 
-    setTransform(`perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`);
+    setTransform(`perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`);
 
     const percentX = (x / rect.width) * 100;
     const percentY = (y / rect.height) * 100;
 
     setGlareStyle({
-      opacity: 0.6,
-      background: `radial-gradient(circle at ${percentX}% ${percentY}%, rgba(255, 255, 255, 0.25) 0%, transparent 65%)`,
+      opacity: 0.75,
+      background: `radial-gradient(circle at ${percentX}% ${percentY}%, ${glowColor} 0%, transparent 62%)`,
     });
   };
 
@@ -52,9 +56,12 @@ export const HoloTiltCard: React.FC<HoloTiltCardProps> = ({
       style={{
         transform,
         transformStyle: 'preserve-3d',
-        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+        transition: 'transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
-      className={`glass-card-element group relative rounded-3xl overflow-hidden text-white transition-all duration-300 ${className}`}
+      className={cn(
+        'glass-card-element group relative rounded-3xl overflow-hidden text-slate-900 dark:text-slate-100 transition-all duration-300',
+        className
+      )}
     >
       {/* Specular Sheen Sweep Flare */}
       <div className="glass-card-sheen" />

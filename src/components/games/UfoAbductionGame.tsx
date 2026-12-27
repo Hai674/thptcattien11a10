@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import confetti from "canvas-confetti";
+import { cyberAudio } from "@/utils/cyberAudio";
 import {
   Maximize2,
   RotateCcw,
@@ -25,6 +26,7 @@ interface UfoAbductionGameProps {
   candidates: UfoStudent[];
   onSelectWinner: (winner: UfoStudent) => void;
   className?: string;
+  soundEnabled?: boolean;
 }
 
 const SPOTS = [
@@ -64,68 +66,20 @@ const CHOSEN_BUBBLES = [
 
 type GamePhase = "idle" | "approaching" | "scanning" | "abducting" | "result";
 
-// Phát hiệu ứng âm thanh UFO bằng Web Audio API (không phụ thuộc file ngoài)
+// Dùng chung cyberAudio singleton để không rò rỉ AudioContext
 function playUfoTone(type: "signal" | "beam" | "siren" | "caught", enabled: boolean) {
-  if (!enabled || typeof window === "undefined") return;
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    const now = ctx.currentTime;
-    if (type === "signal") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(360, now);
-      osc.frequency.exponentialRampToValueAtTime(760, now + 0.35);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      osc.start(now);
-      osc.stop(now + 0.46);
-    } else if (type === "beam") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.linearRampToValueAtTime(420, now + 0.25);
-      osc.frequency.linearRampToValueAtTime(260, now + 0.5);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-      osc.start(now);
-      osc.stop(now + 0.56);
-    } else if (type === "siren") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(620, now);
-      osc.frequency.linearRampToValueAtTime(880, now + 0.2);
-      osc.frequency.linearRampToValueAtTime(620, now + 0.4);
-      gain.gain.setValueAtTime(0.05, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      osc.start(now);
-      osc.stop(now + 0.46);
-    } else if (type === "caught") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.setValueAtTime(659.25, now + 0.1);
-      osc.frequency.setValueAtTime(783.99, now + 0.2);
-      osc.frequency.setValueAtTime(1046.5, now + 0.3);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc.start(now);
-      osc.stop(now + 0.62);
-    }
-    window.setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 800);
-  } catch {
-    // Bỏ qua nếu trình duyệt chặn autoplay audio
-  }
+  if (!enabled) return;
+  if (type === "signal") cyberAudio.playUfoBeam();
+  else if (type === "beam") cyberAudio.playUfoBeam();
+  else if (type === "siren") cyberAudio.playSirenAlert();
+  else if (type === "caught") cyberAudio.playWin();
 }
 
 export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   candidates,
   onSelectWinner,
   className = "",
+  soundEnabled: soundEnabledProp,
 }) => {
   const [absentIds, setAbsentIds] = useState<string[]>([]);
   const [phase, setPhase] = useState<GamePhase>("idle");
@@ -137,7 +91,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
   const [idleBubble, setIdleBubble] = useState<{ index: number; text: string } | null>(null);
 
   // Cài đặt âm thanh & tốc độ giống trang gốc
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(soundEnabledProp ?? true);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
   const [sirenEnabled, setSirenEnabled] = useState<boolean>(false);
   const [autoReadResult, setAutoReadResult] = useState<boolean>(true);
@@ -148,35 +102,77 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
-  const intervalsRef = useRef<number[]>([]);
+  const rafsRef = useRef<number[]>([]);
+  const isStartingRef = useRef<boolean>(false);
+  const candidatesRef = useRef<UfoStudent[]>(candidates);
+  const onSelectWinnerRef = useRef(onSelectWinner);
+  const soundEnabledRef = useRef<boolean>(soundEnabled);
+  const voiceEnabledRef = useRef<boolean>(voiceEnabled);
+  const autoReadResultRef = useRef<boolean>(autoReadResult);
+
+  useEffect(() => {
+    if (soundEnabledProp !== undefined) {
+      setSoundEnabled(soundEnabledProp);
+    }
+  }, [soundEnabledProp]);
+
+  useEffect(() => {
+    candidatesRef.current = candidates;
+  }, [candidates]);
+
+  useEffect(() => {
+    onSelectWinnerRef.current = onSelectWinner;
+  }, [onSelectWinner]);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    voiceEnabledRef.current = voiceEnabled;
+  }, [voiceEnabled]);
+
+  useEffect(() => {
+    autoReadResultRef.current = autoReadResult;
+  }, [autoReadResult]);
 
   const available = candidates.filter((s) => !absentIds.includes(s.id));
 
-  const speakVietnamese = useCallback(
-    (text: string) => {
-      if (!voiceEnabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "vi-VN";
-        utter.rate = 0.98;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // Bỏ qua nếu không hỗ trợ giọng đọc
-      }
-    },
-    [voiceEnabled]
-  );
+  // Đồng bộ absentIds & callCount khi danh sách candidates thay đổi
+  useEffect(() => {
+    setAbsentIds((prev) => prev.filter((id) => candidates.some((c) => c.id === id)));
+  }, [candidates]);
+
+  const speakVietnamese = useCallback((text: string) => {
+    if (!voiceEnabledRef.current || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "vi-VN";
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Bỏ qua nếu không hỗ trợ giọng đọc
+    }
+  }, []);
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
-    intervalsRef.current.forEach((id) => window.clearInterval(id));
+    rafsRef.current.forEach((id) => cancelAnimationFrame(id));
     timersRef.current = [];
-    intervalsRef.current = [];
+    rafsRef.current = [];
+    isStartingRef.current = false;
   }, []);
 
   useEffect(() => {
-    return () => clearAllTimers();
+    return () => {
+      clearAllTimers();
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {}
+      }
+    };
   }, [clearAllTimers]);
 
   // Bóng thoại ngẫu nhiên khi đang ở trạng thái chờ
@@ -195,12 +191,24 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
   const reset = useCallback(() => {
     clearAllTimers();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
     setPhase("idle");
     setCurrentTarget(null);
     setPickedWinners([]);
     setLiftProgress(0);
     setUfoX(50);
   }, [clearAllTimers]);
+
+  // Reset nếu danh sách candidates trở nên rỗng khi đang chơi
+  useEffect(() => {
+    if (candidates.length === 0 && phase !== "idle") {
+      reset();
+    }
+  }, [candidates.length, phase, reset]);
 
   const runSingleAbduction = useCallback(
     (
@@ -216,45 +224,52 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
       const chosenIndex = Math.floor(Math.random() * pool.length);
       const chosen = pool[chosenIndex];
-      const spotIndex = candidates.findIndex((c) => c.id === chosen.id);
+      const currentList = candidatesRef.current;
+      const spotIndex = currentList.findIndex((c) => c.id === chosen.id);
       const targetSpot = SPOTS[(spotIndex >= 0 ? spotIndex : 0) % SPOTS.length];
       const targetX = targetSpot[0];
 
-      const scanDurationMs =
+      const scanDurationMs = Math.max(
+        900,
         (durationPreset === "fast" ? 1800 : durationPreset === "long" ? 4600 : 3000) *
-        (isFirstRound ? suspenseRounds * 0.6 : 0.75);
+          (isFirstRound ? suspenseRounds * 0.6 : 0.75)
+      );
+      const liftDurationMs = 1250;
 
       setCurrentTarget(chosen);
       setLiftProgress(0);
       setPhase("scanning");
-      playUfoTone("beam", soundEnabled);
+      playUfoTone("beam", soundEnabledRef.current);
 
-      const startTime = Date.now();
-      const scanInterval = window.setInterval(() => {
-        const elapsed = Date.now() - startTime;
+      const scanStart = performance.now();
+      const scanStep = (now: number) => {
+        const elapsed = now - scanStart;
         const t = Math.min(1, elapsed / scanDurationMs);
-        // Lượn qua lại mượt mà rồi dừng đúng vị trí học sinh được chọn
         const sweep = Math.sin(t * Math.PI * (suspenseRounds + 0.5)) * (1 - t) * 32;
         const posX = Math.max(10, Math.min(90, 50 * (1 - t) + targetX * t + sweep));
         setUfoX(posX);
 
-        if (t >= 1) {
-          window.clearInterval(scanInterval);
+        if (t < 1) {
+          const rafId = requestAnimationFrame(scanStep);
+          rafsRef.current.push(rafId);
+        } else {
           setUfoX(targetX);
           setPhase("abducting");
-          playUfoTone("beam", soundEnabled);
+          playUfoTone("beam", soundEnabledRef.current);
 
-          let progress = 0;
-          const liftInterval = window.setInterval(() => {
-            progress = Math.min(100, progress + 3.2);
-            setLiftProgress(progress);
+          const liftStart = performance.now();
+          const liftStep = (liftNow: number) => {
+            const liftT = Math.min(1, (liftNow - liftStart) / liftDurationMs);
+            setLiftProgress(liftT * 100);
 
-            if (progress >= 100) {
-              window.clearInterval(liftInterval);
+            if (liftT < 1) {
+              const rafId = requestAnimationFrame(liftStep);
+              rafsRef.current.push(rafId);
+            } else {
               const nextPicked = [...alreadyPicked, chosen];
               setPickedWinners(nextPicked);
-              playUfoTone("caught", soundEnabled);
-              onSelectWinner(chosen);
+              playUfoTone("caught", soundEnabledRef.current);
+              onSelectWinnerRef.current(chosen);
 
               if (nextPicked.length < totalToPick && pool.length > 1) {
                 const remainingPool = pool.filter((s) => s.id !== chosen.id);
@@ -265,12 +280,14 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
               } else {
                 const doneTimer = window.setTimeout(() => {
                   setPhase("result");
-                  void confetti({
-                    particleCount: 95,
-                    spread: 75,
-                    origin: { y: 0.55 },
-                  });
-                  if (autoReadResult) {
+                  try {
+                    void confetti({
+                      particleCount: 95,
+                      spread: 75,
+                      origin: { y: 0.55 },
+                    });
+                  } catch {}
+                  if (autoReadResultRef.current) {
                     const names = nextPicked.map((w) => w.fullName).join(", ");
                     speakVietnamese(`Chúc mừng ${names}`);
                   }
@@ -278,34 +295,38 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 timersRef.current.push(doneTimer);
               }
             }
-          }, 40);
-          intervalsRef.current.push(liftInterval);
+          };
+          const liftRafId = requestAnimationFrame(liftStep);
+          rafsRef.current.push(liftRafId);
         }
-      }, 32);
-      intervalsRef.current.push(scanInterval);
+      };
+      const scanRafId = requestAnimationFrame(scanStep);
+      rafsRef.current.push(scanRafId);
     },
-    [candidates, durationPreset, suspenseRounds, soundEnabled, autoReadResult, speakVietnamese, onSelectWinner]
+    [durationPreset, suspenseRounds, speakVietnamese]
   );
 
   const start = useCallback(() => {
-    if (phase !== "idle" || available.length === 0) return;
+    if (phase !== "idle" || available.length === 0 || isStartingRef.current) return;
     clearAllTimers();
+    isStartingRef.current = true;
     const safeCount = Math.max(1, Math.min(callCount, available.length, 10));
     setPickedWinners([]);
     setCurrentTarget(null);
     setLiftProgress(0);
     setUfoX(50);
     setPhase("approaching");
-    playUfoTone("signal", soundEnabled);
+    playUfoTone("signal", soundEnabledRef.current);
     if (sirenEnabled) {
-      playUfoTone("siren", soundEnabled);
+      playUfoTone("siren", soundEnabledRef.current);
     }
 
     const approachTimer = window.setTimeout(() => {
+      isStartingRef.current = false;
       runSingleAbduction(available, [], safeCount, true);
     }, 1350);
     timersRef.current.push(approachTimer);
-  }, [phase, available, callCount, clearAllTimers, soundEnabled, sirenEnabled, runSingleAbduction]);
+  }, [phase, available, callCount, clearAllTimers, sirenEnabled, runSingleAbduction]);
 
   // Hỗ trợ phím tắt SPACE giống trang gốc
   useEffect(() => {
@@ -975,6 +996,33 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
             </div>
           </div>
         )}
+        {/* Trạng thái danh sách trống hoặc tất cả đều vắng */}
+        {available.length === 0 && (
+          <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-sm rounded-3xl border border-[#dce4d2] bg-[#fdfdf6] p-6 text-center text-[#2f4d39] shadow-2xl">
+              <div className="mb-2 text-4xl">🛸</div>
+              <p className="text-sm font-black">
+                {candidates.length === 0
+                  ? "Chưa có học sinh nào trên phố tuyết"
+                  : "Tất cả học sinh đang được báo vắng"}
+              </p>
+              <p className="mt-1 text-xs text-[#5d7764]">
+                {candidates.length === 0
+                  ? "Hãy thêm hoặc khôi phục danh sách học sinh để UFO bắt đầu gọi tên!"
+                  : "Nhấn nút bên dưới để khôi phục toàn bộ danh sách."}
+              </p>
+              {candidates.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setAbsentIds([])}
+                  className="mt-4 rounded-xl bg-[#3c8c62] px-5 py-2 text-xs font-extrabold text-white shadow hover:bg-[#337a55]"
+                >
+                  Khôi phục tất cả ({candidates.length})
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ================= FOOTER BAR: ĐIỀU KHIỂN ================= */}
@@ -1004,10 +1052,13 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
             type="number"
             min={1}
             max={Math.max(1, Math.min(10, available.length))}
-            value={callCount}
-            disabled={phase !== "idle"}
-            onChange={(e) => setCallCount(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
-            className="w-14 rounded-xl border-2 border-[#d4dec8] bg-white px-2 py-2 text-center text-sm font-extrabold text-[#2f4d39] focus:border-[#3c8c62] focus:outline-none"
+            value={Math.min(callCount, Math.max(1, Math.min(10, available.length)))}
+            disabled={phase !== "idle" || available.length === 0}
+            onChange={(e) => {
+              const max = Math.max(1, Math.min(10, available.length || 1));
+              setCallCount(Math.max(1, Math.min(max, Number(e.target.value) || 1)));
+            }}
+            className="w-14 rounded-xl border-2 border-[#d4dec8] bg-white px-2 py-2 text-center text-sm font-extrabold text-[#2f4d39] focus:border-[#3c8c62] focus:outline-none disabled:opacity-50"
           />
         </div>
 

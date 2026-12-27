@@ -20,6 +20,11 @@ export interface LuckyWheelProps {
 
 export type LuckyWheelCanvasProps = LuckyWheelProps;
 
+const LOGICAL_SIZE = 900;
+const CENTER = LOGICAL_SIZE / 2;
+const RADIUS = CENTER - 38;
+const INNER_RADIUS = 72;
+
 export const LuckyWheel: React.FC<LuckyWheelProps> = ({
   candidates,
   isSpinning,
@@ -28,6 +33,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
   className = "",
   soundEnabled = true,
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const needleRef = useRef<HTMLDivElement | null>(null);
@@ -37,8 +43,27 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
 
   const currentAngleRef = useRef<number>(0);
   const animFrameRef = useRef<number>(0);
-  const delayTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const needleFrameRef = useRef<number>(0);
+  const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isAnimatingRef = useRef<boolean>(false);
 
+  const candidatesRef = useRef<Student[]>(candidates);
+  const onSpinEndRef = useRef(onSpinEnd);
+  const soundEnabledRef = useRef(soundEnabled);
+
+  useEffect(() => {
+    candidatesRef.current = candidates;
+  }, [candidates]);
+
+  useEffect(() => {
+    onSpinEndRef.current = onSpinEnd;
+  }, [onSpinEnd]);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  const [canvasCssSize, setCanvasCssSize] = useState<number>(440);
   const [highlightWinnerIndex, setHighlightWinnerIndex] = useState<number | null>(null);
   const [isWaitingSuspense, setIsWaitingSuspense] = useState(false);
   const [activeCandidate, setActiveCandidate] = useState<Student | null>(candidates[0] || null);
@@ -46,66 +71,97 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
   const count = Math.max(candidates.length, 1);
   const arc = (2 * Math.PI) / count;
 
-  // Cập nhật candidate đầu tiên
+  // Đồng bộ activeCandidate khi danh sách học sinh thay đổi (tránh stale index #00)
   useEffect(() => {
-    if (candidates.length > 0 && !activeCandidate) {
-      setActiveCandidate(candidates[0]);
+    if (isAnimatingRef.current || isWaitingSuspense) return;
+    if (candidates.length === 0) {
+      setActiveCandidate(null);
+      setHighlightWinnerIndex(null);
+      return;
     }
-  }, [candidates, activeCandidate]);
+    setActiveCandidate((prev) =>
+      prev && candidates.some((c) => c.id === prev.id) ? prev : candidates[0]
+    );
+    setHighlightWinnerIndex((prev) =>
+      prev !== null && prev < candidates.length ? prev : null
+    );
+  }, [candidates, isWaitingSuspense]);
+
+  // Theo dõi kích thước khung để resize canvas sắc nét theo DPR
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const w = el.clientWidth;
+      if (w > 0) {
+        const clamped = Math.max(240, Math.min(480, Math.floor(w)));
+        setCanvasCssSize(clamped);
+      }
+    };
+    updateSize();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateSize) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", updateSize);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateSize);
+    };
+  }, []);
 
   // Âm thanh tick được throttle để tránh nghẽn thread Web Audio khi quay tốc độ cao
   const playTickSound = useCallback(() => {
-    if (!soundEnabled) return;
+    if (!soundEnabledRef.current) return;
     const now = performance.now();
-    if (now - lastTickTimeRef.current < 40) return; // Tối đa 25 tiếng/giây
+    if (now - lastTickTimeRef.current < 42) return;
     lastTickTimeRef.current = now;
     cyberAudio.playTick();
-  }, [soundEnabled]);
+  }, []);
 
-  // 1. VẼ TRƯỚC (PRE-RENDER) ĐĨA QUAY VÀO OFFSCREEN CANVAS ĐỂ TỐI ƯU 60-120 FPS
+  // 1. Pre-render đĩa quay vào offscreen canvas (logical 900x900) để đạt 60-120 FPS mượt mà
   const renderOffscreenDisc = useCallback(() => {
-    const size = 900;
-    const center = size / 2;
-    const radius = center - 38;
-    const innerRadius = 72;
-
     const offscreen = document.createElement("canvas");
-    offscreen.width = size;
-    offscreen.height = size;
+    offscreen.width = LOGICAL_SIZE;
+    offscreen.height = LOGICAL_SIZE;
     const ctx = offscreen.getContext("2d");
     if (!ctx) return null;
 
     // Vành ngoài Metallic Titanium
     ctx.save();
     ctx.beginPath();
-    ctx.arc(center, center, radius + 18, 0, 2 * Math.PI);
+    ctx.arc(CENTER, CENTER, RADIUS + 18, 0, 2 * Math.PI);
     ctx.fillStyle = "#070b14";
     ctx.fill();
 
-    ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
     ctx.lineWidth = 3;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(center, center, radius + 4, 0, 2 * Math.PI);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
+    ctx.arc(CENTER, CENTER, RADIUS + 4, 0, 2 * Math.PI);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.32)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
 
-    // Vẽ toàn bộ các nan quạt và tên học sinh một lần duy nhất
+    if (candidates.length === 0) {
+      return offscreen;
+    }
+
     candidates.forEach((student, i) => {
       const startAngle = i * arc;
       const endAngle = startAngle + arc;
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(center, center);
-      ctx.arc(center, center, radius, startAngle, endAngle);
-      ctx.closePath();
+      if (candidates.length === 1) {
+        ctx.arc(CENTER, CENTER, RADIUS, 0, 2 * Math.PI);
+      } else {
+        ctx.moveTo(CENTER, CENTER);
+        ctx.arc(CENTER, CENTER, RADIUS, startAngle, endAngle);
+        ctx.closePath();
+      }
 
-      // Nan xen kẽ 2 tone màu sang trọng: Obsidian Navy & Deep Cyber Indigo
-      const radGrad = ctx.createRadialGradient(center, center, innerRadius, center, center, radius);
+      const radGrad = ctx.createRadialGradient(CENTER, CENTER, INNER_RADIUS, CENTER, CENTER, RADIUS);
       if (i % 2 === 0) {
         radGrad.addColorStop(0, "#080d1a");
         radGrad.addColorStop(0.4, "#0f172a");
@@ -118,36 +174,31 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
       ctx.fillStyle = radGrad;
       ctx.fill();
 
-      // Đường viền nan quạt
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
       // Vẽ STT và Tên
       ctx.save();
-      ctx.translate(center, center);
+      ctx.translate(CENTER, CENTER);
       ctx.rotate(startAngle + arc / 2);
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
 
       const isMany = count > 20;
-
       if (isMany) {
-        // STT to rõ ở rìa ngoài
         ctx.font = '800 13px "JetBrains Mono", monospace';
         ctx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#fbbf24";
-        ctx.fillText(String(i + 1).padStart(2, "0"), radius - 10, 0);
+        ctx.fillText(String(i + 1).padStart(2, "0"), RADIUS - 10, 0);
 
-        // Tên rút gọn (Đệm + Tên)
         ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
         const shortName = student.fullName.split(" ").slice(-2).join(" ");
-        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.fillText(shortName, radius - 36, 0);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.fillText(shortName, RADIUS - 36, 0);
       } else {
-        // Ít bạn: hiển thị cả họ tên đầy đủ
-        ctx.font = '700 13.5px "Be Vietnam Pro", sans-serif';
+        ctx.font = '700 14px "Be Vietnam Pro", sans-serif';
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(student.fullName, radius - 18, 0);
+        ctx.fillText(student.fullName, RADIUS - 18, 0);
       }
 
       ctx.restore();
@@ -157,134 +208,157 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
     return offscreen;
   }, [candidates, count, arc]);
 
-  // Cập nhật lại offscreen khi danh sách học sinh thay đổi
   useEffect(() => {
     offscreenCanvasRef.current = renderOffscreenDisc();
   }, [renderOffscreenDisc]);
 
-  // 2. HÀM VẼ KHUNG HÌNH (CỰC NHANH NHỜ DRAWIMAGE TỪ OFFSCREEN)
-  const drawWheel = useCallback(
-    (rotation: number, winningIdx: number | null = null) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+  // 2. Hàm vẽ khung hình với chuẩn DPR scaling
+  const drawWheel = useCallback((rotation: number, winningIdx: number | null = null) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-      const size = canvas.width;
-      const center = size / 2;
-      const radius = center - 38;
-      const innerRadius = 72;
+    const list = candidatesRef.current;
+    const listCount = Math.max(list.length, 1);
+    const sliceArc = (2 * Math.PI) / listCount;
 
-      ctx.clearRect(0, 0, size, size);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const targetPx = Math.round(canvasCssSize * dpr);
+    if (canvas.width !== targetPx || canvas.height !== targetPx) {
+      canvas.width = targetPx;
+      canvas.height = targetPx;
+    }
 
-      // A. Vẽ đĩa quay đã được pre-render sẵn (chỉ xoay góc rotation)
-      if (offscreenCanvasRef.current) {
-        ctx.save();
-        ctx.translate(center, center);
-        ctx.rotate(rotation);
-        ctx.drawImage(offscreenCanvasRef.current, -center, -center);
+    const scale = (canvasCssSize * dpr) / LOGICAL_SIZE;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
 
-        // Nếu có học sinh trúng giải: vẽ nan quạt phát sáng vàng Honey Gold đè lên
-        if (winningIdx !== null) {
-          const winStart = winningIdx * arc;
-          const winEnd = winStart + arc;
+    // A. Vẽ đĩa quay đã pre-render
+    if (offscreenCanvasRef.current) {
+      ctx.save();
+      ctx.translate(CENTER, CENTER);
+      ctx.rotate(rotation);
+      ctx.drawImage(offscreenCanvasRef.current, -CENTER, -CENTER, LOGICAL_SIZE, LOGICAL_SIZE);
 
-          ctx.beginPath();
+      // Highlight ô trúng giải
+      if (winningIdx !== null && list[winningIdx]) {
+        const winStart = winningIdx * sliceArc;
+        const winEnd = winStart + sliceArc;
+
+        ctx.beginPath();
+        if (list.length === 1) {
+          ctx.arc(0, 0, RADIUS, 0, 2 * Math.PI);
+        } else {
           ctx.moveTo(0, 0);
-          ctx.arc(0, 0, radius, winStart, winEnd);
+          ctx.arc(0, 0, RADIUS, winStart, winEnd);
           ctx.closePath();
-
-          const winGrad = ctx.createRadialGradient(0, 0, innerRadius, 0, 0, radius);
-          winGrad.addColorStop(0, "#fef08a");
-          winGrad.addColorStop(0.35, "#f59e0b");
-          winGrad.addColorStop(1, "#b45309");
-          ctx.fillStyle = winGrad;
-          ctx.fill();
-
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          // Chữ trên ô chiến thắng
-          ctx.save();
-          ctx.rotate(winStart + arc / 2);
-          ctx.textAlign = "right";
-          ctx.textBaseline = "middle";
-
-          const winStudent = candidates[winningIdx];
-          if (winStudent) {
-            ctx.font = '800 13px "JetBrains Mono", monospace';
-            ctx.fillStyle = "#0f172a";
-            ctx.fillText(String(winningIdx + 1).padStart(2, "0"), radius - 10, 0);
-
-            ctx.font = '700 12px "Be Vietnam Pro", sans-serif';
-            const shortName = winStudent.fullName.split(" ").slice(-2).join(" ");
-            ctx.fillText(shortName, radius - 36, 0);
-          }
-          ctx.restore();
         }
 
+        const winGrad = ctx.createRadialGradient(0, 0, INNER_RADIUS, 0, 0, RADIUS);
+        winGrad.addColorStop(0, "#fef08a");
+        winGrad.addColorStop(0.35, "#f59e0b");
+        winGrad.addColorStop(1, "#b45309");
+        ctx.fillStyle = winGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(winStart + sliceArc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        const winStudent = list[winningIdx];
+        const isMany = listCount > 20;
+        ctx.fillStyle = "#0f172a";
+        if (isMany) {
+          ctx.font = '800 13px "JetBrains Mono", monospace';
+          ctx.fillText(String(winningIdx + 1).padStart(2, "0"), RADIUS - 10, 0);
+          ctx.font = '700 12px "Be Vietnam Pro", sans-serif';
+          const shortName = winStudent.fullName.split(" ").slice(-2).join(" ");
+          ctx.fillText(shortName, RADIUS - 36, 0);
+        } else {
+          ctx.font = '800 14.5px "Be Vietnam Pro", sans-serif';
+          ctx.fillText(winStudent.fullName, RADIUS - 18, 0);
+        }
         ctx.restore();
       }
 
-      // B. Vẽ dàn đèn LED đuổi quanh vành (nhanh, không shadow nặng khi quay)
-      const numBulbs = Math.min(Math.max(count, 32), 48);
-      const bulbStep = (2 * Math.PI) / numBulbs;
-      const activeBulbShift = Math.floor((rotation / (2 * Math.PI)) * numBulbs * 2);
-
-      for (let b = 0; b < numBulbs; b++) {
-        const bAngle = b * bulbStep;
-        const bx = center + Math.cos(bAngle) * (radius + 12);
-        const by = center + Math.sin(bAngle) * (radius + 12);
-        const isBulbLit = winningIdx !== null ? true : (b + activeBulbShift) % 3 === 0;
-
-        ctx.beginPath();
-        ctx.arc(bx, by, isBulbLit ? 3.5 : 2.5, 0, 2 * Math.PI);
-        ctx.fillStyle = winningIdx !== null ? "#fef08a" : isBulbLit ? (b % 2 === 0 ? "#38bdf8" : "#fbbf24") : "#1e293b";
-        ctx.fill();
-      }
-
-      // C. Trục tâm tròn (Center Hub)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(center, center, innerRadius, 0, 2 * Math.PI);
-      const hubGrad = ctx.createRadialGradient(center, center, 10, center, center, innerRadius);
-      hubGrad.addColorStop(0, "#0b0f19");
-      hubGrad.addColorStop(1, "#030712");
-      ctx.fillStyle = hubGrad;
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(center, center, innerRadius - 6, 0, 2 * Math.PI);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
       ctx.restore();
-    },
-    [candidates, count, arc]
-  );
+    }
+
+    // B. Dàn đèn LED đuổi quanh vành
+    const numBulbs = Math.min(Math.max(listCount, 32), 48);
+    const bulbStep = (2 * Math.PI) / numBulbs;
+    const activeBulbShift = Math.floor((rotation / (2 * Math.PI)) * numBulbs * 2);
+
+    for (let b = 0; b < numBulbs; b++) {
+      const bAngle = b * bulbStep;
+      const bx = CENTER + Math.cos(bAngle) * (RADIUS + 12);
+      const by = CENTER + Math.sin(bAngle) * (RADIUS + 12);
+      const isBulbLit = winningIdx !== null ? true : (b + activeBulbShift) % 3 === 0;
+
+      ctx.beginPath();
+      ctx.arc(bx, by, isBulbLit ? 3.5 : 2.5, 0, 2 * Math.PI);
+      ctx.fillStyle =
+        winningIdx !== null
+          ? "#fef08a"
+          : isBulbLit
+          ? b % 2 === 0
+            ? "#38bdf8"
+            : "#fbbf24"
+          : "#1e293b";
+      ctx.fill();
+    }
+
+    // C. Trục tâm tròn (Center Hub)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CENTER, CENTER, INNER_RADIUS, 0, 2 * Math.PI);
+    const hubGrad = ctx.createRadialGradient(CENTER, CENTER, 10, CENTER, CENTER, INNER_RADIUS);
+    hubGrad.addColorStop(0, "#0b0f19");
+    hubGrad.addColorStop(1, "#030712");
+    ctx.fillStyle = hubGrad;
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(CENTER, CENTER, INNER_RADIUS - 6, 0, 2 * Math.PI);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }, [canvasCssSize]);
 
   useEffect(() => {
     drawWheel(currentAngleRef.current, highlightWinnerIndex);
-  }, [drawWheel, highlightWinnerIndex]);
+  }, [drawWheel, highlightWinnerIndex, candidates]);
 
-  // 3. VÒNG LẶP ANIMATION ĐẠT CHUẨN 60-120 FPS
+  // 3. Vòng lặp animation (không bị restart khi parent re-render với mảng mới)
   useEffect(() => {
-    if (!isSpinning || candidates.length === 0) return;
+    if (!isSpinning) return;
+    const list = candidatesRef.current;
+    if (list.length === 0 || isAnimatingRef.current) return;
+
+    isAnimatingRef.current = true;
+    const spinList = [...list];
+    const spinCount = spinList.length;
+    const spinArc = (2 * Math.PI) / spinCount;
 
     setHighlightWinnerIndex(null);
     setIsWaitingSuspense(false);
 
-    const winnerIdx = Math.floor(Math.random() * candidates.length);
-    const winnerStudent = candidates[winnerIdx];
+    const winnerIdx = Math.floor(Math.random() * spinCount);
+    const winnerStudent = spinList[winnerIdx];
 
+    // Kim đặt ở đỉnh 12 giờ (1.5 * PI)
     const pointerAngle = 1.5 * Math.PI;
-    const targetSliceCenter = (winnerIdx + 0.5) * arc;
-
+    const targetSliceCenter = (winnerIdx + 0.5) * spinArc;
     let targetRotation = (pointerAngle - targetSliceCenter) % (2 * Math.PI);
     if (targetRotation < 0) targetRotation += 2 * Math.PI;
 
@@ -298,29 +372,26 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
     const totalAngleToRotate = delta + fullSpins * 2 * Math.PI;
     const finalAngle = startAngle + totalAngleToRotate;
 
-    const duration = 5200;
+    const duration = 5000;
     const startTime = performance.now();
     let lastSlicePassed = -1;
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-
-      // Easing mượt mà cao cấp (Quartic ease-out) giúp vòng quay lướt êm ái, giảm tốc thót tim
       const easeOut = 1 - Math.pow(1 - progress, 3.6);
       const currentRotation = startAngle + totalAngleToRotate * easeOut;
 
       currentAngleRef.current = currentRotation;
       drawWheel(currentRotation);
 
-      const currentSliceUnderPointer =
-        Math.floor((((pointerAngle - currentRotation) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / arc);
+      const rawAngle = (((pointerAngle - currentRotation) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const currentSliceUnderPointer = Math.min(spinCount - 1, Math.floor(rawAngle / spinArc));
 
       if (currentSliceUnderPointer !== lastSlicePassed) {
         lastSlicePassed = currentSliceUnderPointer;
-        const candidateNow = candidates[currentSliceUnderPointer];
+        const candidateNow = spinList[currentSliceUnderPointer];
         if (candidateNow) {
-          // Cập nhật trực tiếp DOM để tránh kích hoạt React re-render gây giật lag
           if (hudNumberRef.current) {
             hudNumberRef.current.textContent = `#${String(currentSliceUnderPointer + 1).padStart(2, "0")}`;
           }
@@ -330,11 +401,11 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
         }
         playTickSound();
 
-        // Kim rung mượt mà theo gia tốc thực tế, dùng rAF thay vì setTimeout chống nghẽn event-loop
         if (needleRef.current) {
           const deflectAngle = Math.max(4, Math.round(14 * (1 - progress)));
           needleRef.current.style.transform = `rotate(${deflectAngle}deg)`;
-          requestAnimationFrame(() => {
+          cancelAnimationFrame(needleFrameRef.current);
+          needleFrameRef.current = requestAnimationFrame(() => {
             if (needleRef.current) needleRef.current.style.transform = "rotate(0deg)";
           });
         }
@@ -349,15 +420,19 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
         setIsWaitingSuspense(true);
         drawWheel(finalAngle, winnerIdx);
 
+        if (soundEnabledRef.current) {
+          cyberAudio.playWin();
+        }
         if (needleRef.current) {
           needleRef.current.style.transform = "scale(1.15) rotate(0deg)";
         }
 
         delayTimerRef.current = setTimeout(() => {
+          isAnimatingRef.current = false;
           setIsWaitingSuspense(false);
           if (needleRef.current) needleRef.current.style.transform = "scale(1) rotate(0deg)";
-          onSpinEnd(winnerStudent);
-        }, 1800);
+          onSpinEndRef.current(winnerStudent);
+        }, 1600);
       }
     };
 
@@ -365,20 +440,46 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
 
     return () => {
       cancelAnimationFrame(animFrameRef.current);
-      if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
+      cancelAnimationFrame(needleFrameRef.current);
+      if (delayTimerRef.current) {
+        clearTimeout(delayTimerRef.current);
+        delayTimerRef.current = null;
+      }
+      isAnimatingRef.current = false;
     };
-  }, [isSpinning, candidates, arc, drawWheel, onSpinEnd, playTickSound]);
+  }, [isSpinning, drawWheel, playTickSound]);
+
+  // Trạng thái danh sách trống
+  if (candidates.length === 0) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center rounded-2xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/70 p-8 text-center shadow-sm ${className}`}
+      >
+        <div className="mb-3 text-4xl">🎡</div>
+        <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+          Chưa có học sinh nào trong vòng quay
+        </p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Hãy thêm hoặc khôi phục danh sách học sinh để bắt đầu quay nhé!
+        </p>
+      </div>
+    );
+  }
+
+  const activeIdx = activeCandidate
+    ? Math.max(0, candidates.findIndex((c) => c.id === activeCandidate.id))
+    : 0;
 
   return (
-    <div className={`flex flex-col items-center select-none ${className}`}>
+    <div ref={containerRef} className={`w-full flex flex-col items-center select-none ${className}`}>
       {/* 1. Màn hình HUD LED quét tên trực tiếp theo thời gian thực */}
       <div
-        className={`w-full max-w-[280px] sm:max-w-xs mb-3 px-3 py-2 rounded-xl border backdrop-blur-md transition-all duration-200 flex items-center justify-between gap-2 shadow-lg ${
+        className={`w-full max-w-[300px] sm:max-w-sm mb-3 px-3 py-2 rounded-xl border backdrop-blur-md transition-all duration-200 flex items-center justify-between gap-2 shadow-lg ${
           isWaitingSuspense
-            ? "bg-amber-950/80 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+            ? "bg-amber-950/90 border-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
             : isSpinning
             ? "bg-slate-950/90 border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.2)]"
-            : "bg-slate-950/70 border-white/10"
+            : "bg-slate-900/90 dark:bg-slate-950/80 border-slate-700/60 dark:border-white/10"
         }`}
       >
         <div className="flex items-center gap-2 truncate">
@@ -392,7 +493,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
             }`}
           />
           <span ref={hudNumberRef} className="font-mono text-xs text-amber-400 font-bold shrink-0">
-            #{String(activeCandidate ? candidates.findIndex((c) => c.id === activeCandidate.id) + 1 : 1).padStart(2, "0")}
+            #{String(activeIdx + 1).padStart(2, "0")}
           </span>
           <span
             ref={hudNameRef}
@@ -405,8 +506,8 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
             {activeCandidate ? activeCandidate.fullName : "Sẵn sàng quay..."}
           </span>
         </div>
-        <span className="text-[10px] font-mono text-slate-400 shrink-0 font-medium">
-          {isSpinning ? "QUÉT..." : isWaitingSuspense ? "CHỐT! 🎉" : "11A10"}
+        <span className="text-[10px] font-mono text-slate-300 shrink-0 font-medium">
+          {isSpinning ? "QUÉT..." : isWaitingSuspense ? "CHỐT!" : "11A10"}
         </span>
       </div>
 
@@ -415,7 +516,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
         {/* Kim chỉ thị cơ học Cyber Gold */}
         <div
           ref={needleRef}
-          className="absolute -top-3 sm:-top-4 z-20 pointer-events-none transition-transform duration-75 origin-top filter drop-shadow-[0_6px_16px_rgba(245,158,11,0.9)]"
+          className="absolute -top-3 sm:-top-4 z-20 pointer-events-none transition-transform duration-75 origin-top filter drop-shadow-[0_6px_16px_rgba(245,158,11,0.85)]"
         >
           <div className="relative flex flex-col items-center">
             <svg width="32" height="44" viewBox="0 0 32 44" fill="none" className="sm:w-[38px] sm:h-[50px]">
@@ -440,15 +541,14 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
           </div>
         </div>
 
-        {/* Canvas vòng quay */}
+        {/* Canvas vòng quay sắc nét theo DPR */}
         <canvas
           ref={canvasRef}
-          width={900}
-          height={900}
-          className="w-[260px] h-[260px] xs:w-[300px] xs:h-[300px] sm:w-[420px] sm:h-[420px] md:w-[480px] md:h-[480px] max-w-[82vw] max-h-[82vw] aspect-square drop-shadow-[0_15px_35px_rgba(0,0,0,0.9)]"
+          style={{ width: canvasCssSize, height: canvasCssSize }}
+          className="max-w-[84vw] max-h-[84vw] aspect-square drop-shadow-[0_14px_30px_rgba(15,23,42,0.55)] dark:drop-shadow-[0_15px_35px_rgba(0,0,0,0.9)]"
         />
 
-        {/* Nút bấm tròn trung tâm phong cách Dark Glassmorphism */}
+        {/* Nút bấm tròn trung tâm */}
         <button
           type="button"
           disabled={isSpinning || isWaitingSuspense || candidates.length === 0}
@@ -456,13 +556,11 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
           className={`absolute z-10 w-16 h-16 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center font-display font-black text-[10px] sm:text-xs tracking-wider uppercase transition-all shadow-2xl active:scale-95 border-2 ${
             isSpinning || isWaitingSuspense
               ? "bg-slate-900 border-indigo-500/60 text-cyan-300 cursor-not-allowed opacity-95 animate-pulse shadow-indigo-500/30"
-              : candidates.length === 0
-              ? "bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed"
               : "bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-amber-400 text-amber-300 hover:scale-105 hover:border-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.35)] cursor-pointer"
           }`}
         >
           <span>{isSpinning ? "ĐANG QUAY" : isWaitingSuspense ? "HỒI HỘP..." : "BẤM QUAY"}</span>
-          <span className="text-[8px] sm:text-[9px] font-mono font-normal opacity-75 mt-0.5">
+          <span className="text-[8px] sm:text-[9px] font-mono font-normal opacity-80 mt-0.5">
             {candidates.length} bạn
           </span>
         </button>

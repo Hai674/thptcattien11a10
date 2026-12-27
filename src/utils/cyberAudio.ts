@@ -3,293 +3,258 @@ class CyberAudioController {
   private ctx: AudioContext | null = null;
   public enabled: boolean = true;
 
+  get muted(): boolean {
+    return !this.enabled;
+  }
+
+  set muted(value: boolean) {
+    this.enabled = !value;
+  }
+
+  setMuted(muted: boolean): void {
+    this.enabled = !muted;
+  }
+
   private getContext(): AudioContext | null {
-    if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioCtx) {
+    if (!this.enabled || typeof window === 'undefined') return null;
+    try {
+      if (!this.ctx || this.ctx.state === 'closed') {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
       }
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    } catch {
+      return null;
     }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
-    return this.ctx;
   }
 
-  playHover() {
-    if (!this.enabled) return;
+  private playTone(
+    type: OscillatorType,
+    startFreq: number,
+    endFreq: number | null,
+    duration: number,
+    volume: number,
+    delay: number = 0
+  ): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
     try {
-      const ctx = this.getContext();
-      if (!ctx) return;
+      const now = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(640, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.04);
-      gain.gain.setValueAtTime(0.02, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, startFreq), now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(Math.max(0.001, volume), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.04);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
     } catch {}
   }
 
-  playClick() {
+  playHover(): void {
     if (!this.enabled) return;
+    this.playTone('sine', 640, 780, 0.04, 0.02);
+  }
+
+  playClick(): void {
+    if (!this.enabled) return;
+    this.playTone('triangle', 800, 400, 0.05, 0.03);
+  }
+
+  playTick(): void {
+    if (!this.enabled) return;
+    this.playTone('sine', 580, 420, 0.028, 0.028);
+  }
+
+  playBounce(): void {
+    if (!this.enabled) return;
+    this.playTone('sine', 240, 520, 0.09, 0.045);
+    this.playTone('sine', 420, 260, 0.08, 0.025, 0.05);
+  }
+
+  playExplosion(): void {
+    if (!this.enabled) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
     try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
+      const now = ctx.currentTime;
+      const duration = 0.42;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, now);
+      filter.frequency.exponentialRampToValueAtTime(120, now + duration);
+
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(800, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.05);
-      gain.gain.setValueAtTime(0.03, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-      osc.connect(gain);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.05);
+      noise.start(now);
+      noise.stop(now + duration);
+
+      this.playTone('sawtooth', 120, 35, 0.28, 0.06);
     } catch {}
   }
 
-  playTick() {
+  playLaser(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(540, ctx.currentTime);
-      gain.gain.setValueAtTime(0.025, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.025);
-    } catch {}
+    this.playTone('sawtooth', 1100, 180, 0.16, 0.035);
+    this.playTone('sine', 1600, 320, 0.12, 0.025, 0.01);
   }
 
-  playAccessGranted() {
+  playDice(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      [440, 554, 659].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.06);
-        gain.gain.setValueAtTime(0.035, ctx.currentTime + i * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.06 + 0.12);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.06);
-        osc.stop(ctx.currentTime + i * 0.06 + 0.12);
-      });
-    } catch {}
+    const freqs = [320, 480, 390, 560, 440];
+    freqs.forEach((f, i) => {
+      this.playTone('triangle', f, f * 0.75, 0.04, 0.035, i * 0.055);
+    });
   }
 
-  playFanfare() {
+  playWin(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime + i * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.22);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.08);
-        osc.stop(ctx.currentTime + i * 0.08 + 0.22);
-      });
-    } catch {}
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      this.playTone('triangle', freq, null, 0.24, 0.055, i * 0.085);
+    });
+    this.playTone('sine', 1046.5, null, 0.45, 0.045, 0.34);
+  }
+
+  playAccessGranted(): void {
+    if (!this.enabled) return;
+    [440, 554, 659].forEach((freq, i) => {
+      this.playTone('sine', freq, null, 0.12, 0.035, i * 0.06);
+    });
+  }
+
+  playFanfare(): void {
+    if (!this.enabled) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      this.playTone('triangle', freq, null, 0.22, 0.05, i * 0.08);
+    });
   }
 
   // Âm thanh Discord Pop / Notification
-  playDiscordPop() {
+  playDiscordPop(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(380, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.07);
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.07);
-    } catch {}
+    this.playTone('sine', 380, 760, 0.07, 0.06);
   }
 
   // Âm thanh Discord Call Connect / Voice Join
-  playDiscordJoin() {
+  playDiscordJoin(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      [440, 587.33].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.09);
-        gain.gain.setValueAtTime(0.05, ctx.currentTime + i * 0.09);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.09);
-        osc.stop(ctx.currentTime + i * 0.09 + 0.14);
-      });
-    } catch {}
+    [440, 587.33].forEach((freq, i) => {
+      this.playTone('sine', freq, null, 0.14, 0.05, i * 0.09);
+    });
   }
 
   // Âm thanh Discord Mute Toggle
-  playDiscordMute() {
+  playDiscordMute(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      [420, 310].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
-        gain.gain.setValueAtTime(0.04, ctx.currentTime + i * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.1);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.08);
-        osc.stop(ctx.currentTime + i * 0.08 + 0.1);
-      });
-    } catch {}
+    [420, 310].forEach((freq, i) => {
+      this.playTone('triangle', freq, null, 0.1, 0.04, i * 0.08);
+    });
   }
 
   // Tiếng vịt quác quác vui nhộn
-  playQuack() {
+  playQuack(): void {
     if (!this.enabled) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
     try {
-      const ctx = this.getContext();
-      if (!ctx) return;
+      const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(320, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(540, ctx.currentTime + 0.05);
-      osc.frequency.exponentialRampToValueAtTime(280, ctx.currentTime + 0.15);
-      gain.gain.setValueAtTime(0.04, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(540, now + 0.05);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.15);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.16);
     } catch {}
   }
 
   // Âm thanh tia sáng UFO Abduction Tractor Beam
-  playUfoBeam() {
+  playUfoBeam(): void {
     if (!this.enabled) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
     try {
-      const ctx = this.getContext();
-      if (!ctx) return;
+      const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(220, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(750, ctx.currentTime + 0.25);
-      osc.frequency.linearRampToValueAtTime(350, ctx.currentTime + 0.5);
-      gain.gain.setValueAtTime(0.045, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(750, now + 0.25);
+      osc.frequency.linearRampToValueAtTime(350, now + 0.5);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.5);
+      osc.start(now);
+      osc.stop(now + 0.51);
     } catch {}
   }
 
   // Âm thanh nhịp tim hồi hộp (Heartbeat thump-thump)
-  playHeartbeat() {
+  playHeartbeat(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      // Nhịp 1
-      const osc1 = ctx.createOscillator();
-      const gain1 = ctx.createGain();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(70, ctx.currentTime);
-      osc1.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + 0.08);
-      gain1.gain.setValueAtTime(0.09, ctx.currentTime);
-      gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-      osc1.connect(gain1);
-      gain1.connect(ctx.destination);
-      osc1.start();
-      osc1.stop(ctx.currentTime + 0.08);
-
-      // Nhịp 2
-      const osc2 = ctx.createOscillator();
-      const gain2 = ctx.createGain();
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(65, ctx.currentTime + 0.12);
-      osc2.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 0.2);
-      gain2.gain.setValueAtTime(0.08, ctx.currentTime + 0.12);
-      gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
-      osc2.connect(gain2);
-      gain2.connect(ctx.destination);
-      osc2.start(ctx.currentTime + 0.12);
-      osc2.stop(ctx.currentTime + 0.2);
-    } catch {}
+    this.playTone('sine', 70, 35, 0.08, 0.09, 0);
+    this.playTone('sine', 65, 30, 0.08, 0.08, 0.12);
   }
 
   // Âm thanh khóa mục tiêu đanh thép (TARGET LOCKED)
-  playTargetLock() {
+  playTargetLock(): void {
     if (!this.enabled) return;
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      [880, 1174.66, 1760].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.05);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime + i * 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.05 + 0.1);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.05);
-        osc.stop(ctx.currentTime + i * 0.05 + 0.1);
-      });
-    } catch {}
+    [880, 1174.66, 1760].forEach((freq, i) => {
+      this.playTone('sawtooth', freq, null, 0.1, 0.06, i * 0.05);
+    });
   }
 
   // Tiếng còi báo động khẩn cấp
-  playSirenAlert() {
+  playSirenAlert(): void {
     if (!this.enabled) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
     try {
-      const ctx = this.getContext();
-      if (!ctx) return;
+      const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(500, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(950, ctx.currentTime + 0.18);
-      osc.frequency.linearRampToValueAtTime(500, ctx.currentTime + 0.36);
-      gain.gain.setValueAtTime(0.05, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.36);
+      osc.frequency.setValueAtTime(500, now);
+      osc.frequency.linearRampToValueAtTime(950, now + 0.18);
+      osc.frequency.linearRampToValueAtTime(500, now + 0.36);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.36);
+      osc.start(now);
+      osc.stop(now + 0.37);
     } catch {}
   }
 }
