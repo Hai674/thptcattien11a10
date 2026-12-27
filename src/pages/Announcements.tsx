@@ -109,7 +109,7 @@ export const AnnouncementsPage: React.FC = () => {
                           <Flame className="w-3.5 h-3.5 text-red-500 dark:text-red-400" /> THÔNG BÁO KHẨN
                         </span>
                       ) : (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300 border border-amber-500/20">
+                        <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                           Tin lớp
                         </span>
                       )}
