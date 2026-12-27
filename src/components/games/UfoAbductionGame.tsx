@@ -349,6 +349,10 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
           0%, 100% { opacity: 0.72; }
           50% { opacity: 0.45; }
         }
+        @keyframes ufo-walk {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-2.5px); }
+        }
         @keyframes ufo-sleigh-fly {
           from { transform: translateX(-180px) translateY(12px); opacity: 0.9; }
           to { transform: translateX(1080px) translateY(-18px); opacity: 0.95; }
@@ -672,7 +676,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                   ? `${student.fullName} — Vắng (nhấn để khôi phục)`
                   : `${student.fullName} — Nhấn để báo vắng`
               }
-              className="ufo-student-node absolute z-20 flex flex-col items-center border-0 bg-transparent p-0 disabled:cursor-default"
+              className={`ufo-student-node absolute ${bubbleText ? "z-40" : "z-20"} flex flex-col items-center border-0 bg-transparent p-0 disabled:cursor-default`}
               style={{
                 left: `${spot[0]}%`,
                 top: `${topPos}%`,
@@ -683,7 +687,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
               {/* Bóng thoại nhân vật */}
               {bubbleText && (
                 <div
-                  className={`mb-1 max-w-[140px] rounded-xl px-2 py-1 text-[10px] font-bold shadow-lg whitespace-normal leading-tight ${
+                  className={`absolute bottom-full left-1/2 mb-1 w-max max-w-[140px] -translate-x-1/2 rounded-xl px-2 py-1 text-[10px] font-bold shadow-lg whitespace-normal leading-tight ${
                     bubbleWarn
                       ? "border border-amber-300 bg-amber-400 text-slate-900"
                       : "border border-slate-200 bg-white text-slate-700"
@@ -693,25 +697,32 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 </div>
               )}
 
-              {/* Thẻ tên viên thuốc trắng nối xuống đầu */}
-              <span
-                className={`max-w-[96px] truncate rounded-full border bg-white px-2 py-0.5 text-[10px] font-extrabold shadow sm:max-w-[118px] ${
-                  isCurrent && phase !== "idle"
-                    ? "border-amber-400 text-rose-700 ring-2 ring-amber-300"
-                    : "border-[#d4dec8] text-[#36533e]"
-                }`}
-              >
-                {shortName}
-              </span>
-              <span className="h-1.5 w-[1.5px] bg-white/80" />
+              <div className="flex flex-col items-center">
+                {/* Thẻ tên viên thuốc trắng nối xuống đầu */}
+                <span
+                  className={`max-w-[96px] truncate rounded-full border bg-white px-2 py-0.5 text-[10px] font-extrabold shadow sm:max-w-[118px] ${
+                    isCurrent && phase !== "idle"
+                      ? "border-amber-400 text-rose-700 ring-2 ring-amber-300"
+                      : "border-[#d4dec8] text-[#36533e]"
+                  }`}
+                >
+                  {shortName}
+                </span>
+                <span className="h-1.5 w-[1.5px] bg-white/80" />
 
-              {/* Nhân vật học sinh đồng phục trắng + ba lô */}
-              <svg
-                width="30"
-                height="50"
-                viewBox="0 0 34 56"
-                aria-hidden="true"
-              >
+                {/* Nhân vật học sinh đồng phục trắng + ba lô */}
+                <svg
+                  width="30"
+                  height="50"
+                  viewBox="0 0 34 56"
+                  style={{
+                    animation:
+                      phase === "idle" && !isAbsent
+                        ? `ufo-walk ${1.3 + (index % 4) * 0.22}s ease-in-out infinite`
+                        : undefined,
+                  }}
+                  aria-hidden="true"
+                >
                 {/* Ba lô */}
                 <rect x="6" y="20" width="22" height="15" rx="4" fill={bag} />
                 {/* Đầu & Tóc */}
@@ -730,7 +741,8 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
                 {/* Quần & Giày */}
                 <path d="M13 36 L11 50 M21 36 L23 50" stroke="#2d394b" strokeWidth="3.8" strokeLinecap="round" />
                 <path d="M9 51 H13 M20 51 H24" stroke="#f0ede4" strokeWidth="3" strokeLinecap="round" />
-              </svg>
+                </svg>
+              </div>
             </button>
           );
         })}
