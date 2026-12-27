@@ -26,11 +26,12 @@ export const NotchedBottomNav041: React.FC = () => {
 
   const tabs: NavTabItem[] = [
     {
-      to: '/',
-      label: 'Trang chủ',
+      to: '/thong-bao',
+      label: 'Thông báo',
+      badge: announcementCount > 0 ? Math.min(99, announcementCount) : undefined,
       icon: (
         <svg viewBox="0 0 24 24">
-          <path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />
+          <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
         </svg>
       ),
     },
@@ -45,12 +46,11 @@ export const NotchedBottomNav041: React.FC = () => {
       ),
     },
     {
-      to: '/thong-bao',
-      label: 'Thông báo',
-      badge: announcementCount > 0 ? Math.min(99, announcementCount) : undefined,
+      to: '/',
+      label: 'Trang chủ',
       icon: (
         <svg viewBox="0 0 24 24">
-          <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
+          <path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />
         </svg>
       ),
     },
