@@ -1,8 +1,8 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'sonner';
-import { Loader2 } from 'lucide-react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import Loader from '@/components/ui/loader';
 
 // Layouts
 import { MainLayout } from '@/layouts/MainLayout';
@@ -34,9 +34,13 @@ const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettings').then(
 const NotFound = lazy(() => import('@/components/ui/not-found-2').then((m) => ({ default: m.NotFound })));
 
 const RouteFallback = () => (
-  <div className="min-h-[50vh] flex items-center justify-center text-slate-400">
-    <Loader2 className="w-6 h-6 animate-spin text-blue-400" aria-label="Đang tải trang" />
-  </div>
+  <Loader
+    title="Đang tải trang..."
+    subtitle="Vui lòng chờ trong giây lát"
+    className="min-h-[50vh]"
+    role="status"
+    aria-live="polite"
+  />
 );
 
 const RouteSeo: React.FC = () => {
