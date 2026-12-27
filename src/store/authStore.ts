@@ -10,9 +10,11 @@ interface AuthState {
   setLoading: (loading: boolean) => void;
 }
 
+const ADMIN_EMAILS = ['nongvanhai2007210@gmail.com', 'hainong2010@gmail.com'];
+
 const isAccountAdmin = (email?: string | null): boolean => {
   if (!email) return false;
-  return email.trim().toLowerCase() === 'nongvanhai2007210@gmail.com';
+  return ADMIN_EMAILS.includes(email.trim().toLowerCase());
 };
 
 const getStoredUser = (): User | null => {

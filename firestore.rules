@@ -28,11 +28,12 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Bootstrapped single exact admin account (verified Google email)
+    // Bootstrapped admin accounts (verified Google emails)
     function isAdmin() {
       return isAuthenticated()
-        && request.auth.token.email == 'nongvanhai2007210@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email_verified == true
+        && (request.auth.token.email == 'nongvanhai2007210@gmail.com'
+            || request.auth.token.email == 'hainong2010@gmail.com');
     }
 
     function areImmutableFieldsUnchanged(fields) {

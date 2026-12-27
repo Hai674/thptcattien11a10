@@ -24,7 +24,10 @@ import { useAuthStore } from '@/store/authStore';
 export const OVERRIDES_STORAGE_KEY = '11a10_user_profile_overrides';
 export const ACTIVE_PROFILE_KEY = '11a10_active_profile';
 
-export const ADMIN_EMAILS: string[] = ['nongvanhai2007210@gmail.com'];
+export const ADMIN_EMAILS: string[] = [
+  'nongvanhai2007210@gmail.com',
+  'hainong2010@gmail.com',
+];
 
 export function isAccountAdmin(email?: string | null): boolean {
   if (!email) return false;

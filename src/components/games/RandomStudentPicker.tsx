@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import confetti from "canvas-confetti";
 import { DEFAULT_11A10_STUDENTS, StudentCandidate } from "@/data/classDefaultStudents";
 import { LuckyWheelCanvas } from "./LuckyWheelCanvas";
@@ -26,6 +26,8 @@ import {
   Volume2,
   VolumeX,
   Shuffle,
+  Maximize2,
+  Minimize2,
   X,
   RotateCcw,
   Crown,
@@ -229,6 +231,8 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
   const [winner, setWinner] = useState<Student | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [avoidRepeat, setAvoidRepeat] = useState(true);
+  const [isProjectorMode, setIsProjectorMode] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const [calledIds, setCalledIds] = useState<string[]>(() => {
     try {
@@ -250,6 +254,43 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
       // ignore storage errors
     }
   }, [calledIds]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsProjectorMode(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isProjectorMode) {
+        setIsProjectorMode(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isProjectorMode]);
+
+  const handleToggleProjector = useCallback(() => {
+    setIsProjectorMode((prev) => {
+      const next = !prev;
+      if (next) {
+        const target = stageRef.current || document.documentElement;
+        if (!document.fullscreenElement && target.requestFullscreen) {
+          target.requestFullscreen().catch(() => {});
+        }
+      } else if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      return next;
+    });
+  }, []);
 
   const actualList = useMemo(() => {
     return studentsList && studentsList.length > 0 ? studentsList : DEFAULT_11A10_STUDENTS;
@@ -373,6 +414,19 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
             </button>
             <button
               type="button"
+              onClick={handleToggleProjector}
+              className="px-2.5 h-8 sm:h-9 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              title={isProjectorMode ? "Thoát chế độ chiếu (ESC)" : "Chiếu toàn màn hình"}
+            >
+              {isProjectorMode ? (
+                <Minimize2 className="w-3.5 h-3.5 text-amber-300" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5 text-sky-300" />
+              )}
+              <span className="hidden sm:inline">{isProjectorMode ? "Thoát" : "Chiếu"}</span>
+            </button>
+            <button
+              type="button"
               onClick={onClose}
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
               aria-label="Đóng"
@@ -482,7 +536,48 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
         </div>
 
         {/* Active Game Stage */}
-        <div className="p-2 sm:p-4 rounded-2xl bg-slate-950/60 border border-white/10 min-h-[320px] flex items-center justify-center">
+        <div
+          ref={stageRef}
+          className={
+            isProjectorMode
+              ? "fixed inset-0 z-[120] w-screen h-screen bg-slate-950 p-4 sm:p-8 flex flex-col items-center justify-center overflow-y-auto"
+              : "p-2 sm:p-4 rounded-2xl bg-slate-950/60 border border-white/10 min-h-[320px] flex flex-col items-center justify-center relative"
+          }
+        >
+          {isProjectorMode && (
+            <div className="w-full max-w-6xl flex items-center justify-between gap-2 mb-4 relative z-20">
+              <div className="text-xs sm:text-sm font-bold text-slate-200 font-mono">
+                {PICKER_GAMES.find((g) => g.id === activeTab)?.label} • {availableCandidates.length} học sinh
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !soundEnabled;
+                    setSoundEnabled(next);
+                    cyberAudio.enabled = next;
+                    if (next) cyberAudio.playClick();
+                  }}
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 cursor-pointer"
+                  title={soundEnabled ? "Tắt âm" : "Bật âm"}
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="w-4 h-4 text-emerald-400" />
+                  ) : (
+                    <VolumeX className="w-4 h-4 text-rose-400" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleProjector}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  <span>Thoát chiếu (ESC)</span>
+                </button>
+              </div>
+            </div>
+          )}
           {availableCandidates.length === 0 ? (
             <div className="text-center p-6 space-y-3">
               <Crown className="w-10 h-10 text-amber-400/60 mx-auto" />

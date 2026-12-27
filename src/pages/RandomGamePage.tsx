@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { loadMembersFromStorage } from '@/services/memberService';
 import { Member } from '@/types';
 import { DEFAULT_11A10_STUDENTS, StudentCandidate } from '@/data/classDefaultStudents';
@@ -21,6 +21,7 @@ import {
   Volume2,
   VolumeX,
   Maximize2,
+  Minimize2,
   Users,
   CheckCircle2,
   History,
@@ -196,6 +197,8 @@ export const RandomGamePage: React.FC = () => {
   const [winner, setWinner] = useState<StudentCandidate | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [excludeCalled, setExcludeCalled] = useState(true);
+  const [isProjectorMode, setIsProjectorMode] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const [calledIds, setCalledIds] = useState<string[]>(() => {
     try {
@@ -278,12 +281,44 @@ export const RandomGamePage: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsProjectorMode(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isProjectorMode) {
+        setIsProjectorMode(false);
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isProjectorMode]);
+
   const handleToggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
-    }
+    setIsProjectorMode((prev) => {
+      const next = !prev;
+      if (next) {
+        const target = stageRef.current || document.documentElement;
+        if (!document.fullscreenElement && target.requestFullscreen) {
+          target.requestFullscreen().catch(() => {
+            // Fallback CSS projector overlay already handles browsers/iframes without Fullscreen API
+          });
+        }
+        toast.info('Đã bật chế độ chiếu màn hình — nhấn ESC hoặc Thoát để quay lại');
+      } else if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      return next;
+    });
   }, []);
 
   const handleManualSync = useCallback(() => {
@@ -513,10 +548,16 @@ export const RandomGamePage: React.FC = () => {
             variant="secondary"
             onClick={handleToggleFullscreen}
             contentClassName="flex items-center gap-1.5 text-xs text-slate-200"
-            title="Mở toàn màn hình trình chiếu máy chiếu/Tivi"
+            title="Mở chế độ chiếu màn hình lớn (máy chiếu / Tivi)"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-sky-400" />
-            <span className="hidden sm:inline">Chiếu Tivi</span>
+            {isProjectorMode ? (
+              <Minimize2 className="w-3.5 h-3.5 text-amber-400" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5 text-sky-400" />
+            )}
+            <span className="hidden sm:inline">
+              {isProjectorMode ? 'Thoát chiếu' : 'Chiếu màn hình'}
+            </span>
           </GlassButton>
         </div>
       </Card>
@@ -646,14 +687,21 @@ export const RandomGamePage: React.FC = () => {
       {/* ================= MAIN ARENA STAGE & SIDEBAR ================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Arena Stage (Col 8) */}
-        <div className="lg:col-span-8 flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-900/95 via-indigo-950/40 to-slate-900/95 border border-white/10 backdrop-blur-2xl relative min-h-[440px] sm:min-h-[520px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.1)]">
+        <div
+          ref={stageRef}
+          className={
+            isProjectorMode
+              ? 'fixed inset-0 z-[100] w-screen h-screen flex flex-col items-center justify-center p-4 sm:p-8 bg-slate-950 overflow-y-auto'
+              : 'lg:col-span-8 flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-900/95 via-indigo-950/40 to-slate-900/95 border border-white/10 backdrop-blur-2xl relative min-h-[440px] sm:min-h-[520px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.1)]'
+          }
+        >
           {/* Cosmic Ambient Glow */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] bg-gradient-to-tr from-indigo-600/20 via-purple-600/15 to-cyan-500/20 rounded-full blur-3xl opacity-85" />
           </div>
 
           {/* Stage Top HUD */}
-          <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-4 relative z-10">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-4 relative z-20">
             <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono text-slate-300">
               <Users className="w-3.5 h-3.5 text-cyan-400" />
               <span>
@@ -663,7 +711,7 @@ export const RandomGamePage: React.FC = () => {
               </span>
             </div>
 
-            <div className="inline-flex items-center gap-2">
+            <div className="inline-flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-200 font-semibold">
                 <CurrentGameIcon className="w-3.5 h-3.5 text-cyan-400" />
                 <span>{currentGame.label}</span>
@@ -674,6 +722,46 @@ export const RandomGamePage: React.FC = () => {
                   Space
                 </span>
               )}
+              {isProjectorMode && (
+                <button
+                  type="button"
+                  onClick={handleToggleSound}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-slate-200 cursor-pointer transition-colors"
+                  title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold cursor-pointer transition-all ${
+                  isProjectorMode
+                    ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/50 text-amber-200'
+                    : 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-400/40 text-sky-200'
+                }`}
+                title={
+                  isProjectorMode
+                    ? 'Thoát chế độ chiếu (ESC)'
+                    : 'Chiếu mini game này toàn màn hình'
+                }
+              >
+                {isProjectorMode ? (
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5" />
+                    <span>Thoát chiếu (ESC)</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Chiếu màn hình</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
