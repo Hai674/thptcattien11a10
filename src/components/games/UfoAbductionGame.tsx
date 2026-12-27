@@ -28,12 +28,15 @@ interface UfoAbductionGameProps {
   soundEnabled?: boolean;
 }
 
-const SPOTS = [
-  [7, 50], [18, 53], [29, 49], [41, 52], [53, 49], [65, 53], [77, 50], [89, 53], [96, 50],
-  [5, 65], [15, 68], [26, 63], [37, 69], [48, 64], [59, 69], [70, 64], [81, 68], [92, 65],
-  [9, 80], [20, 84], [31, 79], [43, 85], [54, 80], [66, 85], [77, 80], [88, 84],
-  [5, 93], [16, 95], [27, 92], [39, 96], [50, 92], [62, 95], [73, 92], [84, 96], [94, 93],
-] as const;
+const getStudentSpot = (index: number, total: number): [number, number] => {
+  const count = Math.max(1, total);
+  const rows = Math.min(4, Math.ceil(count / 12));
+  const columns = Math.ceil(count / rows);
+  const row = Math.floor(index / columns);
+  const column = index % columns;
+  const x = columns === 1 ? 50 : 5 + (column * 90) / (columns - 1);
+  return [x, 94 - row * 4];
+};
 
 const SKIN_TONES = ["#f5cbb0", "#e6b08e", "#d4956e", "#f7d7be"];
 const HAIR_COLORS = ["#222630", "#3d2c24", "#4d3629", "#1d1f26"];
@@ -197,7 +200,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
       const chosen = pool[chosenIndex];
       const currentList = candidatesRef.current;
       const spotIndex = currentList.findIndex((c) => c.id === chosen.id);
-      const targetSpot = SPOTS[(spotIndex >= 0 ? spotIndex : 0) % SPOTS.length];
+      const targetSpot = getStudentSpot(Math.max(0, spotIndex), currentList.length);
       const targetX = targetSpot[0];
 
       const scanDurationMs = Math.max(
@@ -620,7 +623,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
 
         {/* Danh sách học sinh dưới phố */}
         {candidates.map((student, index) => {
-          const spot = SPOTS[index % SPOTS.length];
+          const spot = getStudentSpot(index, candidates.length);
           const isCurrent = currentTarget?.id === student.id;
           const isAlreadyPicked = pickedWinners.some((w) => w.id === student.id);
           const isAbsent = absentIds.includes(student.id);
