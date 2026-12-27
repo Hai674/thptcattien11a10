@@ -1,0 +1,269 @@
+/* Lucian UX/UI Prompt #408 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#408 */
+.u408 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ux-ink);
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+  --ux-page: hsl(var(--background));
+  --ux-surface: hsl(var(--card));
+  --ux-surface-2: hsl(var(--secondary));
+  --ux-ink: hsl(var(--foreground));
+  --ux-ink-2: hsl(var(--muted-foreground));
+  --ux-ink-3: hsl(var(--muted-foreground) / 0.85);
+  --ux-line: hsl(var(--border));
+  --ux-accent: hsl(var(--primary));
+  --ux-mint: #119c72;
+  --ux-danger: hsl(var(--destructive));
+  --ux-shadow: rgba(28, 25, 23, 0.14);
+  --ux-shadow-strong: rgba(28, 25, 23, 0.26);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+html.dark .u408 {
+  --ux-page: hsl(var(--background));
+  --ux-surface: hsl(var(--card));
+  --ux-surface-2: hsl(var(--secondary));
+  --ux-ink: hsl(var(--foreground));
+  --ux-ink-2: hsl(var(--muted-foreground));
+  --ux-ink-3: hsl(var(--muted-foreground) / 0.78);
+  --ux-line: rgba(255, 255, 255, 0.1);
+  --ux-accent: hsl(var(--accent));
+  --ux-mint: #34d399;
+  --ux-danger: #ff7d8c;
+  --ux-shadow: rgba(0, 0, 0, 0.45);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.78);
+}
+
+.u408,
+.u408 *,
+.u408 *::before,
+.u408 *::after {
+  box-sizing: border-box;
+}
+
+.u408-w {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.u408-av {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ux-surface-2);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 0.3s, transform 0.45s var(--ux-spring);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.u408-av:hover {
+  transform: scale(1.05);
+}
+
+.u408-av:active {
+  transform: scale(0.94);
+  transition-duration: 0.3s, 0.1s;
+}
+
+.u408-av[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px var(--ux-page), 0 0 0 5px var(--ux-accent);
+}
+
+.u408 .u408-av:focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 3px;
+}
+
+.u408-av-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.u408-av-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #b91c1c 0%, #ea580c 55%, #f59e0b 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.u408-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ux-mint);
+  box-shadow: 0 0 0 2.5px var(--ux-page);
+  pointer-events: none;
+}
+
+.u408-m {
+  position: absolute;
+  right: 0;
+  top: 56px;
+  width: min(244px, calc(100vw - 24px));
+  padding: 6px;
+  border-radius: 16px;
+  z-index: 60;
+  background: var(--ux-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--ux-line),
+    0 22px 44px -18px var(--ux-shadow-strong),
+    0 4px 12px -6px var(--ux-shadow);
+  transform-origin: calc(100% - 22px) -34px;
+  transform: scale(0.16);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.28s var(--ux-ease), opacity 0.2s, visibility 0s 0.28s;
+}
+
+.u408-m::before {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ux-surface);
+  box-shadow: -1px -1px 0 0 var(--ux-line);
+  transform: rotate(45deg);
+}
+
+.u408.is-open .u408-m {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.55s var(--ux-spring), opacity 0.15s, visibility 0s;
+}
+
+.u408-m > * {
+  position: relative;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.15s, transform 0.35s var(--ux-spring);
+}
+
+.u408.is-open .u408-m > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(70ms + var(--i, 0) * 35ms);
+}
+
+.u408-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+
+.u408-hd b {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ux-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.u408-hd span {
+  font-size: 12px;
+  color: var(--ux-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.u408-it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ux-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.u408-it:hover,
+.u408-it:focus-visible {
+  background: var(--ux-surface-2);
+  outline: none;
+}
+
+.u408-it svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: var(--ux-ink-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u408-it.is-out {
+  color: var(--ux-danger);
+}
+
+.u408-it.is-out svg {
+  stroke: var(--ux-danger);
+}
+
+.u408-it.is-out:hover,
+.u408-it.is-out:focus-visible {
+  background: color-mix(in srgb, var(--ux-danger) 10%, transparent);
+}
+
+.u408-hr {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--ux-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u408,
+  .u408 *,
+  .u408 *::before,
+  .u408 *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
