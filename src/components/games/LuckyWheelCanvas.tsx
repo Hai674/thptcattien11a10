@@ -492,7 +492,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
                 : "bg-emerald-400"
             }`}
           />
-          <span ref={hudNumberRef} className="font-mono text-xs text-amber-400 font-bold shrink-0">
+          <span ref={hudNumberRef} className="font-sans text-xs text-amber-400 font-bold shrink-0">
             #{String(activeIdx + 1).padStart(2, "0")}
           </span>
           <span
@@ -506,7 +506,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
             {activeCandidate ? activeCandidate.fullName : "Sẵn sàng quay..."}
           </span>
         </div>
-        <span className="text-[10px] font-mono text-slate-300 shrink-0 font-medium">
+        <span className="text-[10px] font-sans text-slate-300 shrink-0 font-medium">
           {isSpinning ? "QUÉT..." : isWaitingSuspense ? "CHỐT!" : "11A10"}
         </span>
       </div>
@@ -560,7 +560,7 @@ export const LuckyWheel: React.FC<LuckyWheelProps> = ({
           }`}
         >
           <span>{isSpinning ? "ĐANG QUAY" : isWaitingSuspense ? "HỒI HỘP..." : "BẤM QUAY"}</span>
-          <span className="text-[8px] sm:text-[9px] font-mono font-normal opacity-80 mt-0.5">
+          <span className="text-[8px] sm:text-[9px] font-sans font-normal opacity-80 mt-0.5">
             {candidates.length} bạn
           </span>
         </button>

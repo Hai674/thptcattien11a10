@@ -159,10 +159,10 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-white">Lịch Buổi Sáng</h4>
-                  <p className="text-[10px] text-slate-400 font-mono">Tiết 1 - 5</p>
+                  <p className="text-[10px] text-slate-400 font-sans">Tiết 1 - 5</p>
                 </div>
               </div>
-              <span className="text-xs font-mono text-slate-300 font-medium">
+              <span className="text-xs font-sans text-slate-300 font-medium">
                 {stats.morning} tiết
               </span>
             </div>
@@ -197,10 +197,10 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-white">Lịch Buổi Chiều</h4>
-                  <p className="text-[10px] text-slate-400 font-mono">Tiết 1 - 4</p>
+                  <p className="text-[10px] text-slate-400 font-sans">Tiết 1 - 4</p>
                 </div>
               </div>
-              <span className="text-xs font-mono text-slate-300 font-medium">
+              <span className="text-xs font-sans text-slate-300 font-medium">
                 {stats.afternoon} tiết
               </span>
             </div>
@@ -229,7 +229,7 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
 
         {/* Nguồn tệp hiện tại & thống kê tổng */}
         {timetable.fileName && (
-          <div className="p-3 rounded-2xl bg-white/[0.02] border border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+          <div className="p-3 rounded-2xl bg-white/[0.02] border border-white/10 flex items-center justify-between gap-2 text-[11px] font-sans text-slate-400">
             <div className="flex items-center gap-2 truncate">
               <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span className="truncate text-slate-300">{timetable.fileName}</span>

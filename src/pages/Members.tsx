@@ -129,7 +129,7 @@ export const MembersPage: React.FC = () => {
       {/* Header Banner */}
       <Card className="rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-mono">
+            <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-sans">
               <GraduationCap className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
               <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
             </div>
@@ -254,7 +254,7 @@ export const MembersPage: React.FC = () => {
             <Card
               key={member.id}
               onClick={() => setSelectedMember(member)}
-              className="group p-5 rounded-3xl cursor-pointer hover:scale-[1.015] hover:border-red-500/40 dark:hover:border-amber-400/40 transition-all duration-300 flex flex-col justify-between space-y-4"
+              className="group p-4 rounded-3xl cursor-pointer hover:scale-[1.015] hover:border-red-500/40 dark:hover:border-amber-400/40 transition-all duration-300 flex flex-col justify-between space-y-2.5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -267,10 +267,10 @@ export const MembersPage: React.FC = () => {
                     <span className="truncate max-w-full">{getGivenName(member.fullName)}</span>
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-display font-bold text-sm text-stone-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors truncate">
+                    <h2 className="font-display font-bold text-sm text-stone-900 dark:text-white truncate">
                       {member.fullName}
                     </h2>
-                    <span className="inline-block mt-0.5 text-[11px] font-mono text-red-700 dark:text-amber-300">
+                    <span className="inline-block mt-0.5 text-[11px] font-sans text-red-700 dark:text-amber-300">
                       {member.role}
                     </span>
                   </div>
@@ -283,7 +283,7 @@ export const MembersPage: React.FC = () => {
                 </p>
               )}
 
-              <div className="pt-3 border-t border-stone-200/80 dark:border-white/5 flex items-center justify-between text-xs font-mono text-stone-500 dark:text-stone-400">
+              <div className="pt-3 border-t border-stone-200/80 dark:border-white/5 flex items-center justify-between text-xs font-sans text-stone-500 dark:text-stone-400">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-stone-400 dark:text-stone-500" />
                   <span>{member.birthDate}</span>
@@ -323,10 +323,10 @@ export const MembersPage: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-white">{selectedMember.fullName}</h3>
-                <span className="text-xs font-mono text-blue-300">
+                <span className="text-xs font-sans text-blue-300">
                   {selectedMember.role}
                 </span>
-                <p className="text-[11px] text-slate-400 mt-1 font-mono">
+                <p className="text-[11px] text-slate-400 mt-1 font-sans">
                   Ngày sinh: {selectedMember.birthDate}
                 </p>
               </div>
@@ -339,7 +339,7 @@ export const MembersPage: React.FC = () => {
             )}
 
             {selectedMember.phone && (
-              <div className="text-xs text-slate-300 font-mono">
+              <div className="text-xs text-slate-300 font-sans">
                 Số điện thoại: <strong className="text-white">{selectedMember.phone}</strong>
               </div>
             )}
@@ -362,7 +362,7 @@ export const MembersPage: React.FC = () => {
 
             <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
               <span>Lớp 11A10 • THPT Cát Tiên</span>
-              <span className="text-blue-400 font-mono">2026 - 2027</span>
+              <span className="text-blue-400 font-sans">2026 - 2027</span>
             </div>
           </Card>
         </div>

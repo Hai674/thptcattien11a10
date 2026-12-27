@@ -187,12 +187,12 @@ const WinnerModal: React.FC<WinnerModalProps> = ({ winner, onClose, onConfirmCal
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest font-mono inline-flex items-center gap-1">
+          <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest font-sans inline-flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5" />
             CHÚC MỪNG BẠN
           </span>
           <h3 className="text-xl sm:text-2xl font-black text-white pt-1">{winner.fullName}</h3>
-          <p className="text-xs text-cyan-300/90 font-mono">{winner.role || "Học sinh 11A10"}</p>
+          <p className="text-xs text-cyan-300/90 font-sans">{winner.role || "Học sinh 11A10"}</p>
         </div>
 
         <div className="flex gap-2.5 pt-1">
@@ -385,7 +385,7 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
         {/* Top Controls */}
         <div className="flex items-start justify-between gap-3">
           <div className="text-left">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-cyan-400">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-sans uppercase tracking-wider text-cyan-400">
               <Sparkles className="w-3 h-3" />
               <span>11A10 Futuristic Arcade • Mini Games</span>
             </div>
@@ -508,7 +508,7 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
 
         {/* Config Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/70 border border-white/5 text-[11px]">
-          <div className="text-slate-300 font-mono">
+          <div className="text-slate-300 font-sans">
             Sẵn sàng: <strong className="text-cyan-300">{availableCandidates.length}</strong> /{" "}
             {actualList.length} học sinh
           </div>
@@ -546,7 +546,7 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
         >
           {isProjectorMode && (
             <div className="w-full max-w-6xl flex items-center justify-between gap-2 mb-4 relative z-20">
-              <div className="text-xs sm:text-sm font-bold text-slate-200 font-mono">
+              <div className="text-xs sm:text-sm font-bold text-slate-200 font-sans">
                 {PICKER_GAMES.find((g) => g.id === activeTab)?.label} • {availableCandidates.length} học sinh
               </div>
               <div className="flex items-center gap-2">

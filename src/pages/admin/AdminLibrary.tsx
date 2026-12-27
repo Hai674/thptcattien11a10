@@ -171,7 +171,7 @@ export const AdminLibraryPage: React.FC = () => {
                     </td>
                     <td className="p-4 text-slate-300 font-medium">{it.subject || 'Chung'}</td>
                     <td className="p-4 text-slate-400">{it.uploadedBy}</td>
-                    <td className="p-4 text-slate-400 font-mono">{String(it.uploadedAt)}</td>
+                    <td className="p-4 text-slate-400 font-sans">{String(it.uploadedAt)}</td>
                     <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
                       <GlassButton
                         size="sm"

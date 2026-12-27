@@ -38,7 +38,7 @@ export const AdminDashboard: React.FC = () => {
             <img src="/logo-11a10.jpg" alt="Logo Lớp 11A10" className="w-full h-full object-cover" />
           </div>
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-amber-300 text-[11px] font-mono tracking-wider uppercase">
+            <div className="inline-flex items-center gap-2 text-amber-300 text-[11px] font-sans tracking-wider uppercase">
               <Shield className="w-3.5 h-3.5 text-amber-400" />
               <span>GẮN KẾT &amp; VƯƠN XA • TỰ HÀO 11A10</span>
             </div>
@@ -109,7 +109,7 @@ export const AdminDashboard: React.FC = () => {
               className="p-5 space-y-3"
             >
               <div className="flex items-center justify-between text-white/60">
-                <span className="text-xs font-mono">{stat.label}</span>
+                <span className="text-xs font-sans">{stat.label}</span>
                 <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white/80 backdrop-blur-md">
                   <Icon className="w-4 h-4" />
                 </div>
@@ -132,7 +132,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 className="font-semibold text-white text-sm flex items-center gap-2">
               <Users className="w-4 h-4 text-white/70" /> Thành viên tài khoản mới
-              <span className="text-[10px] font-mono text-emerald-300">
+              <span className="text-[10px] font-sans text-emerald-300">
                 {activeUsers.length}
               </span>
             </h3>
@@ -156,12 +156,12 @@ export const AdminDashboard: React.FC = () => {
                 >
                   <div>
                     <p className="font-medium text-white">{student.displayName || 'Học sinh'}</p>
-                    <p className="text-[11px] font-mono text-white/50">
+                    <p className="text-[11px] font-sans text-white/50">
                       {student.email} • {student.classId || '11A10'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-mono font-medium ${
+                    <span className={`text-[10px] font-sans font-medium ${
                       student.status === 'blocked'
                         ? 'text-red-300'
                         : student.role === 'admin'
@@ -223,7 +223,7 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-white/50">
+          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-sans text-white/50">
             <span>Trạng thái: <strong className="text-emerald-400 font-normal">Trực tuyến</strong></span>
             <span>THPT Cát Tiên</span>
           </div>

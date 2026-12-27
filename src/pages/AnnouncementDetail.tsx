@@ -53,7 +53,7 @@ export const AnnouncementDetailPage: React.FC = () => {
               <Calendar className="w-3.5 h-3.5 text-slate-500" />
               {new Date(announcement.createdAt).toLocaleDateString('vi-VN')}
             </span>
-            <span className="text-xs text-slate-500 flex items-center gap-1.5 font-mono ml-auto">
+            <span className="text-xs text-slate-500 flex items-center gap-1.5 font-sans ml-auto">
               <Eye className="w-3.5 h-3.5" /> {announcement.views + 1} lượt xem
             </span>
           </div>

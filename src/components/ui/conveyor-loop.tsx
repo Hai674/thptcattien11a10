@@ -39,7 +39,7 @@ function ConveyorLoop({
       <span
         role="status"
         className={cn(
-          "relative inline-flex h-[1em] w-[var(--loader-width)] items-center overflow-hidden font-mono text-xl leading-none text-current select-none",
+          "relative inline-flex h-[1em] w-[var(--loader-width)] items-center overflow-hidden font-sans text-xl leading-none text-current select-none",
           className,
         )}
         style={

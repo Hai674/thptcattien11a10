@@ -141,7 +141,7 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
         {/* Tiêu đề Modal & Nút mở toàn màn hình */}
         <div className="space-y-1 sm:space-y-1.5 pt-1">
           <div className="flex items-center justify-center gap-3 sm:gap-4">
-            <span className="inline-flex items-center gap-1.5 text-slate-400 text-[10px] sm:text-xs font-mono">
+            <span className="inline-flex items-center gap-1.5 text-slate-400 text-[10px] sm:text-xs font-sans">
               <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
               <span>Bốc Thăm & Gọi Tên 11A10</span>
             </span>
@@ -216,7 +216,7 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
               <button
                 type="button"
                 onClick={handleResetCalled}
-                className="text-[10px] text-amber-400 hover:text-amber-300 flex items-center gap-0.5 font-mono"
+                className="text-[10px] text-amber-400 hover:text-amber-300 flex items-center gap-0.5 font-sans"
               >
                 <RotateCcw className="w-2.5 h-2.5" /> Đặt lại
               </button>
@@ -323,7 +323,7 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
 
                 {/* Text Content */}
                 <div className="space-y-1 sm:space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-mono tracking-wider uppercase">
+                  <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-sans tracking-wider uppercase">
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                     <span>CHÚC MỪNG BẠN</span>
                   </div>
@@ -332,7 +332,7 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
                     {winner.fullName}
                   </h3>
 
-                  <div className="flex items-center justify-center gap-2 pt-0.5 text-xs font-mono">
+                  <div className="flex items-center justify-center gap-2 pt-0.5 text-xs font-sans">
                     <span className="text-blue-400 font-semibold">
                       {winner.role || 'Thành viên'}
                     </span>

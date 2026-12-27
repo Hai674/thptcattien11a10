@@ -67,7 +67,7 @@ export const Footer: React.FC = () => {
           <span className="w-5 h-5 rounded-full bg-stone-900 dark:bg-black flex items-center justify-center text-white group-hover:text-rose-400 transition-colors shrink-0">
             <TikTokIcon className="w-3 h-3" />
           </span>
-          <span className="text-xs font-mono font-semibold tracking-tight">
+          <span className="text-xs font-sans font-semibold tracking-tight">
             @11a10bomaylanhat
           </span>
           <span className="text-[11px] text-stone-400 group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors">

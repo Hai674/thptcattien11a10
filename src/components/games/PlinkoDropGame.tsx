@@ -733,7 +733,7 @@ export const PlinkoDropGame: React.FC<MiniGameProps> = ({
           aria-label="Vị trí thả bóng"
           className="flex-1 accent-cyan-400 cursor-pointer disabled:opacity-50"
         />
-        <span className="font-mono text-slate-400 w-10 text-right">
+        <span className="font-sans text-slate-400 w-10 text-right">
           {Math.round(dropSlotRatio * 100)}%
         </span>
       </div>

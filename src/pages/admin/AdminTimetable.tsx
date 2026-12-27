@@ -196,7 +196,7 @@ export const AdminTimetablePage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-black text-white tracking-tight">Quản Lý Thời Khóa Biểu</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-white/10 border border-white/20 text-white">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-sans font-bold bg-white/10 border border-white/20 text-white">
                 Lớp {targetClass}
               </span>
             </div>
@@ -251,7 +251,7 @@ export const AdminTimetablePage: React.FC = () => {
               type="text"
               value={targetClass}
               onChange={(e) => setTargetClass(e.target.value.trim().toUpperCase() || '11A10')}
-              className="w-20 px-2 py-0.5 rounded bg-black/40 border border-cyan-400/30 text-cyan-300 font-mono font-bold text-center focus:outline-none focus:border-cyan-400"
+              className="w-20 px-2 py-0.5 rounded bg-black/40 border border-cyan-400/30 text-cyan-300 font-sans font-bold text-center focus:outline-none focus:border-cyan-400"
               placeholder="11A10"
               title="Nhập tên lớp cần tìm trong file Excel toàn trường"
             />
@@ -325,7 +325,7 @@ export const AdminTimetablePage: React.FC = () => {
           </div>
 
           {/* Trạng thái hiện tại của TKB - Tinh gọn, thanh lịch, không nền màu đằng sau chữ */}
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-6 px-4 py-2 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-slate-300 font-mono">
+          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-6 px-4 py-2 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-slate-300 font-sans">
             <div className="flex items-center gap-2">
               <Sun className="w-3.5 h-3.5 text-slate-400" />
               <span>Sáng: <strong className="text-white font-semibold">{currentStats.morning}</strong> tiết</span>
@@ -378,7 +378,7 @@ export const AdminTimetablePage: React.FC = () => {
 
           {/* Nguồn tệp hiện tại - chỉ hiển thị khi có file và cho phép xóa/bỏ tệp bất kỳ lúc nào */}
           {timetable.fileName ? (
-            <div className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-400 font-mono max-w-xl mx-auto w-full">
+            <div className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-400 font-sans max-w-xl mx-auto w-full">
               <FileSpreadsheet className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span className="truncate">
                 Nguồn tệp: <span className="text-slate-200 font-medium">{timetable.fileName}</span>

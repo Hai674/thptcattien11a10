@@ -77,7 +77,7 @@ export const AdminLayout: React.FC = () => {
                 <span className="font-display font-black text-white text-xs sm:text-base tracking-wider truncate max-w-[140px] xs:max-w-none">
                   11A10 CONTROL
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-cyan-300 font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 shrink-0">
+                <span className="text-[9px] sm:text-[10px] text-cyan-300 font-sans font-bold px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 shrink-0">
                   ADMIN
                 </span>
               </div>
@@ -123,7 +123,7 @@ export const AdminLayout: React.FC = () => {
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <span className="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">
+              <span className="text-xs font-sans font-bold text-cyan-400 uppercase tracking-wider">
                 MENU QUẢN TRỊ
               </span>
               <button

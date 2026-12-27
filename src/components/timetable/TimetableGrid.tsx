@@ -145,7 +145,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
             <div className="flex items-center gap-2">
               {sessionIcon}
               <span>{sessionTitle}</span>
-              <span className="text-[10px] text-slate-500 font-mono font-normal">
+              <span className="text-[10px] text-slate-500 font-sans font-normal">
                 ({periodsList.length} tiết học)
               </span>
             </div>
@@ -232,7 +232,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                             {slot.subject}
                           </p>
                           {accent?.tag && (
-                            <span className="text-[9px] font-mono font-bold text-slate-400 shrink-0">
+                            <span className="text-[9px] font-sans font-bold text-slate-400 shrink-0">
                               {accent.tag}
                             </span>
                           )}
@@ -253,11 +253,11 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                       {isEditable ? (
                         <span className="text-slate-500 text-[11px] hover:text-cyan-300">+ Thêm</span>
                       ) : p.key.startsWith('c') ? (
-                        <span className="text-[10px] text-slate-500/80 font-mono tracking-wider">
+                        <span className="text-[10px] text-slate-500/80 font-sans tracking-wider">
                           Nghỉ chiều
                         </span>
                       ) : (
-                        <span className="text-slate-600 text-xs font-mono">—</span>
+                        <span className="text-slate-600 text-xs font-sans">—</span>
                       )}
                     </div>
                   )}
@@ -338,14 +338,14 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
         </div>
 
         {isEditable && (
-          <p className="text-[11px] text-blue-400 font-mono">
+          <p className="text-[11px] text-blue-400 font-sans">
             * Nhấp vào ô bất kỳ để chỉnh sửa nhanh môn học
           </p>
         )}
       </div>
 
       {/* Gợi ý vuốt ngang trên thiết bị di động */}
-      <div className="md:hidden flex items-center justify-between px-2 text-[10px] text-cyan-300 font-mono">
+      <div className="md:hidden flex items-center justify-between px-2 text-[10px] text-cyan-300 font-sans">
         <span>Thời khóa biểu chi tiết</span>
         <span>← Vuốt ngang để xem đủ tuần →</span>
       </div>
@@ -356,7 +356,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
           <table className="w-full text-left border-collapse min-w-[760px]">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.06] backdrop-blur-md">
-                <th className="p-3.5 text-xs font-bold uppercase text-slate-300 w-24 sm:w-28 text-center font-mono">
+                <th className="p-3.5 text-xs font-bold uppercase text-slate-300 w-24 sm:w-28 text-center font-sans">
                   Tiết
                 </th>
                 {days.map((d) => {
@@ -372,7 +372,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                     >
                       <div className="flex flex-col items-center justify-center gap-1">
                         {isCurrentDay && (
-                          <span className="text-[10px] font-mono font-bold text-cyan-400 tracking-wider uppercase">
+                          <span className="text-[10px] font-sans font-bold text-cyan-400 tracking-wider uppercase">
                             Hôm nay
                           </span>
                         )}

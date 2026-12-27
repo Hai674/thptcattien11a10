@@ -242,7 +242,7 @@ export function TreeNav({
               <span className="truncate flex-1">{item.label}</span>
 
               {item.badge && (
-                <span className="text-[10px] font-mono font-semibold text-slate-400 ml-auto">
+                <span className="text-[10px] font-sans font-semibold text-slate-400 ml-auto">
                   {item.badge}
                 </span>
               )}

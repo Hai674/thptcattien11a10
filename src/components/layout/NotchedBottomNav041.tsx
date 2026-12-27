@@ -62,6 +62,16 @@ export const NotchedBottomNav041: React.FC = () => {
       ),
     },
     {
+      to: '/thu-vien',
+      label: 'Thư viện',
+      icon: (
+        <svg viewBox="0 0 24 24">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" />
+          <path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8" />
+        </svg>
+      ),
+    },
+    {
       to: '/vong-quay',
       label: 'Game',
       icon: (
@@ -73,12 +83,11 @@ export const NotchedBottomNav041: React.FC = () => {
     },
   ];
 
-  const activeIndex = Math.max(
-    0,
-    tabs.findIndex((t) =>
-      t.to === '/' ? location.pathname === '/' : location.pathname.startsWith(t.to)
-    )
+  const matchedIndex = tabs.findIndex((tab) =>
+    tab.to === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.to)
   );
+  const activeIndex =
+    matchedIndex === -1 ? tabs.findIndex((tab) => tab.to === '/') : matchedIndex;
 
   const getTabCenter = useCallback((idx: number) => {
     const btn = tabRefs.current[idx];
@@ -194,6 +203,7 @@ export const NotchedBottomNav041: React.FC = () => {
                   }}
                   type="button"
                   role="tab"
+                  aria-label={tab.label || 'Trang chủ'}
                   aria-selected={isSelected}
                   tabIndex={isSelected ? 0 : -1}
                   className="u041-tab"

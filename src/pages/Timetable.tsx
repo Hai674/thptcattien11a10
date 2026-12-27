@@ -145,7 +145,7 @@ export const TimetablePage: React.FC = () => {
       {/* Page Header */}
       <Card className="rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
         <div className="space-y-2.5 max-w-xl">
-          <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-mono font-semibold">
+          <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-sans font-semibold">
             <Calendar className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
             <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
           </div>
@@ -195,10 +195,10 @@ export const TimetablePage: React.FC = () => {
 
           <GlassButton
             size="sm"
-            variant="destructive"
+            variant="secondary"
             onClick={handleClearAll}
             title="Làm trống toàn bộ để tự nhập"
-            contentClassName="p-2 text-white"
+            contentClassName="p-2 text-stone-700 dark:text-stone-200"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </GlassButton>
@@ -217,7 +217,7 @@ export const TimetablePage: React.FC = () => {
 
       {/* Thanh trạng thái tóm tắt siêu mỏng & tinh tế */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-mono text-slate-300">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-sans text-slate-300">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
             <span className="font-semibold text-white">Lớp 11A10</span>

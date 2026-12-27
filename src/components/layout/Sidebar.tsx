@@ -115,7 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {!isCollapsed && (
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-amber-400" />
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-stone-500 dark:text-stone-400 uppercase">
+                  <span className="text-[11px] font-sans font-bold tracking-wider text-stone-500 dark:text-stone-400 uppercase">
                     11A10 Portal
                   </span>
                 </div>
@@ -178,10 +178,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {isAdmin && (
                 <div className="pt-3 border-t border-stone-200/80 dark:border-white/[0.08] space-y-2">
                   <div className="px-3 flex items-center justify-between">
-                    <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                    <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                       Quản trị
                     </p>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-mono font-semibold">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-sans font-semibold">
                       BAN CÁN SỰ
                     </span>
                   </div>
@@ -260,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="font-display text-xs font-extrabold text-stone-900 dark:text-white block truncate">
                   Tập thể lớp 11A10
                 </span>
-                <span className="text-[10px] text-red-700 dark:text-amber-300 font-mono font-semibold block truncate">
+                <span className="text-[10px] text-red-700 dark:text-amber-300 font-sans font-semibold block truncate">
                   Gắn kết &amp; Vươn xa
                 </span>
               </div>

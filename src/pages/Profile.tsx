@@ -275,7 +275,7 @@ export const ProfilePage: React.FC = () => {
           {/* Header trên cùng: Trường lớp & Nút đổi ảnh bìa */}
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono font-medium text-blue-300">
+              <div className="flex items-center gap-2 text-xs font-sans font-medium text-blue-300">
                 <GraduationCap className="w-4 h-4 text-blue-400" />
                 <span>THPT CÁT TIÊN • LỚP 11A10</span>
               </div>
@@ -332,7 +332,7 @@ export const ProfilePage: React.FC = () => {
                     <span>{displayName}</span>
                     <ShieldCheck className="w-6 h-6 text-emerald-400 shrink-0 drop-shadow" />
                   </h2>
-                  <span className="text-xs font-mono font-medium text-blue-300">
+                  <span className="text-xs font-sans font-medium text-blue-300">
                     {user?.role === 'admin' || isAccountAdmin(user?.email) ? 'Ban Cán Sự (Admin)' : 'Thành viên 11A10'}
                   </span>
                 </div>
@@ -347,7 +347,7 @@ export const ProfilePage: React.FC = () => {
               "p-4 rounded-2xl max-w-2xl transition-all",
               bannerCustomUrl ? "bg-black/40 backdrop-blur-md border border-white/15 shadow-2xl" : "bg-white/[0.03] border border-white/10"
             )}>
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5 font-mono">
+              <div className="flex items-center gap-2 text-xs font-bold text-cyan-400 uppercase tracking-wider mb-1.5 font-sans">
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Ghi chú &amp; Châm ngôn cá nhân (Bio)</span>
               </div>
@@ -365,12 +365,12 @@ export const ProfilePage: React.FC = () => {
 
           {/* Footer dưới cùng: Email & Số điện thoại (chỉ hiển thị khi có thông tin) */}
           <div className="pt-4 mt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-200">
-            <div className="flex items-center gap-2 text-slate-300 font-mono">
+            <div className="flex items-center gap-2 text-slate-300 font-sans">
               <Mail className="w-3.5 h-3.5 text-cyan-400" />
               <span>{user?.email || 'Chưa liên kết email'}</span>
             </div>
             {phoneNumber && (
-              <div className="flex items-center gap-2 text-emerald-400 font-medium font-mono">
+              <div className="flex items-center gap-2 text-emerald-400 font-medium font-sans">
                 <Phone className="w-3.5 h-3.5" />
                 <span>{phoneNumber}</span>
               </div>
@@ -469,7 +469,7 @@ export const ProfilePage: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-semibold text-slate-200">Địa chỉ Email</Label>
-                  <span className="text-[10px] text-slate-400 font-mono">Định danh Google cố định</span>
+                  <span className="text-[10px] text-slate-400 font-sans">Định danh Google cố định</span>
                 </div>
                 <Input
                   value={user?.email || ''}

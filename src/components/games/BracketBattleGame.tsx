@@ -362,7 +362,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
             <div className="text-sm font-black text-white tracking-tight">
               Đấu Trường Loại Trực Tiếp 1v1
             </div>
-            <div className="text-[11px] font-mono text-cyan-300/80 flex items-center gap-1.5">
+            <div className="text-[11px] font-sans text-cyan-300/80 flex items-center gap-1.5">
               <Users className="w-3 h-3" />
               <span>{totalDrafted} võ sĩ • Loại trực tiếp đến Quán quân</span>
             </div>
@@ -420,7 +420,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
       >
         {champion ? (
           <div className="flex flex-col items-center justify-center gap-2 py-1 text-center animate-in zoom-in-95 duration-300">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-sans font-bold uppercase tracking-wider">
               <Crown className="w-3.5 h-3.5" />
               <span>Quán quân Đấu Trường</span>
             </div>
@@ -430,7 +430,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
           </div>
         ) : activeMatch && activeMatch.p2 ? (
           <div className="space-y-3">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-amber-300 font-bold text-center">
+            <div className="text-[11px] font-sans uppercase tracking-widest text-amber-300 font-bold text-center">
               {getRoundLabel(activeMatch.roundIdx, expectedRounds)} • Trận{' '}
               {activeMatch.matchIdx + 1}
             </div>
@@ -448,7 +448,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
                   {activeMatch.p1.fullName}
                 </div>
                 {activeMatch.status === 'done' && (
-                  <div className="text-[10px] font-mono text-emerald-300 mt-0.5">
+                  <div className="text-[10px] font-sans text-emerald-300 mt-0.5">
                     {activeMatch.power1} pts
                   </div>
                 )}
@@ -477,7 +477,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
                   {activeMatch.p2.fullName}
                 </div>
                 {activeMatch.status === 'done' && (
-                  <div className="text-[10px] font-mono text-emerald-300 mt-0.5">
+                  <div className="text-[10px] font-sans text-emerald-300 mt-0.5">
                     {activeMatch.power2} pts
                   </div>
                 )}
@@ -520,7 +520,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
                 key={`round-${rIdx}`}
                 className="flex flex-col gap-2 min-w-[168px] sm:min-w-[186px]"
               >
-                <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-center py-1 px-2 rounded-lg bg-white/5 border border-white/10 text-cyan-300">
+                <div className="text-[10px] font-sans font-bold uppercase tracking-wider text-center py-1 px-2 rounded-lg bg-white/5 border border-white/10 text-cyan-300">
                   {getRoundLabel(rIdx, expectedRounds)}
                 </div>
 
@@ -569,7 +569,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
                             {p2Won && <Trophy className="w-3 h-3 text-amber-400 shrink-0" />}
                           </div>
                         ) : (
-                          <div className="px-2 py-1 rounded-lg text-[10px] font-mono text-amber-300/80 bg-amber-500/10 text-center">
+                          <div className="px-2 py-1 rounded-lg text-[10px] font-sans text-amber-300/80 bg-amber-500/10 text-center">
                             Đặc cách (BYE)
                           </div>
                         )}

@@ -354,7 +354,7 @@ export const DiceRollArenaGame: React.FC<MiniGameProps> = ({
             <div className="text-sm font-black text-white tracking-tight">
               Đổ Xí Ngầu Tốc Độ Cyber
             </div>
-            <div className="text-[11px] font-mono text-cyan-300/80 flex items-center gap-1.5">
+            <div className="text-[11px] font-sans text-cyan-300/80 flex items-center gap-1.5">
               <Users className="w-3 h-3" />
               <span>
                 {contenders.length} tay đổ • 2 xúc xắc neon • Tự phân thắng bại khi hòa
@@ -365,7 +365,7 @@ export const DiceRollArenaGame: React.FC<MiniGameProps> = ({
 
         <div className="flex items-center gap-2">
           {roundNo > 1 && (
-            <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-mono font-bold inline-flex items-center gap-1 animate-pulse">
+            <span className="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-sans font-bold inline-flex items-center gap-1 animate-pulse">
               <Flame className="w-3 h-3" />
               Hiệp phụ #{roundNo - 1}
             </span>
@@ -448,7 +448,7 @@ export const DiceRollArenaGame: React.FC<MiniGameProps> = ({
               </div>
 
               <div
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-black ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-sans font-black ${
                   isWinner
                     ? 'bg-amber-400/25 text-amber-200 border border-amber-400/50'
                     : isTied
@@ -466,7 +466,7 @@ export const DiceRollArenaGame: React.FC<MiniGameProps> = ({
       {/* Action Bar */}
       <div className="flex flex-col items-center gap-2 pt-1">
         {phase === 'tiebreaker' && (
-          <div className="text-xs font-mono font-bold text-rose-300 flex items-center gap-1.5 animate-pulse">
+          <div className="text-xs font-sans font-bold text-rose-300 flex items-center gap-1.5 animate-pulse">
             <Zap className="w-3.5 h-3.5" />
             <span>Hòa điểm cao nhất! Đang tự động đổ hiệp phụ...</span>
           </div>

@@ -370,7 +370,7 @@ export const BombPassGame: React.FC<MiniGameProps> = ({
         </div>
 
         <div className="relative z-10 text-right shrink-0">
-          <div className="font-mono text-2xl sm:text-3xl font-black tabular-nums text-white">
+          <div className="font-sans text-2xl sm:text-3xl font-black tabular-nums text-white">
             {phase === 'active'
               ? `${timeLeftSec.toFixed(1)}s`
               : phase === 'exploded'

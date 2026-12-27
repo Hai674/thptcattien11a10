@@ -1042,7 +1042,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
               : "UFO đang gọi tên..."}
           </span>
           {phase === "idle" && (
-            <kbd className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-mono">SPACE</kbd>
+            <kbd className="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-sans">SPACE</kbd>
           )}
         </button>
 

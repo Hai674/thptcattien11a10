@@ -88,8 +88,8 @@ const GAME_CATALOG: GameMeta[] = [
     category: 'luck',
     categoryLabel: 'May rủi',
     icon: Disc3,
-    accent: 'from-cyan-400 to-blue-600',
-    glow: 'shadow-[0_0_24px_rgba(34,211,238,0.28)] border-cyan-400/70',
+    accent: 'from-[#9A3412] to-[#C2410C]',
+    glow: 'shadow-[0_0_24px_rgba(194,65,12,0.28)] border-orange-400/70',
     supportsSpace: true,
   },
   {
@@ -527,10 +527,10 @@ export const RandomGamePage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300 pb-20">
       {/* ================= HEADER BANNER ================= */}
       <Card className="rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-72 h-72 bg-orange-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="space-y-2 max-w-2xl relative z-10">
-          <div className="inline-flex items-center gap-2 text-cyan-300 text-xs font-mono">
-            <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="inline-flex items-center gap-2 text-amber-700 dark:text-amber-300 text-xs font-sans font-semibold">
+            <GraduationCap className="w-3.5 h-3.5 text-[#C2410C] dark:text-amber-400" />
             <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
             <span className="text-[10px] font-bold">
               12 MINI GAMES
@@ -542,11 +542,11 @@ export const RandomGamePage: React.FC = () => {
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Sĩ số hiện tại:{' '}
-            <strong className="text-cyan-400 font-semibold">
+            <strong className="text-[#C2410C] dark:text-amber-300 font-semibold">
               {allStudents.length} học sinh
             </strong>
             {isCustomList && (
-              <span className="ml-2 text-amber-300 text-[10px] font-mono">
+              <span className="ml-2 text-amber-300 text-[10px] font-sans">
                 Tùy chỉnh
               </span>
             )}{' '}
@@ -632,14 +632,14 @@ export const RandomGamePage: React.FC = () => {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-gradient-to-r from-cyan-500/30 to-indigo-500/30 text-white border border-cyan-400/40 shadow'
+                      ? 'bg-gradient-to-r from-[#9A3412] to-[#C2410C] text-white border border-orange-300/40 shadow'
                       : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[10px] font-mono ${
-                      isActive ? 'text-cyan-200' : 'text-slate-500'
+                    className={`text-[10px] font-sans ${
+                      isActive ? 'text-orange-100' : 'text-slate-500'
                     }`}
                   >
                     {count}
@@ -654,7 +654,7 @@ export const RandomGamePage: React.FC = () => {
             <button
               type="button"
               onClick={handleSurpriseMe}
-              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-600 hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-lg shadow-indigo-500/25 transition-all active:scale-95 cursor-pointer"
+              className="px-4 py-2 rounded-2xl bg-gradient-to-r from-[#9A3412] to-[#C2410C] hover:from-[#7C2D12] hover:to-[#9A3412] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-lg shadow-orange-900/25 transition-all active:scale-95 cursor-pointer"
             >
               <Shuffle className="w-3.5 h-3.5" />
               <span>Chọn Game Ngẫu Nhiên</span>
@@ -666,7 +666,7 @@ export const RandomGamePage: React.FC = () => {
                   type="checkbox"
                   checked={excludeCalled}
                   onChange={(e) => setExcludeCalled(e.target.checked)}
-                  className="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0"
+                  className="rounded border-stone-300 bg-white accent-[#C2410C] focus:ring-0"
                 />
                 <span>Loại người đã gọi ({calledIds.length})</span>
               </label>
@@ -675,7 +675,7 @@ export const RandomGamePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleResetCalled}
-                  className="text-[11px] text-amber-400 hover:text-amber-300 flex items-center gap-1 font-mono cursor-pointer"
+                  className="text-[11px] text-amber-400 hover:text-amber-300 flex items-center gap-1 font-sans cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" /> Đặt lại
                 </button>
@@ -710,7 +710,7 @@ export const RandomGamePage: React.FC = () => {
                     <Icon className="w-4.5 h-4.5 text-white" />
                   </div>
                   <span
-                    className={`text-[9px] font-mono uppercase tracking-wider ${
+                    className={`text-[9px] font-sans uppercase tracking-wider ${
                       isActive ? 'text-stone-300' : 'text-slate-400'
                     }`}
                   >
@@ -756,7 +756,7 @@ export const RandomGamePage: React.FC = () => {
 
           {/* Stage Top HUD */}
           <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-4 relative z-20">
-            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono text-stone-300">
+            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-sans text-stone-300">
               <Users className="w-3.5 h-3.5 text-cyan-400" />
               <span>
                 Sẵn sàng:{' '}
@@ -771,7 +771,7 @@ export const RandomGamePage: React.FC = () => {
                 <span>{currentGame.label}</span>
               </div>
               {currentGame.supportsSpace && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono text-stone-300">
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-sans text-stone-300">
                   <Keyboard className="w-3 h-3" />
                   Space
                 </span>
@@ -948,7 +948,7 @@ export const RandomGamePage: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-mono tracking-wider uppercase">
+                  <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-sans tracking-wider uppercase">
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                     <span>CHÚC MỪNG BẠN</span>
                   </div>
@@ -957,8 +957,8 @@ export const RandomGamePage: React.FC = () => {
                     {winner.fullName}
                   </h2>
 
-                  <div className="flex items-center justify-center gap-2 pt-0.5 text-xs font-mono">
-                    <span className="text-cyan-400 font-semibold">
+                  <div className="flex items-center justify-center gap-2 pt-0.5 text-xs font-sans">
+                    <span className="text-[#C2410C] dark:text-amber-300 font-semibold">
                       {winner.role || 'Học sinh'}
                     </span>
                     <span className="text-slate-500">•</span>
@@ -1003,7 +1003,7 @@ export const RandomGamePage: React.FC = () => {
                   <History className="w-4 h-4 text-cyan-400" />
                   <h3 className="font-bold text-sm text-white">Lịch sử lượt gọi</h3>
                 </div>
-                <span className="text-xs font-mono text-cyan-400">{history.length} lượt</span>
+                <span className="text-xs font-sans text-cyan-400">{history.length} lượt</span>
               </div>
 
               {history.length === 0 ? (
@@ -1025,7 +1025,7 @@ export const RandomGamePage: React.FC = () => {
                           {h.gameLabel}
                         </div>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                      <span className="text-[10px] font-sans text-slate-400 shrink-0">
                         {h.time}
                       </span>
                     </div>
@@ -1042,7 +1042,7 @@ export const RandomGamePage: React.FC = () => {
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                   <h3 className="font-bold text-sm text-white">Đã gọi trong tiết</h3>
                 </div>
-                <span className="text-xs font-mono text-emerald-400 font-bold">
+                <span className="text-xs font-sans text-emerald-400 font-bold">
                   {calledIds.length} bạn
                 </span>
               </div>
@@ -1059,7 +1059,7 @@ export const RandomGamePage: React.FC = () => {
                     return (
                       <div
                         key={id}
-                        className="py-1.5 px-2.5 rounded-lg bg-emerald-950/30 border border-emerald-500/20 text-xs text-emerald-300 flex items-center justify-between gap-2"
+                        className="py-1.5 px-2.5 rounded-lg bg-[#ECFDF5] border border-emerald-200 text-xs text-[#047857] flex items-center justify-between gap-2"
                       >
                         <span className="font-medium truncate">{student.fullName}</span>
                         <button

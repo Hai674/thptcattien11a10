@@ -136,7 +136,7 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
       <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-purple-500/15 dark:bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
 
       {/* Tiêu đề máy xèng */}
-      <div className="flex items-center justify-center gap-2 text-[10px] sm:text-xs font-mono text-indigo-600 dark:text-cyan-400 font-bold uppercase tracking-widest">
+      <div className="flex items-center justify-center gap-2 text-[10px] sm:text-xs font-sans text-indigo-600 dark:text-cyan-400 font-bold uppercase tracking-widest">
         <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 dark:text-amber-400 animate-pulse" />
         <span>11A10 CYBER LOTTO ROLLER</span>
       </div>
@@ -152,7 +152,7 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
         {/* Số thứ tự lớn */}
         <div className="flex items-center justify-center">
           <div
-            className={`font-mono font-black text-4xl sm:text-6xl tracking-wider transition-all duration-75 ${
+            className={`font-sans font-black text-4xl sm:text-6xl tracking-wider transition-all duration-75 ${
               isSpinning && !isWaitingSuspense
                 ? 'text-cyan-400 scale-105 blur-[0.5px]'
                 : 'text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]'
@@ -176,7 +176,7 @@ export const CyberSlotRoller: React.FC<CyberSlotRollerProps> = ({
         </div>
 
         {/* Thông tin vai trò / tổ */}
-        <div className="text-[10px] sm:text-xs font-mono text-slate-400">
+        <div className="text-[10px] sm:text-xs font-sans text-slate-400">
           {slotRole}
         </div>
 

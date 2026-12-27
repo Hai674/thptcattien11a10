@@ -378,7 +378,7 @@ export const LibraryPage: React.FC = () => {
       {/* Header Banner Thư viện */}
       <Card className="p-6 sm:p-8 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-mono mb-2">
+          <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-sans mb-2">
             <Camera className="w-3.5 h-3.5 text-blue-400" />
             <span>Kỷ Yếu Kỹ Thuật Số • 11A10</span>
           </div>
@@ -575,7 +575,7 @@ export const LibraryPage: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="font-bold text-sm text-white">{post.authorName}</h4>
-                      <span className="text-[10px] font-mono text-blue-300">
+                      <span className="text-[10px] font-sans text-blue-300">
                         {post.role}
                       </span>
                     </div>
@@ -604,7 +604,7 @@ export const LibraryPage: React.FC = () => {
               {renderFacebookPhotoGrid(post.images)}
 
               {/* Thống kê lượt thích & bình luận */}
-              <div className="px-5 py-2.5 flex items-center justify-between text-xs text-slate-400 border-b border-white/5 font-mono">
+              <div className="px-5 py-2.5 flex items-center justify-between text-xs text-slate-400 border-b border-white/5 font-sans">
                 <span className="flex items-center gap-1.5">
                   <span className="w-5 h-5 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400">
                     <Heart className="w-3 h-3 fill-rose-500 text-rose-500" />
@@ -673,7 +673,7 @@ export const LibraryPage: React.FC = () => {
                           <div className="flex-1 bg-white/[0.04] border border-white/5 rounded-2xl px-3.5 py-2">
                             <div className="flex items-center justify-between gap-2 mb-0.5">
                               <span className="font-semibold text-white">{comment.author}</span>
-                              <span className="text-[10px] text-slate-500 font-mono">{comment.createdAt}</span>
+                              <span className="text-[10px] text-slate-500 font-sans">{comment.createdAt}</span>
                             </div>
                             <p className="text-slate-300 leading-relaxed">{comment.content}</p>
                           </div>
@@ -779,7 +779,7 @@ export const LibraryPage: React.FC = () => {
           )}
 
           {/* Chỉ số ảnh (1/4) */}
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white font-mono text-xs">
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white font-sans text-xs">
             {activeLightbox.currentIndex + 1} / {activeLightbox.images.length}
           </div>
         </div>

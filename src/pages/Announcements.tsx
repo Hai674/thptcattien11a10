@@ -119,7 +119,7 @@ export const AnnouncementsPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <span className="text-xs text-stone-500 flex items-center gap-1 font-mono">
+                    <span className="text-xs text-stone-500 flex items-center gap-1 font-sans">
                       <Eye className="w-3.5 h-3.5" /> {item.views} lượt xem
                     </span>
                   </div>

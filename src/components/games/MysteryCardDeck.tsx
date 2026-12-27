@@ -189,11 +189,11 @@ export const MysteryCardDeck: React.FC<MysteryCardDeckProps> = ({
                     className="absolute inset-0 w-full h-full rounded-lg sm:rounded-xl bg-gradient-to-b from-indigo-900/95 via-slate-900 to-purple-950/95 border border-indigo-400/30 hover:border-amber-400/70 flex flex-col items-center justify-between p-1.5 sm:p-2 text-center shadow-indigo-500/20 group"
                     style={{ backfaceVisibility: 'hidden' }}
                   >
-                    <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-amber-300 font-mono font-bold text-[9px] sm:text-[10px]">
+                    <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-amber-300 font-sans font-bold text-[9px] sm:text-[10px]">
                       {card.cardNo}
                     </div>
                     <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-300/85 group-hover:text-amber-400 group-hover:scale-110 transition-transform" />
-                    <span className="text-[9px] text-slate-400 font-mono tracking-tighter">11A10</span>
+                    <span className="text-[9px] text-slate-400 font-sans tracking-tighter">11A10</span>
                   </div>
 
                   {/* Mặt ngửa khi lật (Faceup) */}
@@ -208,7 +208,7 @@ export const MysteryCardDeck: React.FC<MysteryCardDeckProps> = ({
                     <span className="text-[10px] sm:text-[11px] font-bold text-white line-clamp-2 leading-tight">
                       {card.fullName}
                     </span>
-                    <span className="text-[8px] sm:text-[9px] text-amber-300 font-mono">
+                    <span className="text-[8px] sm:text-[9px] text-amber-300 font-sans">
                       #{card.cardNo} • 11A10
                     </span>
                   </div>

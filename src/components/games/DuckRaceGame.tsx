@@ -510,7 +510,7 @@ export const DuckRaceGame: React.FC<DuckRaceGameProps> = ({
         </div>
 
         {raceState === "racing" && topLeader && (
-          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+          <div className="flex items-center gap-2 font-sans text-[11px] text-slate-700 dark:text-slate-300">
             <span className="text-amber-600 dark:text-amber-400 font-bold">TOP 1:</span>
             <span className="text-sky-700 dark:text-amber-300 font-bold animate-pulse">
               {topLeader.fullName}
@@ -537,7 +537,7 @@ export const DuckRaceGame: React.FC<DuckRaceGameProps> = ({
         {raceState === "countdown" && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/55 backdrop-blur-sm animate-in fade-in">
             <div className="text-center space-y-2">
-              <span className="block text-6xl sm:text-8xl font-black font-mono text-amber-400 drop-shadow-[0_0_30px_rgba(245,158,11,0.9)] animate-pulse">
+              <span className="block text-6xl sm:text-8xl font-black font-sans text-amber-400 drop-shadow-[0_0_30px_rgba(245,158,11,0.9)] animate-pulse">
                 {countdown > 0 ? countdown : "GO!"}
               </span>
               <p className="text-sm font-bold text-white tracking-widest uppercase">
