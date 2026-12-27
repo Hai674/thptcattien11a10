@@ -15,6 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-three': ['three'],
           'vendor-motion': ['framer-motion', 'lucide-react'],
           'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           'vendor-xlsx': ['xlsx'],

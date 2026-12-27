@@ -9,6 +9,7 @@ import {
 import { ClassHeroShowcase } from '@/components/common/ClassHeroShowcase';
 import { HoloTiltCard } from '@/components/common/HoloTiltCard';
 import { GlassButton } from '@/components/ui/glass-button';
+import { GLSLHills } from '@/components/ui/glsl-hills';
 import {
   Calendar,
   ArrowRight,
@@ -82,6 +83,10 @@ export const Home: React.FC = () => {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Hero Card (Col 7) */}
         <div className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 lg:p-9 relative overflow-hidden flex flex-col justify-between gap-7">
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <GLSLHills width="100%" height="100%" />
+          </div>
+
           {/* Subtle Warm Crimson & Gold Aura */}
           <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-red-500/[0.10] dark:bg-red-600/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-amber-400/[0.12] dark:bg-amber-500/15 blur-3xl" />
