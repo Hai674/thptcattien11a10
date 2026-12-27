@@ -1,13 +1,11 @@
 // Lucian UX/UI Prompt #041 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#041
 import React, { useEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { loadAnnouncementsFromStorage } from '@/services/announcementService';
 import './NotchedBottomNav041.css';
 
 interface NavTabItem {
   to: string;
   label: string;
-  badge?: number;
   icon: React.ReactNode;
 }
 
@@ -22,13 +20,10 @@ export const NotchedBottomNav041: React.FC = () => {
   const targetRef = useRef(0);
   const rafRef = useRef(0);
 
-  const announcementCount = loadAnnouncementsFromStorage().length;
-
   const tabs: NavTabItem[] = [
     {
       to: '/thong-bao',
       label: 'Thông báo',
-      badge: announcementCount > 0 ? Math.min(99, announcementCount) : undefined,
       icon: (
         <svg viewBox="0 0 24 24">
           <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
@@ -208,11 +203,6 @@ export const NotchedBottomNav041: React.FC = () => {
                   <span className="u041-ic" aria-hidden="true">
                     {tab.icon}
                   </span>
-                  {tab.badge !== undefined && (
-                    <em className="u041-bd" aria-label={`${tab.badge} thông báo lớp`}>
-                      {tab.badge}
-                    </em>
-                  )}
                   <span className="u041-lab">{tab.label}</span>
                 </button>
               </li>

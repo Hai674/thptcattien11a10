@@ -192,31 +192,6 @@ html.dark .u041-bub {
   transform: none;
 }
 
-.u041-bd {
-  position: absolute;
-  left: calc(50% + 6px);
-  top: 13px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 5px;
-  border-radius: 9px;
-  background: #ff5a6e;
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 17px;
-  font-style: normal;
-  box-shadow: 0 0 0 2.5px var(--ux-surface);
-  transition:
-    transform 0.45s var(--ux-spring),
-    opacity 0.3s;
-}
-
-.u041-tab[aria-selected="true"] .u041-bd {
-  transform: scale(0);
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .u041,
   .u041 *,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
+import './Home.css';
 import { loadMembersFromStorage, fetchMembersFromSupabase } from '@/services/memberService';
 import {
   loadAnnouncementsFromStorage,
@@ -31,7 +32,7 @@ import {
   Hand,
   Ticket,
 } from 'lucide-react';
-import { getGivenName, getAvatarGradient } from '@/utils/nameUtils';
+import { getGivenName } from '@/utils/nameUtils';
 import { cn } from '@/utils/cn';
 import { Announcement } from '@/types';
 
@@ -76,7 +77,7 @@ export const Home: React.FC = () => {
   const latestAnnouncements = announcements.slice(0, 3);
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="home-page space-y-6 pb-8">
       {/* ================= ROW 1: VIP VARSITY HERO + LIVE RADAR ================= */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Hero Card (Col 7) */}
@@ -160,15 +161,6 @@ export const Home: React.FC = () => {
                 </GlassButton>
               </Link>
 
-              <GlassButton
-                size="default"
-                variant="outline"
-                onClick={() => context?.openLottery?.()}
-                contentClassName="flex items-center gap-2 text-sm font-semibold"
-              >
-                <Dices className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span>Bốc thăm nhanh</span>
-              </GlassButton>
             </div>
           </div>
 
@@ -214,15 +206,14 @@ export const Home: React.FC = () => {
 
       {/* ================= ROW 2: OBSIDIAN & GOLD VIP ARENA STAGE ================= */}
       <section
-        data-keep-white="true"
-        className="relative rounded-3xl overflow-hidden border border-amber-500/30 dark:border-amber-400/25 shadow-[0_22px_54px_-18px_rgba(120,53,15,0.35)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)]"
+        className="home-arena-stage relative rounded-3xl overflow-hidden border border-amber-500/30 dark:border-amber-400/25 shadow-[0_22px_54px_-18px_rgba(120,53,15,0.35)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)]"
       >
         {/* Obsidian Velvet + Crimson Ember backdrop */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#0F0D12] via-[#1C1116] to-[#1A130D]" />
         <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-amber-500/20 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-red-600/25 blur-3xl pointer-events-none" />
         <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
+          className="home-arena-grid absolute inset-0 opacity-20 pointer-events-none"
           style={{
             backgroundImage:
               'linear-gradient(rgba(245,158,11,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.18) 1px, transparent 1px)',
@@ -455,9 +446,8 @@ export const Home: React.FC = () => {
                   <div className="relative inline-block mx-auto">
                     <div
                       className={cn(
-                        'w-16 h-16 rounded-2xl bg-gradient-to-tr text-white font-black text-lg flex items-center justify-center shadow-md select-none px-1 tracking-tight ring-4 ring-white/80 dark:ring-white/10',
-                        getAvatarGradient(member.fullName)
-                      )}
+                          'w-16 h-16 rounded-2xl text-stone-900 dark:text-white font-black text-lg flex items-center justify-center select-none px-1 tracking-tight ring-4 ring-white/80 dark:ring-white/10'
+                        )}
                     >
                       <span className="truncate max-w-full text-white">{getGivenName(member.fullName)}</span>
                     </div>
