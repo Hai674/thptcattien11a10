@@ -13,7 +13,6 @@ import {
   Upload,
   Download,
   GraduationCap,
-  Sparkles,
   Award,
   ChevronRight,
   UserCheck,

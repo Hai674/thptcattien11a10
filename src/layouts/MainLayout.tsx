@@ -5,7 +5,7 @@ import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
 import { NotchedBottomNav041 } from '@/components/layout/NotchedBottomNav041';
-import { BackgroundParticles } from '@/components/common/BackgroundParticles';
+import { ClassChatWidget } from '@/components/common/ClassChatWidget';
 import { ClassLotteryModal } from '@/components/common/ClassLotteryModal';
 import { cn } from '@/utils/cn';
 
@@ -70,8 +70,6 @@ export const MainLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col text-stone-900 dark:text-stone-100 relative font-sans selection:bg-red-500/20 selection:text-red-800 dark:selection:text-amber-200 transition-colors duration-200">
-      <BackgroundParticles />
-
       <ClassLotteryModal
         isOpen={isLotteryOpen}
         onClose={() => setIsLotteryOpen(false)}
@@ -121,6 +119,8 @@ export const MainLayout: React.FC = () => {
           <Footer />
         </div>
       </div>
+
+      <ClassChatWidget />
 
       {/* Floating Notched Mobile Bottom Nav (#041) */}
       <NotchedBottomNav041 />

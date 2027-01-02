@@ -26,23 +26,23 @@ const SUBJECT_ACCENTS: Record<string, { dot: string; borderLeft: string; tag?: s
   'Hóa': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80' },
   'Sinh Học': { dot: 'bg-teal-400', borderLeft: 'border-l-2 border-l-teal-400/80' },
   'Sinh': { dot: 'bg-teal-400', borderLeft: 'border-l-2 border-l-teal-400/80' },
-  'Tin Học': { dot: 'bg-cyan-400', borderLeft: 'border-l-2 border-l-cyan-400/80' },
-  'Tin': { dot: 'bg-cyan-400', borderLeft: 'border-l-2 border-l-cyan-400/80' },
-  'Công Nghệ': { dot: 'bg-cyan-400', borderLeft: 'border-l-2 border-l-cyan-400/80' },
-  'CĐ Công nghệ': { dot: 'bg-cyan-400', borderLeft: 'border-l-2 border-l-cyan-400/80', tag: 'CĐ' },
-  'Công nghệ Nông nghiệp': { dot: 'bg-cyan-400', borderLeft: 'border-l-2 border-l-cyan-400/80' },
+  'Tin Học': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
+  'Tin': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
+  'Công Nghệ': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
+  'CĐ Công nghệ': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80', tag: 'CĐ' },
+  'Công nghệ Nông nghiệp': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
 
   // Xã hội & Ngôn ngữ
-  'Ngữ Văn': { dot: 'bg-indigo-400', borderLeft: 'border-l-2 border-l-indigo-400/80' },
-  'Tiếng Anh': { dot: 'bg-violet-400', borderLeft: 'border-l-2 border-l-violet-400/80' },
-  'Lịch Sử': { dot: 'bg-indigo-400', borderLeft: 'border-l-2 border-l-indigo-400/80' },
-  'Sử': { dot: 'bg-indigo-400', borderLeft: 'border-l-2 border-l-indigo-400/80' },
-  'Địa Lý': { dot: 'bg-indigo-400', borderLeft: 'border-l-2 border-l-indigo-400/80' },
-  'Địa': { dot: 'bg-indigo-400', borderLeft: 'border-l-2 border-l-indigo-400/80' },
-  'KTPL': { dot: 'bg-purple-400', borderLeft: 'border-l-2 border-l-purple-400/80' },
-  'CĐ KTPL': { dot: 'bg-purple-400', borderLeft: 'border-l-2 border-l-purple-400/80', tag: 'CĐ' },
-  'GDCD': { dot: 'bg-purple-400', borderLeft: 'border-l-2 border-l-purple-400/80' },
-  'GDĐP': { dot: 'bg-indigo-400', borderLeft: 'border-l-2 border-l-indigo-400/80' },
+  'Ngữ Văn': { dot: 'bg-rose-500', borderLeft: 'border-l-2 border-l-rose-500/80' },
+  'Tiếng Anh': { dot: 'bg-emerald-500', borderLeft: 'border-l-2 border-l-emerald-500/80' },
+  'Lịch Sử': { dot: 'bg-orange-500', borderLeft: 'border-l-2 border-l-orange-500/80' },
+  'Sử': { dot: 'bg-orange-500', borderLeft: 'border-l-2 border-l-orange-500/80' },
+  'Địa Lý': { dot: 'bg-amber-500', borderLeft: 'border-l-2 border-l-amber-500/80' },
+  'Địa': { dot: 'bg-amber-500', borderLeft: 'border-l-2 border-l-amber-500/80' },
+  'KTPL': { dot: 'bg-orange-400', borderLeft: 'border-l-2 border-l-orange-400/80' },
+  'CĐ KTPL': { dot: 'bg-orange-400', borderLeft: 'border-l-2 border-l-orange-400/80', tag: 'CĐ' },
+  'GDCD': { dot: 'bg-lime-500', borderLeft: 'border-l-2 border-l-lime-500/80' },
+  'GDĐP': { dot: 'bg-amber-500', borderLeft: 'border-l-2 border-l-amber-500/80' },
 
   // Thể chất & Kỹ năng
   'Thể Dục': { dot: 'bg-amber-400', borderLeft: 'border-l-2 border-l-amber-400/80' },
@@ -176,7 +176,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                   key={d.key}
                   onClick={() => !isEditing && isEditable && startEdit(d.key, p.key, slot)}
                   className={`p-2.5 border-l border-white/5 align-top transition-all ${
-                    isCurrentDay ? 'bg-cyan-500/[0.04]' : ''
+                    isCurrentDay ? 'bg-amber-500/[0.06]' : ''
                   } ${isEditable ? 'cursor-pointer hover:bg-white/[0.04]' : ''}`}
                 >
                   {isEditing ? (
@@ -251,7 +251,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                   ) : (
                     <div className="h-full min-h-[58px] rounded-xl border border-white/[0.04] bg-white/[0.01] flex items-center justify-center transition-colors">
                       {isEditable ? (
-                        <span className="text-slate-500 text-[11px] hover:text-cyan-300">+ Thêm</span>
+                        <span className="text-stone-400 text-[11px] hover:text-amber-400">+ Thêm</span>
                       ) : p.key.startsWith('c') ? (
                         <span className="text-[10px] text-slate-500/80 font-sans tracking-wider">
                           Nghỉ chiều
@@ -338,25 +338,23 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
         </div>
 
         {isEditable && (
-          <p className="text-[11px] text-blue-400 font-sans">
+          <p className="text-[11px] text-amber-500 font-sans">
             * Nhấp vào ô bất kỳ để chỉnh sửa nhanh môn học
           </p>
         )}
       </div>
 
-      {/* Gợi ý vuốt ngang trên thiết bị di động */}
-      <div className="md:hidden flex items-center justify-between px-2 text-[10px] text-cyan-300 font-sans">
+      <div className="md:hidden flex items-center justify-between px-2 text-[10px] text-amber-600 dark:text-amber-300 font-sans">
         <span>Thời khóa biểu chi tiết</span>
         <span>← Vuốt ngang để xem đủ tuần →</span>
       </div>
 
-      {/* Bảng Thời khóa biểu Liquid Glass */}
-      <Card className="rounded-3xl p-0 overflow-hidden">
+      <Card className="rounded-2xl p-0 overflow-hidden">
         <div className="overflow-x-auto w-full scrollbar-thin">
           <table className="w-full text-left border-collapse min-w-[760px]">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.06] backdrop-blur-md">
-                <th className="p-3.5 text-xs font-bold uppercase text-slate-300 w-24 sm:w-28 text-center font-sans">
+              <tr className="border-b border-white/10 bg-white/[0.06]">
+                <th className="p-3.5 text-xs font-bold uppercase text-stone-300 w-24 sm:w-28 text-center font-sans">
                   Tiết
                 </th>
                 {days.map((d) => {
@@ -364,15 +362,15 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                   return (
                     <th
                       key={d.key}
-                      className={`p-3 text-xs font-bold text-center border-l border-white/10 transition-all ${
+                      className={`p-3 text-xs font-bold text-center border-l border-white/10 transition-colors ${
                         isCurrentDay
-                          ? 'bg-cyan-500/[0.12] text-cyan-200 font-extrabold shadow-[inset_0_2px_0_#22d3ee]'
-                          : 'text-slate-300'
+                          ? 'bg-amber-500/[0.12] text-amber-200 font-extrabold border-t-2 border-t-amber-500'
+                          : 'text-stone-300'
                       }`}
                     >
                       <div className="flex flex-col items-center justify-center gap-1">
                         {isCurrentDay && (
-                          <span className="text-[10px] font-sans font-bold text-cyan-400 tracking-wider uppercase">
+                          <span className="text-[10px] font-sans font-bold text-amber-400 tracking-wider uppercase">
                             Hôm nay
                           </span>
                         )}

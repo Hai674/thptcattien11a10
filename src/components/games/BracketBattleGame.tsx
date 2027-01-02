@@ -9,7 +9,6 @@ import {
   FastForward,
   Users,
   Crown,
-  Sparkles,
   Play,
 } from 'lucide-react';
 
@@ -488,7 +487,7 @@ export const BracketBattleGame: React.FC<MiniGameProps> = ({
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 py-1">
             <div className="text-left">
               <div className="text-sm font-bold text-white flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+                <Crown className="w-4 h-4 text-amber-400" />
                 <span>
                   {candidates.length === 1
                     ? `Chỉ còn 1 bạn: ${candidates[0].fullName}`

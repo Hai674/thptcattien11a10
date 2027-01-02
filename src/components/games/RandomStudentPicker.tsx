@@ -32,7 +32,7 @@ import {
   RotateCcw,
   Crown,
   CheckCircle2,
-  Sparkles,
+  Award,
 } from "lucide-react";
 
 // Kiểu dữ liệu học sinh (giữ tương thích ngược)
@@ -86,7 +86,7 @@ const PICKER_GAMES: GameMeta[] = [
   },
   {
     id: "slot",
-    label: "Máy Xèng Số Cyber",
+    label: "Máy Xèng Số",
     tagline: "Cuộn số tốc độ cao",
     category: "luck",
     icon: Cpu,
@@ -188,7 +188,7 @@ const WinnerModal: React.FC<WinnerModalProps> = ({ winner, onClose, onConfirmCal
 
         <div className="space-y-1">
           <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest font-sans inline-flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Award className="w-3.5 h-3.5" />
             CHÚC MỪNG BẠN
           </span>
           <h3 className="text-xl sm:text-2xl font-black text-white pt-1">{winner.fullName}</h3>
@@ -385,9 +385,9 @@ export const RandomStudentPicker: React.FC<RandomStudentPickerProps> = ({
         {/* Top Controls */}
         <div className="flex items-start justify-between gap-3">
           <div className="text-left">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-sans uppercase tracking-wider text-cyan-400">
-              <Sparkles className="w-3 h-3" />
-              <span>11A10 Futuristic Arcade • Mini Games</span>
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-sans uppercase tracking-wider text-amber-400">
+              <Award className="w-3 h-3" />
+              <span>Mini Game gọi tên 11A10</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-white leading-tight">
               Chọn Ngẫu Nhiên Học Sinh

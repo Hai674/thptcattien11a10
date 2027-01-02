@@ -59,25 +59,25 @@ export const AdminUsersPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-blue-500/15 text-blue-300 rounded-2xl border border-blue-500/25 backdrop-blur-md">
+          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
             <Users className="w-8 h-8" />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold text-white">Quản Lý Tài Khoản Thành Viên</h1>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs text-stone-300 mt-1">
               Cấp quyền Ban cán sự (Admin), quản lý trạng thái và danh sách tài khoản lớp
             </p>
           </div>
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
           <Input
             type="text"
             placeholder="Tìm theo tên hoặc email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-9 text-xs border-white/20 bg-white/[0.08] backdrop-blur-md text-white placeholder:text-slate-400 focus:border-white/40"
+            className="pl-9 h-9 text-xs border-white/20 bg-white/[0.08] text-white placeholder:text-stone-400 focus:border-white/40"
           />
         </div>
       </Card>
@@ -103,7 +103,7 @@ export const AdminUsersPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id as any)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-400 hover:text-white hover:bg-white/5 transition-colors"
             >
               {tab.label}
             </button>
@@ -112,11 +112,11 @@ export const AdminUsersPage: React.FC = () => {
       </div>
 
       {/* Bảng danh sách User */}
-      <Card className="shadow-2xl overflow-hidden p-0 rounded-3xl">
+      <Card className="overflow-hidden p-0 rounded-2xl">
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-left border-collapse text-xs min-w-[580px]">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.06] text-slate-300 uppercase font-semibold backdrop-blur-md">
+              <tr className="border-b border-white/10 bg-white/[0.06] text-stone-300 uppercase font-semibold">
                 <th className="p-4">Học sinh</th>
                 <th className="p-4">Lớp</th>
                 <th className="p-4">Vai trò (Role)</th>
@@ -129,12 +129,12 @@ export const AdminUsersPage: React.FC = () => {
                 <tr key={u.uid} className="hover:bg-white/[0.04] transition-colors">
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-bold text-white shadow text-xs px-1 select-none">
+                      <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center font-bold text-amber-300 text-xs px-1 select-none">
                         <span className="truncate max-w-full">{getGivenName(u.displayName) || 'U'}</span>
                       </div>
                       <div>
                         <p className="font-bold text-white">{u.displayName}</p>
-                        <p className="text-[11px] text-slate-400">{u.email}</p>
+                        <p className="text-[11px] text-stone-400">{u.email}</p>
                       </div>
                     </div>
                   </td>
@@ -145,13 +145,13 @@ export const AdminUsersPage: React.FC = () => {
                     <span
                       className={`inline-flex items-center gap-1 font-bold ${
                         u.role === 'admin'
-                          ? 'text-indigo-300'
-                          : 'text-slate-300'
+                          ? 'text-amber-300'
+                          : 'text-stone-300'
                       }`}
                     >
                       {u.role === 'admin' ? (
                         <>
-                          <ShieldAlert className="w-3 h-3 text-indigo-400" /> ADMIN
+                          <ShieldAlert className="w-3 h-3 text-amber-400" /> ADMIN
                         </>
                       ) : (
                         'MEMBER'

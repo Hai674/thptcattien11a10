@@ -167,7 +167,7 @@ export function TreeNav({
         />
         {/* Vệt năng lượng sáng chạy dọc đường ray */}
         <motion.span
-          className="absolute top-0 w-px origin-top bg-gradient-to-b from-blue-400 via-indigo-400 to-cyan-400 will-change-transform shadow-[0_0_10px_rgba(96,165,250,0.8)]"
+          className="absolute top-0 w-px origin-top bg-[#C2410C] dark:bg-amber-400 will-change-transform"
           style={{
             insetInlineStart: RAIL_X - 0.5,
             height: end,
@@ -175,9 +175,9 @@ export function TreeNav({
             opacity: visibility,
           }}
         />
-        {/* Kim cương phát sáng (Diamond Marker) trượt theo vị trí hover / active */}
+        {/* Điểm đánh dấu trượt theo vị trí hover / active */}
         <motion.span
-          className="absolute top-0 rounded-[2px] bg-gradient-to-br from-cyan-300 via-blue-400 to-indigo-500 shadow-[0_0_12px_rgba(56,189,248,0.9)] will-change-transform"
+          className="absolute top-0 rounded-[2px] bg-[#C2410C] dark:bg-amber-400 will-change-transform"
           style={{
             insetInlineStart: RAIL_X - MARKER / 2,
             width: MARKER,
@@ -189,10 +189,10 @@ export function TreeNav({
         />
       </span>
 
-      {/* Viên thuốc nền trượt (Shared Gliding Pill Background) */}
+      {/* Nền trượt */}
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute end-0 start-5 top-0 rounded-xl bg-gradient-to-r from-blue-500/15 via-indigo-500/10 to-white/[0.04] border border-blue-400/25 will-change-transform shadow-[0_4px_20px_rgba(59,130,246,0.15)] backdrop-blur-sm"
+        className="pointer-events-none absolute end-0 start-5 top-0 rounded-xl bg-amber-500/10 border border-amber-400/25 will-change-transform"
         style={{ height: ROW_H, y: pillY, opacity: visibility }}
       />
 
@@ -223,19 +223,18 @@ export function TreeNav({
               onFocus={() => enter(index)}
               onBlur={leave}
               className={cn(
-                'flex h-[38px] items-center gap-3 rounded-xl px-3.5 text-xs font-medium antialiased transition-all duration-150 ease-out select-none cursor-pointer',
-                'active:scale-[0.97] active:bg-blue-500/25',
-                isActive && !measured && 'bg-blue-500/15 border border-blue-500/25 text-white',
+                'flex h-[38px] items-center gap-3 rounded-xl px-3.5 text-xs font-medium antialiased transition-colors duration-150 select-none cursor-pointer',
+                isActive && !measured && 'bg-amber-500/15 border border-amber-400/30 text-white',
                 isActive
                   ? 'text-white font-semibold'
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
+                  : 'text-stone-400 hover:text-stone-100 hover:bg-white/[0.04]'
               )}
             >
               {Icon && (
                 <Icon
                   className={cn(
-                    'w-4 h-4 shrink-0 transition-colors duration-200',
-                    isActive ? 'text-cyan-400' : 'text-slate-400 group-hover:text-slate-200'
+                    'w-4 h-4 shrink-0 transition-colors duration-150',
+                    isActive ? 'text-amber-400' : 'text-stone-400'
                   )}
                 />
               )}

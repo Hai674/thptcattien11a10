@@ -12,7 +12,6 @@ import {
   X,
   Dices,
   Gamepad2,
-  Crown,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { loadAnnouncementsFromStorage } from '@/services/announcementService';
@@ -132,12 +131,11 @@ export const Header: React.FC<HeaderProps> = ({
                   11A10
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-[0.06em] varsity-badge-pill text-red-800 dark:text-amber-300 whitespace-nowrap">
-                  <Crown className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
                   <span>THPT CÁT TIÊN</span>
                 </span>
               </div>
               <p className="text-[10px] text-stone-500 dark:text-stone-400 hidden sm:block font-medium tracking-wide">
-                Gắn kết &amp; Vươn xa • Niên khóa 2026–2027
+                Gắn kết &amp; Vươn xa • 2026-2027
               </p>
             </div>
           </Link>
@@ -152,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
               contentClassName="flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-amber-300"
             >
               <Gamepad2 className="w-3.5 h-3.5" />
-              <span>Đấu trường 12 Game</span>
+              <span>Mini Game</span>
             </GlassButton>
           </Link>
 

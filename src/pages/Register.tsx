@@ -22,7 +22,6 @@ import {
   EyeOff,
   Loader2,
   CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
 import { BackgroundParticles } from '@/components/common/BackgroundParticles';
 

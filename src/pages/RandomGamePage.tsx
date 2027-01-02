@@ -125,7 +125,7 @@ const GAME_CATALOG: GameMeta[] = [
   },
   {
     id: 'slot',
-    label: 'Máy Xèng Số Cyber',
+    label: 'Máy Xèng Số',
     tagline: 'Cuộn số tốc độ cao',
     category: 'luck',
     categoryLabel: 'May rủi',
@@ -373,7 +373,7 @@ export const RandomGamePage: React.FC = () => {
             // Fallback CSS projector overlay already handles browsers/iframes without Fullscreen API
           });
         }
-        toast.info('Đã bật chế độ chiếu màn hình — nhấn ESC hoặc Thoát để quay lại');
+        toast.info('Đã bật chế độ toàn màn hình. Nhấn ESC hoặc Thoát để quay lại.');
       } else if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
@@ -586,7 +586,7 @@ export const RandomGamePage: React.FC = () => {
                 Tùy chỉnh
               </span>
             )}{' '}
-            • Chọn 1 trong 12 trò chơi tương tác để gọi tên cực cháy, không trùng lặp
+            • Chọn 1 trong 12 trò chơi để gọi tên ngẫu nhiên, không trùng lặp
           </p>
         </div>
 

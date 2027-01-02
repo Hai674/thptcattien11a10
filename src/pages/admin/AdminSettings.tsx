@@ -83,38 +83,38 @@ export const AdminSettingsPage: React.FC = () => {
 
   return (
     <div className="max-w-3xl space-y-6 animate-in fade-in duration-300">
-      <Card className="flex items-center gap-4 p-6 rounded-3xl">
-        <div className="p-3 bg-indigo-500/15 text-indigo-300 rounded-2xl border border-indigo-500/25 backdrop-blur-md">
+      <Card className="flex items-center gap-4 p-6 rounded-2xl">
+        <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
           <Settings className="w-8 h-8" />
         </div>
         <div>
           <h1 className="text-2xl font-extrabold text-white">Cài Đặt Hệ Thống Lớp Học</h1>
-          <p className="text-xs text-slate-300 mt-1">
+          <p className="text-xs text-stone-300 mt-1">
             Thiết lập tên lớp, thông tin giáo viên chủ nhiệm, niên khóa và cơ chế phê duyệt
           </p>
         </div>
       </Card>
 
-      <Card className="shadow-2xl rounded-3xl">
+      <Card className="rounded-2xl">
         <CardContent className="p-6">
           <form onSubmit={handleSave} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-slate-300">Tên lớp học</Label>
+                <Label className="text-stone-300">Tên lớp học</Label>
                 <Input
                   value={className}
                   onChange={(e) => setClassName(e.target.value)}
-                  className="bg-white/[0.06] border-white/20 text-sm font-bold text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-sm font-bold text-white focus:border-white/40"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-slate-300">Tên trường THPT</Label>
+                <Label className="text-stone-300">Tên trường THPT</Label>
                 <Input
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
-                  className="bg-white/[0.06] border-white/20 text-sm text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-sm text-white focus:border-white/40"
                   required
                 />
               </div>
@@ -122,52 +122,52 @@ export const AdminSettingsPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-slate-300">Giáo viên chủ nhiệm (GVCN)</Label>
+                <Label className="text-stone-300">Giáo viên chủ nhiệm (GVCN)</Label>
                 <Input
                   value={headTeacher}
                   onChange={(e) => setHeadTeacher(e.target.value)}
-                  className="bg-white/[0.06] border-white/20 text-sm text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-sm text-white focus:border-white/40"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-slate-300">Năm học áp dụng</Label>
+                <Label className="text-stone-300">Năm học áp dụng</Label>
                 <Input
                   value={schoolYear}
                   onChange={(e) => setSchoolYear(e.target.value)}
-                  className="bg-white/[0.06] border-white/20 text-sm text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-sm text-white focus:border-white/40"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-slate-300">Niên khóa đào tạo</Label>
+              <Label className="text-stone-300">Niên khóa đào tạo</Label>
               <Input
                 value={cohort}
                 onChange={(e) => setCohort(e.target.value)}
-                className="bg-white/[0.06] border-white/20 text-sm text-white backdrop-blur-md focus:border-white/40"
+                className="bg-white/[0.06] border-white/20 text-sm text-white focus:border-white/40"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-slate-300">Khẩu hiệu / Slogan lớp</Label>
+              <Label className="text-stone-300">Khẩu hiệu / Slogan lớp</Label>
               <Input
                 value={slogan}
                 onChange={(e) => setSlogan(e.target.value)}
-                className="bg-white/[0.06] border-white/20 text-sm text-white backdrop-blur-md focus:border-white/40"
+                className="bg-white/[0.06] border-white/20 text-sm text-white focus:border-white/40"
               />
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/15 space-y-3 backdrop-blur-md">
+            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/15 space-y-3">
               <h4 className="font-bold text-white">Chính sách bảo mật tài khoản</h4>
-              <label className="flex items-center gap-3 text-slate-300 cursor-pointer">
+              <label className="flex items-center gap-3 text-stone-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={requireApproval}
                   onChange={(e) => setRequireApproval(e.target.checked)}
-                  className="w-4 h-4 rounded text-indigo-600 accent-indigo-600 cursor-pointer"
+                  className="w-4 h-4 rounded accent-[#C2410C] cursor-pointer"
                 />
                 <span>
                   Bắt buộc Ban cán sự duyệt (Trạng thái Pending) trước khi tài khoản mới có thể xem tài liệu nội bộ
@@ -179,9 +179,10 @@ export const AdminSettingsPage: React.FC = () => {
               <GlassButton
                 type="submit"
                 size="default"
-                contentClassName="flex items-center gap-2 font-semibold text-sm text-indigo-200 px-6 py-2.5"
+                variant="primary"
+                contentClassName="flex items-center gap-2 font-semibold text-sm text-white px-6 py-2.5"
               >
-                <Save className="w-4 h-4 text-indigo-400" />
+                <Save className="w-4 h-4" />
                 <span>Lưu thông tin cài đặt</span>
               </GlassButton>
             </div>

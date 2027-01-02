@@ -6,7 +6,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, children, liquid = true, style, ...props }, ref) => {
+  ({ className, children, liquid: _liquid = false, style, ...props }, ref) => {
     return (
       <div
         ref={ref}
@@ -17,7 +17,6 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         style={style}
         {...props}
       >
-        {liquid && <div className="glass-card-sheen" />}
         <div className="relative z-10 w-full h-full">{children}</div>
       </div>
     );

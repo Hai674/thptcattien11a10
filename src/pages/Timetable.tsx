@@ -11,7 +11,6 @@ import {
   RotateCcw,
   FileSpreadsheet,
   X,
-  Sparkles,
 } from 'lucide-react';
 import {
   processMultipleTimetableFiles,
@@ -179,8 +178,8 @@ export const TimetablePage: React.FC = () => {
           </h1>
 
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>Trích xuất tự động từ file TKB toàn trường (hỗ trợ Sáng &amp; Chiều riêng biệt)</span>
+            <FileSpreadsheet className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>Đọc trực tiếp từ file TKB toàn trường (hỗ trợ Sáng &amp; Chiều riêng biệt)</span>
           </p>
         </div>
 
@@ -216,7 +215,7 @@ export const TimetablePage: React.FC = () => {
                 size="sm"
                 variant="secondary"
                 onClick={() => setIsEditable(!isEditable)}
-                contentClassName="px-3 py-1.5 text-xs text-white"
+                contentClassName="px-3 py-1.5 text-xs"
               >
                 <span>{isEditable ? '✓ Xong sửa' : '✎ Sửa trực tiếp'}</span>
               </GlassButton>
@@ -250,7 +249,7 @@ export const TimetablePage: React.FC = () => {
             variant="secondary"
             onClick={handlePrint}
             title="In thời khóa biểu"
-            contentClassName="p-2 text-white"
+            contentClassName="p-2 text-stone-700 dark:text-stone-200"
           >
             <Printer className="w-3.5 h-3.5" />
           </GlassButton>
@@ -262,34 +261,34 @@ export const TimetablePage: React.FC = () => {
         </div>
       </Card>
 
-      {/* Thanh trạng thái tóm tắt siêu mỏng & tinh tế */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-sans text-slate-300">
+      {/* Thanh tóm tắt */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-2.5 rounded-2xl bg-white dark:bg-[#1A1614] border border-[#E7E0D6] dark:border-white/10">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-sans text-stone-600 dark:text-stone-300">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-            <span className="font-semibold text-white">Lớp 11A10</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+            <span className="font-semibold text-stone-900 dark:text-white">Lớp 11A10</span>
           </div>
 
-          <span className="text-white/20 hidden sm:inline">•</span>
+          <span className="text-stone-300 dark:text-white/20 hidden sm:inline">•</span>
 
-          <div className="flex items-center gap-2 text-slate-300">
-            <span>Sáng: <strong className="text-white">{stats.morning}</strong> tiết</span>
-            <span className="text-white/20">|</span>
-            <span>Chiều: <strong className="text-white">{stats.afternoon}</strong> tiết</span>
-            <span className="text-white/20">|</span>
-            <span>Tổng: <strong className="text-cyan-300">{stats.total}</strong> tiết</span>
+          <div className="flex items-center gap-2">
+            <span>Sáng: <strong className="text-stone-900 dark:text-white">{stats.morning}</strong> tiết</span>
+            <span className="text-stone-300 dark:text-white/20">|</span>
+            <span>Chiều: <strong className="text-stone-900 dark:text-white">{stats.afternoon}</strong> tiết</span>
+            <span className="text-stone-300 dark:text-white/20">|</span>
+            <span>Tổng: <strong className="text-[#C2410C] dark:text-amber-300">{stats.total}</strong> tiết</span>
           </div>
 
           {timetable.fileName && (
             <>
-              <span className="text-white/20 hidden md:inline">•</span>
-              <div className="hidden md:flex items-center gap-1.5 text-slate-400 truncate max-w-sm">
-                <FileSpreadsheet className="w-3 h-3 text-cyan-400 shrink-0" />
+              <span className="text-stone-300 dark:text-white/20 hidden md:inline">•</span>
+              <div className="hidden md:flex items-center gap-1.5 text-stone-500 dark:text-stone-400 truncate max-w-sm">
+                <FileSpreadsheet className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
                 <span className="truncate">{timetable.fileName}</span>
                 {canManageTimetable && <button
                   type="button"
                   onClick={handleClearSourceFile}
-                  className="text-slate-500 hover:text-red-400 p-0.5 rounded transition-colors cursor-pointer"
+                  className="text-stone-500 hover:text-red-500 p-0.5 rounded transition-colors cursor-pointer"
                   title="Gỡ nguồn tệp tin"
                 >
                   <X className="w-2.5 h-2.5" />
@@ -303,7 +302,7 @@ export const TimetablePage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsUploadModalOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C2410C] dark:text-amber-300 hover:underline transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>{stats.total > 0 ? 'Đổi / Nạp lại Excel' : 'Nạp file Excel'}</span>

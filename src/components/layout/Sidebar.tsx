@@ -172,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="w-full"
                 listClassName="gap-1 pl-4"
                 itemClassName="text-xs font-semibold rounded-xl py-2.5 px-3 cursor-pointer"
-                indicatorClassName="bg-red-600 dark:bg-amber-400 dark:shadow-[0_0_12px_rgba(251,191,36,0.7)]"
+                indicatorClassName="bg-red-700 dark:bg-amber-400"
               />
 
               {isAdmin && (
@@ -214,14 +214,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     aria-label={item.name}
                     className={({ isActive }) =>
                       cn(
-                        'group relative flex items-center justify-center w-11 h-11 rounded-xl text-xs transition-all duration-200 active:scale-95 cursor-pointer border',
+                        'group relative flex items-center justify-center w-11 h-11 rounded-xl text-xs transition-colors duration-150 cursor-pointer border',
                         isActive
-                          ? 'bg-gradient-to-br from-red-700 to-orange-600 text-white border-red-600 shadow-glow-blue dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400/40 dark:shadow-glow-cyan'
+                          ? 'bg-[#C2410C] text-white border-[#C2410C] dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400/40'
                           : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-red-700 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-white/[0.07]'
                       )
                     }
                   >
-                    <Icon className="w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-110" />
+                    <Icon className="w-[18px] h-[18px] shrink-0" />
                   </NavLink>
                 );
               })}
@@ -235,14 +235,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     aria-label="Bảng điều khiển Admin"
                     className={({ isActive }) =>
                       cn(
-                        'group relative flex items-center justify-center w-11 h-11 rounded-xl text-xs transition-all duration-200 active:scale-95 cursor-pointer border',
+                        'group relative flex items-center justify-center w-11 h-11 rounded-xl text-xs transition-colors duration-150 cursor-pointer border',
                         isActive
-                          ? 'bg-amber-500 text-white border-amber-500 shadow-glow-amber dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400/40'
+                          ? 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400/40'
                           : 'border-transparent text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-white/[0.07]'
                       )
                     }
                   >
-                    <Shield className="w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-110" />
+                    <Shield className="w-[18px] h-[18px] shrink-0" />
                   </NavLink>
                 </div>
               )}

@@ -150,12 +150,12 @@ export const AdminMembersPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-indigo-500/15 text-indigo-300 rounded-2xl border border-indigo-500/25 backdrop-blur-md">
+          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
             <GraduationCap className="w-8 h-8" />
           </div>
           <div>
             <h1 className="text-2xl font-extrabold text-white">Quản Lý Hồ Sơ Thành Viên 11A10</h1>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs text-stone-300 mt-1">
               Cập nhật thông tin lý lịch, chức vụ Ban cán sự, số điện thoại
             </p>
           </div>
@@ -190,28 +190,28 @@ export const AdminMembersPage: React.FC = () => {
             variant="default"
             onClick={handleOpenCreate}
           >
-            <Plus className="w-4 h-4 text-sky-400" />
+            <Plus className="w-4 h-4 text-amber-400" />
             <span>Thêm bạn mới</span>
           </GlassButton>
         </div>
       </Card>
 
       <div className="relative w-full sm:w-72">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
         <Input
           type="text"
           placeholder="Tìm tên học sinh..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 h-9 text-xs border-white/20 bg-white/[0.08] backdrop-blur-md text-white placeholder:text-slate-400 focus:border-white/40"
+          className="pl-9 h-9 text-xs border-white/20 bg-white/[0.08] text-white placeholder:text-stone-400 focus:border-white/40"
         />
       </div>
 
-      <Card className="shadow-2xl overflow-hidden p-0 rounded-3xl">
+      <Card className="overflow-hidden p-0 rounded-2xl">
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-left border-collapse text-xs min-w-[580px]">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.06] text-slate-300 uppercase font-semibold backdrop-blur-md">
+              <tr className="border-b border-white/10 bg-white/[0.06] text-stone-300 uppercase font-semibold">
                 <th className="p-4">Họ và tên</th>
                 <th className="p-4">Chức vụ lớp</th>
                 <th className="p-4">Ngày sinh</th>
@@ -224,10 +224,10 @@ export const AdminMembersPage: React.FC = () => {
                 <tr key={m.id} className="hover:bg-white/[0.04] transition-colors">
                   <td className="p-4">
                     <p className="font-bold text-white text-sm">{m.fullName}</p>
-                    {m.quote && <p className="text-[11px] text-slate-400 italic">"{m.quote}"</p>}
+                    {m.quote && <p className="text-[11px] text-stone-400 italic">"{m.quote}"</p>}
                   </td>
                   <td className="p-4">
-                    <span className="font-semibold text-blue-300">
+                    <span className="font-semibold text-amber-300">
                       {m.role}
                     </span>
                   </td>

@@ -108,7 +108,7 @@ export const AdminLibraryPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-indigo-500/15 text-indigo-300 rounded-2xl border border-indigo-500/25 backdrop-blur-md">
+          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
             <BookOpen className="w-8 h-8" />
           </div>
           <div>
@@ -165,7 +165,7 @@ export const AdminLibraryPage: React.FC = () => {
                       )}
                     </td>
                     <td className="p-4">
-                      <span className="font-semibold text-indigo-300">
+                      <span className="font-semibold text-amber-300">
                         {it.category}
                       </span>
                     </td>
@@ -199,19 +199,19 @@ export const AdminLibraryPage: React.FC = () => {
         </div>
       </Card>
 
-      {/* Modal upload tài liệu Liquid Glass */}
+      {/* Modal tải lên tài liệu */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <Card className="p-6 max-w-md w-full shadow-2xl relative space-y-4 rounded-3xl">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <Card className="p-6 max-w-md w-full relative space-y-4 rounded-2xl">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+              className="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full bg-white/10 hover:bg-white/20 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
 
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <UploadCloud className="w-5 h-5 text-indigo-400" /> Thêm tài liệu học tập
+              <UploadCloud className="w-5 h-5 text-amber-400" /> Thêm tài liệu học tập
             </h3>
 
             <input
@@ -222,20 +222,20 @@ export const AdminLibraryPage: React.FC = () => {
             />
 
             <form onSubmit={handleUpload} className="space-y-3.5">
-              <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-dashed border-white/20 flex items-center justify-between backdrop-blur-md">
+              <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-dashed border-white/20 flex items-center justify-between">
                 <div className="truncate mr-2">
-                  <p className="text-xs font-semibold text-slate-200 truncate">
+                  <p className="text-xs font-semibold text-stone-200 truncate">
                     {fileDataUrl ? 'Đã chọn tệp đính kèm' : 'Chọn tệp từ máy (PDF, Word, TXT...)'}
                   </p>
-                  <p className="text-[10px] text-slate-400">Dung lượng tối đa 15MB</p>
+                  <p className="text-[10px] text-stone-400">Dung lượng tối đa 15MB</p>
                 </div>
                 <GlassButton
                   type="button"
                   size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  contentClassName="flex items-center gap-1 text-xs text-indigo-200 font-medium px-2.5 py-1"
+                  contentClassName="flex items-center gap-1 text-xs text-amber-200 font-medium px-2.5 py-1"
                 >
-                  {fileDataUrl ? <FileCheck className="w-3.5 h-3.5 text-emerald-400" /> : <UploadCloud className="w-3.5 h-3.5 text-indigo-400" />}
+                  {fileDataUrl ? <FileCheck className="w-3.5 h-3.5 text-emerald-400" /> : <UploadCloud className="w-3.5 h-3.5 text-amber-400" />}
                   <span>{fileDataUrl ? 'Đổi tệp' : 'Duyệt tệp'}</span>
                 </GlassButton>
               </div>

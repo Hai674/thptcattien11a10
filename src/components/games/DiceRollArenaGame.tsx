@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StudentCandidate } from '@/data/classDefaultStudents';
 import { cyberAudio } from '@/utils/cyberAudio';
-import { Dices, Crown, RotateCcw, Flame, Users, Sparkles, Zap } from 'lucide-react';
+import { Dices, Crown, RotateCcw, Flame, Users, Zap } from 'lucide-react';
 
 export interface MiniGameProps {
   candidates: StudentCandidate[];
@@ -352,7 +352,7 @@ export const DiceRollArenaGame: React.FC<MiniGameProps> = ({
           </div>
           <div className="text-left">
             <div className="text-sm font-black text-white tracking-tight">
-              Đổ Xí Ngầu Tốc Độ Cyber
+              Đổ Xí Ngầu
             </div>
             <div className="text-[11px] font-sans text-cyan-300/80 flex items-center gap-1.5">
               <Users className="w-3 h-3" />
@@ -484,7 +484,7 @@ export const DiceRollArenaGame: React.FC<MiniGameProps> = ({
         >
           {phase === 'rolling' ? (
             <>
-              <Sparkles className="w-4 h-4 animate-spin" />
+              <Dices className="w-4 h-4 animate-spin" />
               <span>Đang đổ xí ngầu...</span>
             </>
           ) : phase === 'tiebreaker' ? (

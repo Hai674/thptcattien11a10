@@ -120,7 +120,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-indigo-500/15 text-indigo-300 rounded-2xl border border-indigo-500/25 backdrop-blur-md">
+          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
             <Bell className="w-8 h-8" />
           </div>
           <div>
@@ -224,7 +224,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
                       name="priority"
                       checked={priority === 'normal'}
                       onChange={() => setPriority('normal')}
-                      className="accent-indigo-600"
+                      className="accent-[#C2410C]"
                     />
                     Thông báo thường
                   </label>

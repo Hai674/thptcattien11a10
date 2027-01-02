@@ -26,7 +26,6 @@ import {
   Download,
   Sun,
   Sunset,
-  Sparkles,
   Layers,
   RotateCcw,
   Trash2,
@@ -223,20 +222,20 @@ export const AdminTimetablePage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Tiêu đề trang */}
-      <Card className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-6 rounded-3xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-2xl">
+      <Card className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-6 rounded-2xl border border-white/10 bg-[#1A1614]">
         <div className="flex items-center gap-4">
-          <div className="p-3.5 bg-gradient-to-br from-indigo-500/20 to-blue-500/20 text-indigo-300 rounded-2xl border border-indigo-500/30 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
-            <Calendar className="w-8 h-8 text-cyan-300" />
+          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
+            <Calendar className="w-8 h-8" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black text-white tracking-tight">Quản Lý Thời Khóa Biểu</h1>
+              <h1 className="text-2xl font-bold text-white tracking-tight">Quản Lý Thời Khóa Biểu</h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-sans font-bold bg-white/10 border border-white/20 text-white">
                 Lớp {targetClass}
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-1">
-              Tự động đọc file TKB toàn trường của THPT Cát Tiên • Hỗ trợ file riêng Sáng / Chiều hoặc gộp chung
+            <p className="text-xs text-stone-300 mt-1">
+              Đọc file TKB toàn trường của THPT Cát Tiên • Hỗ trợ file riêng Sáng / Chiều hoặc gộp chung
             </p>
           </div>
         </div>
@@ -248,45 +247,43 @@ export const AdminTimetablePage: React.FC = () => {
           </GlassButton>
           <GlassButton size="sm" variant="primary" onClick={handleSave}>
             <Save className="w-4 h-4 text-white" />
-            <span>Lưu & Xuất bản TKB</span>
+            <span>Lưu &amp; Xuất bản TKB</span>
           </GlassButton>
         </div>
       </Card>
 
-      {/* Khu vực Tải lên File Excel thông minh */}
       <Card
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`p-6 sm:p-8 rounded-3xl border-2 border-dashed transition-all duration-300 relative overflow-hidden ${
+        className={`p-6 sm:p-8 rounded-2xl border-2 border-dashed transition-colors relative overflow-hidden ${
           isDragging
-            ? 'border-cyan-400 bg-cyan-950/30 scale-[1.01]'
+            ? 'border-amber-400 bg-amber-950/30'
             : 'border-white/15 bg-white/[0.02] hover:border-white/25'
         }`}
       >
         <div className="max-w-2xl mx-auto text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.05] border border-white/10 text-slate-300 mx-auto flex items-center justify-center shadow-lg">
-            <FileSpreadsheet className="w-8 h-8 text-cyan-400" />
+          <div className="w-16 h-16 rounded-2xl bg-white/[0.05] border border-white/10 text-amber-400 mx-auto flex items-center justify-center">
+            <FileSpreadsheet className="w-8 h-8" />
           </div>
 
           <div>
             <h3 className="text-lg font-bold text-white">
               Tải lên file Excel Thời khóa biểu toàn trường hoặc file riêng lớp
             </h3>
-            <p className="text-xs text-slate-300 mt-1 max-w-xl mx-auto leading-relaxed">
-              Kéo thả <strong>1 hoặc cả 2 file (TKB Sáng & Chiều)</strong> vào đây. Hệ thống tự động quét toàn bộ danh sách lớp trường THPT Cát Tiên, trích xuất chính xác thời khóa biểu lớp <strong>{targetClass}</strong> và ghép lại hoàn chỉnh.
+            <p className="text-xs text-stone-300 mt-1 max-w-xl mx-auto leading-relaxed">
+              Kéo thả <strong>1 hoặc cả 2 file (TKB Sáng &amp; Chiều)</strong> vào đây để quét và lấy thời khóa biểu lớp <strong>{targetClass}</strong>.
             </p>
           </div>
 
-          {/* Ô cấu hình lớp mục tiêu */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">
-            <Search className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Mục tiêu trích xuất:</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-stone-300">
+            <Search className="w-3.5 h-3.5 text-amber-400" />
+            <span>Lớp cần tìm:</span>
             <input
               type="text"
               value={targetClass}
               onChange={(e) => setTargetClass(e.target.value.trim().toUpperCase() || '11A10')}
-              className="w-20 px-2 py-0.5 rounded bg-black/40 border border-cyan-400/30 text-cyan-300 font-sans font-bold text-center focus:outline-none focus:border-cyan-400"
+              className="w-20 px-2 py-0.5 rounded bg-black/40 border border-amber-400/30 text-amber-300 font-sans font-bold text-center focus:outline-none focus:border-amber-400"
               placeholder="11A10"
               title="Nhập tên lớp cần tìm trong file Excel toàn trường"
             />
@@ -431,19 +428,18 @@ export const AdminTimetablePage: React.FC = () => {
           ) : null}
 
           {uploadStatus && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-slate-300 text-xs">
-              <Sparkles className="w-3.5 h-3.5 text-slate-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-stone-300 text-xs">
+              <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
               <span>{uploadStatus.message}</span>
             </div>
           )}
         </div>
       </Card>
 
-      {/* Xem trước và chỉnh sửa TKB */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Layers className="w-4 h-4 text-cyan-400" />
+            <Layers className="w-4 h-4 text-amber-400" />
             <span>Chỉnh sửa trực tiếp hoặc xem trước Thời khóa biểu lớp {targetClass}:</span>
           </h3>
           <span className="text-xs text-slate-400">

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import './Home.css';
 import { loadMembersFromStorage, fetchMembersFromSupabase } from '@/services/memberService';
 import {
   loadAnnouncementsFromStorage,
@@ -17,8 +16,6 @@ import {
   Bell,
   Users,
   Image as ImageIcon,
-  Crown,
-  Sparkles,
   ExternalLink,
   Gamepad2,
   Zap,
@@ -29,9 +26,11 @@ import {
   Rocket,
   Bomb,
   CircleDot,
-  ShieldCheck,
   Hand,
   Ticket,
+  Layers,
+  Orbit,
+  Compass,
 } from 'lucide-react';
 import { getGivenName } from '@/utils/nameUtils';
 import { cn } from '@/utils/cn';
@@ -42,18 +41,18 @@ interface LayoutContextType {
 }
 
 const ARENA_GAME_CHIPS = [
-  { id: 'wheel', label: 'Vòng Quay', icon: CircleDot, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'flick', label: 'Quay Vuốt Tay', icon: Hand, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'scratch', label: 'Thẻ Cào 11A10', icon: Ticket, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'duck', label: 'Đua Vịt', icon: Zap, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'slot', label: 'Máy Xèng', icon: Dices, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'card', label: 'Lật Bài', icon: Sparkles, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'ufo', label: 'UFO', icon: Rocket, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'plinko', label: 'Plinko', icon: Flame, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'bomb', label: 'Bom Hẹn Giờ', icon: Bomb, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'meteor', label: 'Thiên Thạch', icon: Sparkles, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'bracket', label: 'Đấu Trường 1v1', icon: Swords, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
-  { id: 'dice', label: 'Xí Ngầu', icon: Trophy, color: 'text-stone-700 border-[#E2D6C5] bg-[#FAF5EE] hover:bg-white hover:border-[#C2410C]/45' },
+  { id: 'wheel', label: 'Vòng Quay', icon: CircleDot, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'flick', label: 'Quay Vuốt Tay', icon: Hand, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'scratch', label: 'Thẻ Cào 11A10', icon: Ticket, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'duck', label: 'Đua Vịt', icon: Zap, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'slot', label: 'Máy Xèng', icon: Dices, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'card', label: 'Lật Bài', icon: Layers, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'ufo', label: 'UFO', icon: Rocket, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'plinko', label: 'Plinko', icon: Flame, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'bomb', label: 'Bom Hẹn Giờ', icon: Bomb, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'meteor', label: 'Thiên Thạch', icon: Orbit, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'bracket', label: 'Đấu Trường 1v1', icon: Swords, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
+  { id: 'dice', label: 'Xí Ngầu', icon: Trophy, color: 'text-stone-700 dark:text-stone-200 border-[#E2D6C5] dark:border-white/10 bg-[#FAF5EE] dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-[#C2410C]/45' },
 ];
 
 export const Home: React.FC = () => {
@@ -79,66 +78,49 @@ export const Home: React.FC = () => {
 
   return (
     <div className="home-page space-y-6 pb-8">
-      {/* ================= ROW 1: VIP VARSITY HERO + LIVE RADAR ================= */}
+      {/* Row 1: Giới thiệu lớp & lịch học hôm nay */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Hero Card (Col 7) */}
-        <div className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 lg:p-9 relative overflow-hidden flex flex-col justify-between gap-7">
+        <div className="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-8 lg:p-9 relative overflow-hidden flex flex-col justify-between gap-7">
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             <GLSLHills width="100%" height="100%" />
           </div>
 
-          {/* Subtle Warm Crimson & Gold Aura */}
-          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-red-500/[0.10] dark:bg-red-600/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-amber-400/[0.12] dark:bg-amber-500/15 blur-3xl" />
-
           <div className="relative z-10 space-y-5">
-            {/* Top Identity Bar with 11A10 Tiger Crest Medallion */}
             <div className="flex items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full varsity-badge-pill text-red-800 dark:text-amber-300 text-xs font-semibold shadow-sm">
-                <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>THPT Cát Tiên • Niên khóa 2026 – 2027</span>
-              </div>
-
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-stone-100/90 dark:bg-white/[0.05] border border-stone-200/80 dark:border-white/10 text-[10px] font-sans font-bold tracking-[0.06em] uppercase text-stone-600 dark:text-stone-300">
-                <ShieldCheck className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
-                <span>VIP EDITION</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full varsity-badge-pill text-red-800 dark:text-amber-300 text-xs font-semibold">
+                <span>THPT Cát Tiên • Năm học 2026 - 2027</span>
               </div>
             </div>
 
-            {/* Expressive Headline + Framed Class Tiger Emblem */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-3 min-w-0 flex-1">
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.35rem] font-extrabold tracking-tight leading-[1.06] text-stone-950 dark:text-white">
-                  Bản lĩnh{' '}
-                  <span className="gradient-text-hero">11A10</span>
+                  Tập thể{' '}
+                  <span className="text-[#b91c1c] dark:text-amber-400">11A10</span>
                   <br />
-                  <span className="font-serif italic font-bold text-red-800 dark:text-amber-300">
+                  <span className="font-serif italic font-bold text-stone-800 dark:text-stone-200">
                     Gắn kết &amp; Vươn xa
                   </span>
                 </h1>
 
                 <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed max-w-xl">
-                  Không gian số độc quyền của tập thể 11A10 — cập nhật thời khóa biểu theo từng tiết học thực tế, bảng tin lớp, hồ sơ thành viên và đấu trường mini game gọi tên không đụng hàng.
+                  Trang thông tin nội bộ của lớp 11A10: thời khóa biểu theo từng tiết học, bảng tin thông báo, danh sách thành viên và các trò chơi gọi tên trong giờ học.
                 </p>
               </div>
 
-              {/* Signature Framed Mascot Crest */}
               <div className="hidden md:flex shrink-0 flex-col items-center gap-2">
-                <div className="relative group">
-                  <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-red-600/35 via-orange-500/25 to-amber-400/35 blur-lg opacity-75 group-hover:opacity-100 transition duration-500" />
-                  <div className="relative w-28 h-28 xl:w-32 xl:h-32 rounded-2xl overflow-hidden border-2 border-amber-500/50 dark:border-amber-400/45 bg-[#FBF8F3] shadow-xl">
-                    <img
-                      src="/logo-11a10.jpg"
-                      alt="Huy hiệu linh vật Hổ 11A10 - Gắn kết và Vươn xa"
-                      width={128}
-                      height={128}
-                      fetchPriority="high"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
+                <div className="w-28 h-28 xl:w-32 xl:h-32 rounded-2xl overflow-hidden border border-[#E7E0D6] dark:border-white/15 bg-[#FBF8F3]">
+                  <img
+                    src="/logo-11a10.jpg"
+                    alt="Logo lớp 11A10 THPT Cát Tiên"
+                    width={128}
+                    height={128}
+                    fetchPriority="high"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <span className="font-sans text-[10px] font-bold tracking-[0.06em] uppercase text-red-800 dark:text-amber-300">
-                  TỰ HÀO 11A10
+                <span className="font-sans text-[10px] font-bold tracking-[0.06em] uppercase text-stone-600 dark:text-stone-300">
+                  Lớp 11A10
                 </span>
               </div>
             </div>
@@ -159,20 +141,18 @@ export const Home: React.FC = () => {
                 <GlassButton
                   size="default"
                   variant="secondary"
-                  buttonClassName="bg-white/95 dark:bg-white/10 border border-[#E7E0D6] dark:border-white/15 shadow-[0_8px_22px_-12px_rgba(28,25,23,0.35)]"
+                  buttonClassName="bg-white dark:bg-white/10 border border-[#E7E0D6] dark:border-white/15"
                   contentClassName="flex items-center gap-2 text-sm font-semibold"
                 >
                   <Gamepad2 className="w-4 h-4 text-red-700 dark:text-amber-300" />
-                  <span>Đấu trường 12 Game</span>
+                  <span>Mini Game gọi tên</span>
                 </GlassButton>
               </Link>
-
             </div>
           </div>
 
-          {/* Elevated Tabular KPI Strip */}
           <div className="relative z-10 grid grid-cols-3 gap-2 sm:gap-3 pt-5 border-t border-stone-200/80 dark:border-white/10">
-            <div className="p-2.5 sm:p-3 rounded-2xl bg-stone-50/90 dark:bg-white/[0.035] border border-stone-200/70 dark:border-white/[0.07]">
+            <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.08]">
               <div className="flex items-center gap-1 sm:gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
                 <Users className="w-3.5 h-3.5 text-red-700 dark:text-rose-400 shrink-0" />
                 <span className="text-[10.5px] sm:text-[11px] font-medium whitespace-nowrap">Sĩ số lớp</span>
@@ -182,7 +162,7 @@ export const Home: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 rounded-2xl bg-stone-50/90 dark:bg-white/[0.035] border border-stone-200/70 dark:border-white/[0.07]">
+            <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.08]">
               <div className="flex items-center gap-1 sm:gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
                 <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                 <span className="text-[10.5px] sm:text-[11px] font-medium whitespace-nowrap">Ban cán sự</span>
@@ -192,7 +172,7 @@ export const Home: React.FC = () => {
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 rounded-2xl bg-stone-50/90 dark:bg-white/[0.035] border border-stone-200/70 dark:border-white/[0.07]">
+            <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.08]">
               <div className="flex items-center gap-1 sm:gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
                 <Bell className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
                 <span className="text-[10.5px] sm:text-[11px] font-medium whitespace-nowrap">Bản tin</span>
@@ -204,81 +184,62 @@ export const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Today's Timetable Bento (Col 5) */}
         <div className="lg:col-span-5 flex items-stretch">
           <ClassHeroShowcase onOpenLottery={() => context?.openLottery?.()} />
         </div>
       </section>
 
-      {/* ================= ROW 2: OBSIDIAN & GOLD VIP ARENA STAGE ================= */}
-      <section
-        className="home-arena-stage relative rounded-3xl overflow-hidden border border-amber-500/30 dark:border-amber-400/25 shadow-[0_22px_54px_-18px_rgba(120,53,15,0.35)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)]"
-      >
-        {/* Obsidian Velvet + Crimson Ember backdrop */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0F0D12] via-[#1C1116] to-[#1A130D]" />
-        <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-amber-500/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-red-600/25 blur-3xl pointer-events-none" />
-        <div
-          className="home-arena-grid absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(245,158,11,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.18) 1px, transparent 1px)',
-            backgroundSize: '34px 34px',
-          }}
-        />
-
-        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-4 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-sans font-bold tracking-[0.06em] uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>11A10 Arena • 12 Chế Độ Gọi Tên Độc Quyền</span>
-            </div>
-
-            <div className="space-y-1.5">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Đấu Trường Mini Game 11A10
-              </h2>
-              <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
-                Chọn bất kỳ chế độ nào bên dưới để nhảy thẳng vào trận đấu gọi tên kiểm tra bài cũ — mượt mà trên cả điện thoại lẫn Tivi lớp học.
-              </p>
-            </div>
-
-            {/* Interactive Game Chips */}
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {ARENA_GAME_CHIPS.map((chip) => {
-                const Icon = chip.icon;
-                return (
-                  <Link
-                    key={chip.id}
-                    to={`/vong-quay?game=${chip.id}`}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold backdrop-blur-sm transition-all duration-150 hover:-translate-y-0.5',
-                      chip.color
-                    )}
-                  >
-                    <Icon className="w-3 h-3" />
-                    <span>{chip.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+      {/* Row 2: Mini game gọi tên */}
+      <section className="rounded-2xl border border-[#E7E0D6] dark:border-white/10 bg-white dark:bg-[#1A1614] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-4 max-w-2xl">
+          <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-sans font-bold uppercase tracking-wide">
+            <Gamepad2 className="w-3.5 h-3.5" />
+            <span>12 trò chơi gọi tên</span>
           </div>
 
-          <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3">
-            <Link to="/vong-quay" className="w-full sm:w-auto">
-              <button
-                type="button"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-sm border border-[#C2410C] shadow-[0_12px_32px_-8px_rgba(194,65,12,0.65)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
-              >
-                <Gamepad2 className="w-5 h-5" />
-                <span>Mở Đấu Trường</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
-            </Link>
-            <span className="text-[11px] font-sans font-medium text-amber-100/90 text-center lg:text-right">
-              Chế độ chiếu Tivi • Không cần đăng nhập
-            </span>
+          <div className="space-y-1.5">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+              Mini Game gọi tên 11A10
+            </h2>
+            <p className="text-stone-600 dark:text-stone-300 text-xs sm:text-sm leading-relaxed">
+              Chọn một trò chơi bên dưới để gọi tên kiểm tra bài cũ trên điện thoại hoặc màn hình lớp học.
+            </p>
           </div>
+
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            {ARENA_GAME_CHIPS.map((chip) => {
+              const Icon = chip.icon;
+              return (
+                <Link
+                  key={chip.id}
+                  to={`/vong-quay?game=${chip.id}`}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-colors duration-150',
+                    chip.color
+                  )}
+                >
+                  <Icon className="w-3 h-3" />
+                  <span>{chip.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5">
+          <Link to="/vong-quay" className="w-full sm:w-auto">
+            <button
+              type="button"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-sm transition-colors duration-150 cursor-pointer"
+            >
+              <Gamepad2 className="w-4 h-4" />
+              <span>Mở Mini Game</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </Link>
+          <span className="text-[11px] font-sans font-medium text-stone-500 dark:text-stone-400 text-center lg:text-right">
+            Dùng ngay không cần đăng nhập
+          </span>
         </div>
       </section>
 
@@ -342,10 +303,10 @@ export const Home: React.FC = () => {
         </div>
 
         {/* Quick Shortcuts Bento (Col 5) */}
-        <div className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200/80 dark:border-red-400/25 text-red-700 dark:text-rose-300 flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
+              <Compass className="w-4 h-4" />
             </div>
             <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white tracking-tight">
               Khám phá nhanh
@@ -355,9 +316,9 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <Link
               to="/thanh-vien"
-              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-red-50/80 dark:hover:bg-red-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-red-300/70 dark:hover:border-red-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-red-50/80 dark:hover:bg-red-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-red-300/70 dark:hover:border-red-400/30 transition-colors space-y-2.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-red-100/80 dark:bg-red-500/15 flex items-center justify-center text-red-700 dark:text-rose-400 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-red-100/80 dark:bg-red-500/15 flex items-center justify-center text-red-700 dark:text-rose-400">
                 <Users className="w-4 h-4" />
               </div>
               <div>
@@ -368,9 +329,9 @@ export const Home: React.FC = () => {
 
             <Link
               to="/thu-vien"
-              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-emerald-300/70 dark:hover:border-emerald-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-emerald-300/70 dark:hover:border-emerald-400/30 transition-colors space-y-2.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-emerald-100/80 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-400 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-emerald-100/80 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <ImageIcon className="w-4 h-4" />
               </div>
               <div>
@@ -381,14 +342,14 @@ export const Home: React.FC = () => {
 
             <Link
               to="/vong-quay"
-              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-amber-300/70 dark:hover:border-amber-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-amber-300/70 dark:hover:border-amber-400/30 transition-colors space-y-2.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400">
                 <Gamepad2 className="w-4 h-4" />
               </div>
               <div>
                 <p className="text-sm font-bold text-stone-900 dark:text-white">Mini Game</p>
-                <p className="text-xs text-stone-500 dark:text-stone-400">Gọi tên cực vui</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">Gọi tên ngẫu nhiên</p>
               </div>
             </Link>
 
@@ -396,9 +357,9 @@ export const Home: React.FC = () => {
               href="https://www.tiktok.com/@11a10bomaylanhat"
               target="_blank"
               rel="noopener noreferrer"
-              className="group p-4 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-rose-50/80 dark:hover:bg-rose-500/10 border border-[#E7E0D6] dark:border-white/[0.06] hover:border-rose-300/70 dark:hover:border-rose-400/30 transition-all space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-rose-50/80 dark:hover:bg-rose-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-rose-300/70 dark:hover:border-rose-400/30 transition-colors space-y-2.5"
             >
-              <div className="w-9 h-9 rounded-xl bg-rose-100/80 dark:bg-rose-500/15 flex items-center justify-center text-rose-700 dark:text-rose-400 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-rose-100/80 dark:bg-rose-500/15 flex items-center justify-center text-rose-700 dark:text-rose-400">
                 <ExternalLink className="w-4 h-4" />
               </div>
               <div>
@@ -418,7 +379,7 @@ export const Home: React.FC = () => {
               Ban Cán Sự Lớp 11A10
             </h2>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              Đội ngũ nòng cốt đồng hành cùng tập thể trong năm học 2026 – 2027
+              Ban cán sự lớp năm học 2026 - 2027
             </p>
           </div>
           <Link to="/thanh-vien">
@@ -434,7 +395,7 @@ export const Home: React.FC = () => {
         </div>
 
         {bcsMembers.length === 0 ? (
-          <div className="glass-panel rounded-3xl p-6 text-center text-sm text-stone-600 dark:text-stone-300">
+          <div className="glass-panel rounded-2xl p-6 text-center text-sm text-stone-600 dark:text-stone-300">
             Ban cán sự lớp 11A10 chưa được gắn chức vụ trong danh sách thành viên.{' '}
             <Link to="/thanh-vien" className="text-red-700 dark:text-amber-300 hover:underline font-medium">
               Xem toàn bộ {members.length} học sinh
@@ -446,16 +407,11 @@ export const Home: React.FC = () => {
               <HoloTiltCard
                 key={member.id}
                 className="p-5 text-center"
-                glowColor="rgba(217, 119, 6, 0.24)"
               >
                 <div className="space-y-3">
                   <div className="relative inline-block mx-auto">
-                    <div
-                      className={cn(
-                          'w-16 h-16 rounded-2xl text-stone-900 dark:text-white font-black text-lg flex items-center justify-center select-none px-1 tracking-tight ring-4 ring-white/80 dark:ring-white/10'
-                        )}
-                    >
-                      <span className="truncate max-w-full text-white">{getGivenName(member.fullName)}</span>
+                    <div className="w-16 h-16 rounded-2xl bg-[#FFF1E6] dark:bg-amber-500/15 border border-[#C2410C]/20 dark:border-amber-400/25 text-[#9A3412] dark:text-amber-300 font-bold text-lg flex items-center justify-center select-none px-1 tracking-tight">
+                      <span className="truncate max-w-full">{getGivenName(member.fullName)}</span>
                     </div>
                   </div>
 

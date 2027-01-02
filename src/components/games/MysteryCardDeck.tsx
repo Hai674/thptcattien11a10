@@ -130,7 +130,7 @@ export const MysteryCardDeck: React.FC<MysteryCardDeckProps> = ({
       {/* Thanh thông tin & Nút xáo bài */}
       <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-white/85 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 backdrop-blur-sm shadow-sm">
         <div className="flex items-center gap-2 text-left truncate">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
           <p className="text-[11px] sm:text-sm text-slate-800 dark:text-slate-200 font-semibold truncate">
             Bộ bài: <span className="text-amber-600 dark:text-amber-400 font-bold">{cardPool.length} lá</span>
           </p>

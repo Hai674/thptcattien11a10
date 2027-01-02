@@ -71,12 +71,8 @@ export default {
         },
       },
       boxShadow: {
-        'glow-cyan': '0 0 24px -5px rgba(245, 158, 11, 0.42), 0 0 10px -2px rgba(234, 88, 12, 0.28)',
-        'glow-violet': '0 0 24px -5px rgba(225, 29, 72, 0.4), 0 0 10px -2px rgba(225, 29, 72, 0.25)',
-        'glow-blue': '0 0 24px -5px rgba(185, 28, 28, 0.42), 0 0 10px -2px rgba(245, 158, 11, 0.25)',
-        'glow-amber': '0 0 25px -5px rgba(245, 158, 11, 0.45), 0 0 10px -2px rgba(245, 158, 11, 0.28)',
-        'varsity': '0 1px 2px rgba(28, 25, 23, 0.04), 0 14px 34px -16px rgba(120, 53, 15, 0.14)',
-        'varsity-dark': '0 22px 50px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07)',
+        'varsity': '0 1px 2px rgba(28, 25, 23, 0.04)',
+        'varsity-dark': '0 1px 2px rgba(0, 0, 0, 0.3)',
       },
       animation: {
         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',

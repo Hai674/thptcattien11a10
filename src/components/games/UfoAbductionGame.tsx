@@ -10,7 +10,6 @@ import {
   HelpCircle,
   Settings,
   X,
-  Sparkles,
 } from "lucide-react";
 
 export interface UfoStudent {
@@ -848,7 +847,7 @@ export const UfoAbductionGame: React.FC<UfoAbductionGameProps> = ({
               </div>
 
               <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#2f6f4e] px-4 py-1 text-xs font-black tracking-wider text-white">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                <Users className="h-3.5 w-3.5 text-amber-300" />
                 <span>KHOANG HÀNH KHÁCH</span>
               </div>
 

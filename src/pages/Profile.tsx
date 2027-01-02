@@ -17,7 +17,7 @@ import {
   Trash2,
   Phone,
   BookOpen,
-  Sparkles,
+  PenLine,
 } from 'lucide-react';
 
 import { toast } from 'sonner';
@@ -348,7 +348,7 @@ export const ProfilePage: React.FC = () => {
               bannerCustomUrl ? "bg-black/40 backdrop-blur-md border border-white/15 shadow-2xl" : "bg-white/[0.03] border border-white/10"
             )}>
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--accent-text)] uppercase tracking-wider mb-1.5 font-sans">
-                <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                <PenLine className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                 <span>Ghi chú &amp; Châm ngôn cá nhân (Bio)</span>
               </div>
               {bio ? (
@@ -492,7 +492,7 @@ export const ProfilePage: React.FC = () => {
               {/* Nội dung ghi chú / Châm ngôn cá nhân (Bio) */}
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                  <PenLine className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   <span>Nội dung ghi chú &amp; Châm ngôn cá nhân (Bio)</span>
                 </Label>
                 <textarea

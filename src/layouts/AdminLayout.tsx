@@ -3,7 +3,6 @@ import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { signOut } from '@/services/auth.service';
 import { GlassButton } from '@/components/ui/glass-button';
-import { BackgroundParticles } from '@/components/common/BackgroundParticles';
 import { TreeNav, TreeNavItem } from '@/components/ui/tree-nav';
 import {
   LayoutDashboard,
@@ -15,8 +14,6 @@ import {
   Settings,
   ArrowLeft,
   LogOut,
-  ShieldAlert,
-  Sparkles,
   Menu,
   X,
 } from 'lucide-react';
@@ -43,45 +40,42 @@ export const AdminLayout: React.FC = () => {
   };
 
   const adminTreeItems: TreeNavItem[] = [
-    { label: 'Tổng quan Dashboard', href: '/admin', icon: LayoutDashboard },
+    { label: 'Tổng quan', href: '/admin', icon: LayoutDashboard },
     { label: 'Quản lý tài khoản', href: '/admin/users', icon: Users },
-    { label: 'Quản lý Thông báo', href: '/admin/announcements', icon: Bell },
-    { label: 'Hồ sơ Thành viên', href: '/admin/members', icon: GraduationCap },
-    { label: 'Quản lý Thư viện', href: '/admin/library', icon: BookOpen },
+    { label: 'Quản lý thông báo', href: '/admin/announcements', icon: Bell },
+    { label: 'Hồ sơ thành viên', href: '/admin/members', icon: GraduationCap },
+    { label: 'Quản lý thư viện', href: '/admin/library', icon: BookOpen },
     { label: 'Thời khóa biểu', href: '/admin/timetable', icon: Calendar },
     { label: 'Cài đặt lớp học', href: '/admin/settings', icon: Settings },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#060913] text-slate-100 relative font-sans">
-      <BackgroundParticles />
-
+    <div className="min-h-screen flex flex-col bg-[#141210] text-stone-100 relative font-sans">
       <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Admin Header Neo-Glass */}
-        <header className="h-16 border-b border-indigo-500/20 glass-panel px-3 sm:px-6 flex items-center justify-between sticky top-0 z-40">
+        <header className="h-16 border-b border-white/10 bg-[#1A1614] px-3 sm:px-6 flex items-center justify-between sticky top-0 z-40">
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 active:scale-90 transition-all cursor-pointer"
-              aria-label="Toggle admin menu"
+              className="md:hidden p-2 rounded-xl text-stone-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Mở menu quản trị"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5 text-cyan-400" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5 text-amber-400" /> : <Menu className="w-5 h-5" />}
             </button>
 
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-cyan-500/30 shadow-glow-cyan shrink-0 bg-slate-900">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-stone-900">
               <img src="/logo-11a10.jpg" alt="Logo 11A10" className="w-full h-full object-cover" />
             </div>
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-display font-black text-white text-xs sm:text-base tracking-wider truncate max-w-[140px] xs:max-w-none">
-                  11A10 CONTROL
+                <span className="font-display font-bold text-white text-xs sm:text-base tracking-tight truncate max-w-[140px] xs:max-w-none">
+                  Quản trị 11A10
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-cyan-300 font-sans font-bold px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 shrink-0">
+                <span className="text-[9px] sm:text-[10px] text-amber-300 font-sans font-bold px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-400/25 shrink-0">
                   ADMIN
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 font-medium hidden sm:block">Bảng quản trị Ban Cán Sự & GVCN • THPT Cát Tiên</p>
+              <p className="text-[10px] text-stone-400 font-medium hidden sm:block">Ban Cán Sự &amp; GVCN • THPT Cát Tiên</p>
             </div>
           </div>
 
@@ -89,7 +83,7 @@ export const AdminLayout: React.FC = () => {
             <Link to="/">
               <GlassButton
                 size="sm"
-                contentClassName="flex items-center gap-1.5 text-xs text-slate-200 font-medium"
+                contentClassName="flex items-center gap-1.5 text-xs text-stone-200 font-medium"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Về trang chủ</span>
@@ -107,40 +101,38 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Backdrop for Mobile Admin Drawer */}
         {isMobileMenuOpen && (
           <div
             onClick={() => setIsMobileMenuOpen(false)}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md md:hidden animate-in fade-in"
+            className="fixed inset-0 z-50 bg-black/60 md:hidden"
           />
         )}
 
-        {/* Mobile Admin Drawer */}
         <aside
-          className={`fixed left-0 top-0 h-screen w-64 p-4 z-50 flex flex-col justify-between bg-[#060913]/95 backdrop-blur-2xl border-r border-indigo-900/40 shadow-2xl transition-transform duration-300 md:hidden ${
+          className={`fixed left-0 top-0 h-screen w-64 p-4 z-50 flex flex-col justify-between bg-[#141210] border-r border-white/10 transition-transform duration-200 md:hidden ${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <span className="text-xs font-sans font-bold text-cyan-400 uppercase tracking-wider">
-                MENU QUẢN TRỊ
+              <span className="text-xs font-sans font-bold text-amber-400 uppercase tracking-wider">
+                Menu quản trị
               </span>
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white"
+                className="p-1 rounded-lg text-stone-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-3 rounded-2xl bg-indigo-950/40 border border-indigo-500/20 shadow-inner">
+            <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
               <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <p className="text-xs text-indigo-300 font-bold truncate">{user?.displayName || 'Admin'}</p>
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <p className="text-xs text-stone-100 font-bold truncate">{user?.displayName || 'Admin'}</p>
               </div>
-              <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
+              <p className="text-[10px] text-stone-400 truncate">{user?.email}</p>
             </div>
 
             <div className="pt-2">
@@ -152,15 +144,14 @@ export const AdminLayout: React.FC = () => {
           </div>
         </aside>
 
-        {/* Admin Body with Sidebar */}
         <div className="flex-1 flex">
-          <aside className="w-64 glass-panel border-r border-indigo-900/30 p-4 space-y-6 hidden md:block shrink-0">
-            <div className="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-500/20 shadow-inner">
+          <aside className="w-64 bg-[#1A1614] border-r border-white/10 p-4 space-y-6 hidden md:block shrink-0">
+            <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
               <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <p className="text-xs text-indigo-300 font-bold truncate">{user?.displayName || 'Admin'}</p>
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <p className="text-xs text-stone-100 font-bold truncate">{user?.displayName || 'Admin'}</p>
               </div>
-              <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
+              <p className="text-[10px] text-stone-400 truncate">{user?.email}</p>
             </div>
 
             <div className="pt-2">

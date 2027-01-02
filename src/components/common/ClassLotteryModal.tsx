@@ -19,11 +19,10 @@ import {
   Maximize2,
   Users,
   CheckCircle2,
-  Sparkles,
+  Award,
   Zap,
   Layers,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { cyberAudio } from '@/utils/cyberAudio';
 import { toast } from 'sonner';
 
@@ -101,14 +100,6 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
     setIsSpinning(false);
     setWinner(chosenWinner);
     cyberAudio.playFanfare();
-
-    try {
-      confetti({
-        particleCount: 100,
-        spread: 75,
-        origin: { y: 0.6 },
-      });
-    } catch {}
   };
 
   const handleMarkCalled = (studentId: string) => {
@@ -128,49 +119,46 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-3xl max-h-[96vh] sm:max-h-[92vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-slate-900 border border-white/10 p-3.5 sm:p-6 text-center space-y-3 sm:space-y-4 shadow-2xl my-auto">
-        {/* Nút đóng modal */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 overflow-y-auto">
+      <div className="relative w-full max-w-3xl max-h-[96vh] sm:max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1A1614] border border-white/10 p-3.5 sm:p-6 text-center space-y-3 sm:space-y-4 my-auto">
         <button
           onClick={onClose}
-          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center transition-colors z-20 text-xs sm:text-base"
+          aria-label="Đóng"
+          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-stone-300 flex items-center justify-center transition-colors z-20"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Tiêu đề Modal & Nút mở toàn màn hình */}
         <div className="space-y-1 sm:space-y-1.5 pt-1">
           <div className="flex items-center justify-center gap-3 sm:gap-4">
-            <span className="inline-flex items-center gap-1.5 text-slate-400 text-[10px] sm:text-xs font-sans">
-              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-              <span>Bốc Thăm & Gọi Tên 11A10</span>
+            <span className="inline-flex items-center gap-1.5 text-stone-400 text-[10px] sm:text-xs font-sans">
+              <span>Bốc thăm &amp; gọi tên 11A10</span>
             </span>
             <Link
               to="/vong-quay"
               onClick={onClose}
-              className="text-[10px] sm:text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1 font-medium transition-colors"
+              className="text-[10px] sm:text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 font-medium transition-colors"
             >
               <Maximize2 className="w-3 h-3" />
-              <span>Chế độ chiếu Tivi</span>
+              <span>Mở toàn màn hình</span>
             </Link>
           </div>
-          <h2 className="font-display text-base sm:text-2xl font-black text-white">
-            Chọn Ngẫu Nhiên Học Sinh Lên Bảng
+          <h2 className="font-display text-base sm:text-2xl font-bold text-white">
+            Chọn ngẫu nhiên học sinh lên bảng
           </h2>
-          <p className="text-[10px] sm:text-xs text-slate-400 max-w-md mx-auto">
-            Bốc thăm cả lớp 46 học sinh: Thẻ bài, Vòng quay, Xèng số, Đua vịt & UFO bắt cóc
+          <p className="text-[10px] sm:text-xs text-stone-400 max-w-md mx-auto">
+            Thẻ bài, Vòng quay, Xèng số, Đua vịt và UFO
           </p>
         </div>
 
-        {/* Chọn Chế độ chơi */}
         <div className="flex items-center justify-center gap-2 pt-0.5 sm:pt-1">
-          <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-white/5 max-w-full overflow-x-auto scrollbar-thin">
+          <div className="flex items-center gap-1 sm:gap-1.5 bg-[#120F0D] p-1 rounded-xl border border-white/10 max-w-full overflow-x-auto scrollbar-thin">
             {[
-              { id: 'card', label: '🃏 46 Thẻ bài', title: 'Lật 46 thẻ bài ma thuật' },
-              { id: 'wheel', label: '🎡 Vòng quay', title: 'Vòng quay kỳ diệu' },
-              { id: 'slot', label: '🎰 Xèng số', title: 'Quay số xèng tốc độ' },
-              { id: 'duck', label: '🦆 Đua vịt', title: 'Đua vịt cao tốc' },
-              { id: 'ufo', label: '🛸 UFO bắt cóc', title: 'UFO quét và bắt cóc' },
+              { id: 'card', label: 'Thẻ bài', title: 'Lật thẻ bài' },
+              { id: 'wheel', label: 'Vòng quay', title: 'Vòng quay' },
+              { id: 'slot', label: 'Xèng số', title: 'Quay số xèng' },
+              { id: 'duck', label: 'Đua vịt', title: 'Đua vịt' },
+              { id: 'ufo', label: 'UFO', title: 'UFO gọi tên' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -179,10 +167,10 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
                   setGameMode(tab.id as any);
                   cyberAudio.playClick();
                 }}
-                className={`px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap active:scale-95 ${
+                className={`px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap ${
                   gameMode === tab.id
-                    ? 'text-white font-semibold bg-white/10 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'text-white font-semibold bg-[#C2410C]'
+                    : 'text-stone-400 hover:text-white'
                 }`}
                 title={tab.title}
               >
@@ -192,22 +180,21 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
           </div>
         </div>
 
-        {/* Thanh trạng thái sĩ số & Tránh gọi trùng */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-950/60 border border-white/5 text-[10px] sm:text-xs">
-          <div className="flex items-center gap-1.5 sm:gap-2 text-slate-300">
-            <Users className="w-3.5 h-3.5 text-indigo-400" />
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 px-3 py-2 rounded-xl bg-[#120F0D] border border-white/10 text-[10px] sm:text-xs">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-stone-300">
+            <Users className="w-3.5 h-3.5 text-amber-400" />
             <span>
-              Sĩ số: <strong className="text-white">{allStudents.length} học sinh</strong> • Sẵn sàng: <strong className="text-amber-400">{activeCandidates.length}</strong>
+              Sĩ số: <strong className="text-white">{allStudents.length} học sinh</strong> • Còn lại: <strong className="text-amber-400">{activeCandidates.length}</strong>
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-1.5 cursor-pointer text-slate-300 select-none">
+            <label className="flex items-center gap-1.5 cursor-pointer text-stone-300 select-none">
               <input
                 type="checkbox"
                 checked={excludeCalled}
                 onChange={(e) => setExcludeCalled(e.target.checked)}
-                className="rounded border-slate-700 bg-slate-900 text-blue-600"
+                className="rounded border-stone-700 bg-stone-900 accent-[#C2410C]"
               />
               <span>Tránh gọi trùng ({calledIds.length})</span>
             </label>
@@ -225,7 +212,7 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
             <button
               type="button"
               onClick={handleToggleSound}
-              className="text-slate-400 hover:text-white p-1"
+              className="text-stone-400 hover:text-white p-1"
               title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-red-400" />}
@@ -233,19 +220,12 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
           </div>
         </div>
 
-        {/* Khung tương tác trò chơi */}
-        <div className="relative py-6 px-4 rounded-3xl bg-gradient-to-b from-slate-900/90 via-indigo-950/40 to-slate-900/90 border border-white/10 backdrop-blur-2xl flex flex-col items-center justify-center min-h-[360px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.1)]">
-          {/* Ambient Lighting */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-gradient-to-tr from-indigo-600/25 via-purple-600/20 to-cyan-500/20 rounded-full blur-3xl opacity-80" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.15)_0%,transparent_70%)]" />
-          </div>
-
+        <div className="relative py-6 px-4 rounded-2xl bg-[#120F0D] border border-white/10 flex flex-col items-center justify-center min-h-[360px] overflow-hidden">
           {activeCandidates.length === 0 ? (
             <div className="text-center py-8 space-y-3 relative z-10">
               <Trophy className="w-10 h-10 text-amber-400 mx-auto" />
               <h4 className="text-base font-bold text-white">Đã gọi hết học sinh trong danh sách!</h4>
-              <p className="text-xs text-slate-400">Bấm đặt lại để bắt đầu vòng gọi mới.</p>
+              <p className="text-xs text-stone-400">Bấm đặt lại để bắt đầu vòng gọi mới.</p>
               <GlassButton size="sm" variant="primary" onClick={handleResetCalled}>
                 <span>Đặt lại lượt gọi</span>
               </GlassButton>
@@ -294,57 +274,44 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
             </div>
           )}
 
-          {/* Popup trúng giải */}
           {winner && (
-            <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-200">
-              {/* Outer Golden Glow Halo */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] bg-gradient-to-tr from-amber-500/25 via-purple-600/20 to-indigo-500/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
-
-              <div className="w-full max-w-[90vw] sm:max-w-xs rounded-2xl sm:rounded-3xl bg-gradient-to-b from-slate-900/95 via-indigo-950/90 to-slate-900/95 border border-white/15 p-4 sm:p-6 text-center space-y-3 sm:space-y-4 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(245,158,11,0.2)] relative overflow-hidden">
-                {/* Top Radiant Bar */}
-                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-rose-400 to-indigo-400" />
-
-                {/* Close Button X */}
+            <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/80">
+              <div className="w-full max-w-[90vw] sm:max-w-xs rounded-2xl bg-[#1A1614] border border-amber-400/30 p-5 sm:p-6 text-center space-y-4 relative">
                 <button
                   type="button"
                   onClick={() => setWinner(null)}
-                  className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+                  aria-label="Đóng"
+                  className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-stone-400 hover:text-white flex items-center justify-center transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
 
-                {/* Celebration Trophy Icon */}
-                <div className="relative mx-auto w-12 h-12 sm:w-16 sm:h-16 pt-0.5 sm:pt-1">
-                  <div className="absolute inset-0 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 blur-md opacity-50 animate-pulse" />
-                  <div className="relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-amber-400 via-amber-500 to-rose-500 flex items-center justify-center text-white shadow-lg ring-4 ring-white/20">
-                    <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-amber-100 drop-shadow" />
-                  </div>
+                <div className="mx-auto w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                  <Trophy className="w-6 h-6" />
                 </div>
 
-                {/* Text Content */}
-                <div className="space-y-1 sm:space-y-1.5">
+                <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-sans tracking-wider uppercase">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>CHÚC MỪNG BẠN</span>
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Kết quả gọi tên</span>
                   </div>
 
-                  <h3 className="text-lg sm:text-2xl font-black tracking-tight font-display bg-gradient-to-r from-amber-100 via-white to-amber-200 bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(251,191,36,0.35)] pt-0.5">
+                  <h3 className="text-lg sm:text-2xl font-bold tracking-tight font-display text-white pt-0.5">
                     {winner.fullName}
                   </h3>
 
                   <div className="flex items-center justify-center gap-2 pt-0.5 text-xs font-sans">
-                    <span className="text-blue-400 font-semibold">
+                    <span className="text-amber-300 font-semibold">
                       {winner.role || 'Thành viên'}
                     </span>
-                    <span className="text-slate-500">•</span>
-                    <span className="text-slate-400">
+                    <span className="text-stone-500">•</span>
+                    <span className="text-stone-400">
                       11A10 • Cát Tiên
                     </span>
                   </div>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex flex-col gap-1.5 sm:gap-2 pt-1">
+                <div className="flex flex-col gap-2 pt-1">
                   <GlassButton
                     size="sm"
                     variant="primary"
@@ -352,8 +319,8 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
                     className="w-full"
                     contentClassName="flex items-center justify-center gap-2 text-xs font-semibold text-white py-0.5"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                    <span>Đánh dấu đã hoàn thành</span>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Đánh dấu đã gọi</span>
                   </GlassButton>
 
                   <GlassButton
@@ -361,9 +328,9 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
                     variant="secondary"
                     onClick={() => setWinner(null)}
                     className="w-full"
-                    contentClassName="flex items-center justify-center gap-2 text-xs font-semibold text-slate-200 py-0.5"
+                    contentClassName="flex items-center justify-center gap-2 text-xs font-semibold text-stone-200 py-0.5"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
+                    <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
                     <span>Quay bạn tiếp theo</span>
                   </GlassButton>
                 </div>

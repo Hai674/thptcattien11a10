@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Play, RotateCcw, Shuffle, Trophy, Sparkles, CircleDot } from 'lucide-react';
+import { Play, RotateCcw, Shuffle, Trophy, CircleDot } from 'lucide-react';
 import { StudentCandidate } from '@/data/classDefaultStudents';
 import { cyberAudio } from '@/utils/cyberAudio';
 import { getGivenName } from '@/utils/nameUtils';
@@ -669,7 +669,7 @@ export const PlinkoDropGame: React.FC<MiniGameProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-slate-900/75 border border-cyan-500/20 backdrop-blur-md">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500/25 to-fuchsia-500/25 border border-cyan-400/30 flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4 text-cyan-300" />
+            <CircleDot className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-left min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-white truncate">

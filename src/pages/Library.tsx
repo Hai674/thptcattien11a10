@@ -15,7 +15,6 @@ import {
   ChevronRight,
   Send,
   Camera,
-  Sparkles,
   Plus,
   MoreHorizontal,
   GraduationCap,
@@ -650,7 +649,7 @@ export const LibraryPage: React.FC = () => {
                   }}
                   className="py-2 rounded-xl flex items-center justify-center gap-2 text-slate-300 hover:bg-white/5 font-medium transition-colors"
                 >
-                  <Share2 className="w-4 h-4 text-indigo-400" />
+                  <Share2 className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   <span>Chia sẻ</span>
                 </button>
               </div>

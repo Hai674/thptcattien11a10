@@ -31,22 +31,21 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-10 animate-in fade-in duration-300 pb-20">
-      {/* Banner Quản trị Liquid Glass */}
       <Card className="p-6 sm:p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-start gap-5 max-w-xl">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden border border-amber-500/30 shadow-[0_0_20px_rgba(245,158,11,0.2)] shrink-0 hidden sm:block bg-slate-900">
+          <div className="w-16 h-16 rounded-2xl overflow-hidden border border-white/15 shrink-0 hidden sm:block bg-stone-900">
             <img src="/logo-11a10.jpg" alt="Logo Lớp 11A10" className="w-full h-full object-cover" />
           </div>
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 text-amber-300 text-[11px] font-sans tracking-wider uppercase">
               <Shield className="w-3.5 h-3.5 text-amber-400" />
-              <span>GẮN KẾT &amp; VƯƠN XA • TỰ HÀO 11A10</span>
+              <span>Lớp 11A10 • THPT Cát Tiên</span>
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
               Bảng điều khiển quản trị
             </h1>
             <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-              Hệ thống quản lý nội bộ tập thể lớp 11A10 — THPT Cát Tiên, Lâm Đồng.
+              Quản lý nội bộ tập thể lớp 11A10, THPT Cát Tiên, Lâm Đồng.
             </p>
           </div>
         </div>
@@ -66,14 +65,13 @@ export const AdminDashboard: React.FC = () => {
               size="sm"
               variant="secondary"
             >
-              <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+              <Calendar className="w-3.5 h-3.5 text-amber-400" />
               <span>Thời khóa biểu</span>
             </GlassButton>
           </Link>
         </div>
       </Card>
 
-      {/* 4 Thẻ Thống Kê Chỉ Số Liquid Glass */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
@@ -110,7 +108,7 @@ export const AdminDashboard: React.FC = () => {
             >
               <div className="flex items-center justify-between text-white/60">
                 <span className="text-xs font-sans">{stat.label}</span>
-                <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-white/80 backdrop-blur-md">
+                <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white/80">
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
@@ -143,7 +141,7 @@ export const AdminDashboard: React.FC = () => {
 
           <div className="space-y-2.5 text-xs">
             {usersList.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-white/[0.04] border border-white/10 text-center text-white/60 space-y-2 backdrop-blur-md">
+              <div className="p-6 rounded-2xl bg-white/[0.04] border border-white/10 text-center text-white/60 space-y-2">
                 <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto" />
                 <p className="text-xs text-white/80 font-medium">Chưa có tài khoản nào được tạo</p>
                 <p className="text-[11px] text-white/50">Khi học sinh đăng ký tài khoản, danh sách sẽ hiển thị tại đây</p>
@@ -152,7 +150,7 @@ export const AdminDashboard: React.FC = () => {
               usersList.slice(0, 4).map((student) => (
                 <div
                   key={student.uid}
-                  className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between hover:bg-white/[0.08] transition-colors backdrop-blur-md"
+                  className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between hover:bg-white/[0.08] transition-colors"
                 >
                   <div>
                     <p className="font-medium text-white">{student.displayName || 'Học sinh'}</p>
@@ -165,7 +163,7 @@ export const AdminDashboard: React.FC = () => {
                       student.status === 'blocked'
                         ? 'text-red-300'
                         : student.role === 'admin'
-                        ? 'text-indigo-300'
+                        ? 'text-amber-300'
                         : 'text-emerald-300'
                     }`}>
                       {student.status === 'blocked' ? 'Bị khóa' : student.role === 'admin' ? 'Admin' : 'Hoạt động'}

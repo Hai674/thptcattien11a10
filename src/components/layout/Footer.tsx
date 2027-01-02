@@ -38,7 +38,7 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-[11px] text-stone-500 dark:text-stone-400 mt-1">
-              <span>Năm học 2026 – 2027</span>
+              <span>Năm học 2026 - 2027</span>
               <span className="hidden sm:inline opacity-40">•</span>
               <Link to="/thoi-khoa-bieu" className="hover:text-red-700 dark:hover:text-amber-300 transition-colors">
                 Thời khóa biểu
@@ -56,13 +56,13 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Ở giữa: Liên kết TikTok chính thức */}
+        {/* Liên kết TikTok lớp */}
         <a
           href="https://www.tiktok.com/@11a10bomaylanhat"
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 dark:bg-white/[0.04] hover:bg-stone-50 dark:hover:bg-white/[0.09] border border-stone-200 dark:border-white/15 hover:border-red-400/60 dark:hover:border-amber-400/45 text-stone-800 dark:text-stone-200 hover:text-stone-950 dark:hover:text-white transition-all shadow-sm active:scale-95"
-          title="Kênh TikTok chính thức Lớp 11A10 (@11a10bomaylanhat)"
+          className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white dark:bg-white/[0.04] hover:bg-stone-50 dark:hover:bg-white/[0.09] border border-stone-200 dark:border-white/15 hover:border-red-400/60 dark:hover:border-amber-400/45 text-stone-800 dark:text-stone-200 hover:text-stone-950 dark:hover:text-white transition-colors"
+          title="Kênh TikTok Lớp 11A10 (@11a10bomaylanhat)"
         >
           <span className="w-5 h-5 rounded-full bg-stone-900 dark:bg-black flex items-center justify-center text-white group-hover:text-rose-400 transition-colors shrink-0">
             <TikTokIcon className="w-3 h-3" />
@@ -75,10 +75,10 @@ export const Footer: React.FC = () => {
           </span>
         </a>
 
-        {/* Bên phải: Chữ ký độc quyền */}
+        {/* Tác giả */}
         <div className="flex items-center justify-center md:justify-end">
           <span className="text-[11px] text-stone-500 dark:text-stone-400">
-            Bản quyền độc quyền{' '}
+            Thực hiện bởi{' '}
             <strong className="font-display text-red-700 dark:text-amber-300 font-bold">
               Haibdos × Tajbun_Hwg
             </strong>
