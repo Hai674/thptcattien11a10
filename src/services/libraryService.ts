@@ -1,8 +1,70 @@
-import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  setDoc,
+} from 'firebase/firestore';
 import { LibraryItem } from '@/types';
 import { db, isFirebaseConfigured } from '@/firebase/config';
 
 const STORAGE_KEY = '11a10_library_items';
+
+function mapLibraryDoc(id: string, row: Record<string, unknown>): LibraryItem {
+  const name = String(row.name || '');
+  return {
+    id: String(row.id || id),
+    name,
+    category: String(row.category || 'Tài liệu') as LibraryItem['category'],
+    subject: String(row.subject || 'Chung'),
+    fileUrl: String(row.fileUrl || ''),
+    storagePath: `library/${row.category || 'Tài liệu'}/${name}`,
+    fileType: name.split('.').pop() || 'pdf',
+    fileSize: typeof row.fileSize === 'number' ? row.fileSize : 0,
+    description: String(row.description || ''),
+    uploadedBy: String(row.uploadedBy || 'Ban Cán Sự 11A10'),
+    uploadedAt: String(row.uploadedAt || ''),
+    downloads: 0,
+  };
+}
+
+export function isValidLibraryUrl(url: string): boolean {
+  if (!url) return true;
+  return (url.startsWith('https://') || url.startsWith('http://')) && url.length <= 2048;
+}
+
+export function toLibraryFirestoreDoc(item: LibraryItem): Record<string, unknown> {
+  const name = item.name.trim().slice(0, 240);
+  if (!name) {
+    throw new Error('Vui lòng nhập tên tài liệu.');
+  }
+  const cleanUrl = (item.fileUrl || '').trim();
+  if (cleanUrl && !isValidLibraryUrl(cleanUrl)) {
+    throw new Error('Đường dẫn tài liệu phải bắt đầu bằng https:// hoặc http://.');
+  }
+  return {
+    id: item.id.slice(0, 128),
+    name,
+    category: (item.category || 'Tài liệu').trim().slice(0, 80),
+    subject: (item.subject || 'Chung').trim().slice(0, 80),
+    fileSize: Math.max(0, Math.min(104857600, Math.floor(Number(item.fileSize) || 0))),
+    fileUrl: cleanUrl.slice(0, 2048),
+    description: (item.description || '').trim().slice(0, 2000),
+    uploadedBy: (item.uploadedBy || 'Ban Cán Sự 11A10').trim().slice(0, 120),
+    uploadedAt: String(item.uploadedAt || new Date().toISOString()).slice(0, 64),
+  };
+}
+
+function formatLibraryError(err: unknown, fallback: string): Error {
+  const code = (err as { code?: string })?.code;
+  if (code === 'permission-denied') {
+    return new Error('Tài khoản hiện tại không có quyền cập nhật thư viện. Hãy đăng nhập bằng email quản trị.');
+  }
+  return new Error(fallback);
+}
 
 /**
  * Tải danh sách tài liệu từ localStorage
@@ -51,82 +113,65 @@ export async function fetchLibraryFromSupabase(): Promise<LibraryItem[]> {
   try {
     const q = query(collection(db, 'library_items'), orderBy('uploadedAt', 'desc'));
     const snap = await getDocs(q);
-    if (snap.empty) return local;
-
-    const mapped: LibraryItem[] = snap.docs.map((d) => {
-      const row = d.data();
-      return {
-        id: String(row.id || d.id),
-        name: String(row.name || ''),
-        category: String(row.category || 'Tài liệu') as LibraryItem['category'],
-        subject: String(row.subject || 'Chung'),
-        fileUrl: String(row.fileUrl || ''),
-        storagePath: `library/${row.category || 'Tài liệu'}/${row.name}`,
-        fileType: String(row.name || '').split('.').pop() || 'pdf',
-        fileSize: typeof row.fileSize === 'number' ? row.fileSize : 0,
-        description: String(row.description || ''),
-        uploadedBy: String(row.uploadedBy || 'Ban Cán Sự 11A10'),
-        uploadedAt: String(row.uploadedAt || ''),
-        downloads: 0,
-      };
-    });
-
+    const mapped = snap.docs.map((d) => mapLibraryDoc(d.id, d.data()));
     saveLibraryToStorage(mapped);
     return mapped;
-  } catch {
+  } catch (err) {
+    console.warn('Không tải được thư viện từ Firestore:', err);
     return local;
   }
 }
 
-export function addLibraryItemToStorage(item: LibraryItem): LibraryItem[] {
-  const current = loadLibraryFromStorage();
-  const next = [item, ...current];
-  saveLibraryToStorage(next);
-
-  if (isFirebaseConfigured) {
-    const docData: Record<string, unknown> = {
-      id: item.id,
-      name: item.name.slice(0, 240),
-      category: item.category.slice(0, 80),
-      subject: (item.subject || 'Chung').slice(0, 80),
-      fileSize: Math.max(0, Math.min(104857600, Math.floor(Number(item.fileSize) || 0))),
-      description: (item.description || '').slice(0, 2000),
-      uploadedBy: (item.uploadedBy || 'Ban Cán Sự 11A10').slice(0, 120),
-      uploadedAt: String(item.uploadedAt || new Date().toISOString()),
-    };
-    if (item.fileUrl && (item.fileUrl.startsWith('https://') || item.fileUrl.startsWith('http://'))) {
-      docData.fileUrl = item.fileUrl.slice(0, 2048);
+export function subscribeLibraryItems(
+  onData: (items: LibraryItem[]) => void
+): () => void {
+  if (!isFirebaseConfigured) return () => {};
+  const q = query(collection(db, 'library_items'), orderBy('uploadedAt', 'desc'));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const mapped = snap.docs.map((d) => mapLibraryDoc(d.id, d.data()));
+      saveLibraryToStorage(mapped);
+      onData(mapped);
+    },
+    (err) => {
+      console.warn('Lỗi theo dõi thư viện Firestore:', err);
     }
-    setDoc(doc(db, 'library_items', item.id), docData).catch((err) => {
-      console.warn('Lỗi lưu tài liệu lên Firestore:', err);
-    });
-  }
-
-  return next;
+  );
 }
 
-export function deleteLibraryItemFromStorage(id: string): LibraryItem[] {
-  const current = loadLibraryFromStorage();
-  const next = current.filter((it) => it.id !== id);
-  saveLibraryToStorage(next);
-
-  if (isFirebaseConfigured) {
-    deleteDoc(doc(db, 'library_items', id)).catch((err) => {
-      console.warn('Lỗi xóa tài liệu trên Firestore:', err);
-    });
+export async function addLibraryItemToSupabase(item: LibraryItem): Promise<void> {
+  if (!isFirebaseConfigured) {
+    throw new Error('Firebase chưa được cấu hình nên tài liệu chưa thể đồng bộ lên website.');
   }
+  const docData = toLibraryFirestoreDoc(item);
+  try {
+    await setDoc(doc(db, 'library_items', item.id), docData);
+  } catch (err) {
+    console.error('Lỗi lưu tài liệu lên Firestore:', err);
+    throw formatLibraryError(err, 'Không thể lưu tài liệu lên máy chủ. Vui lòng thử lại.');
+  }
+}
 
-  return next;
+export async function deleteLibraryItemFromSupabase(id: string): Promise<void> {
+  if (!isFirebaseConfigured) {
+    throw new Error('Firebase chưa được cấu hình nên không thể xóa tài liệu trên website.');
+  }
+  try {
+    await deleteDoc(doc(db, 'library_items', id));
+  } catch (err) {
+    console.error('Lỗi xóa tài liệu trên Firestore:', err);
+    throw formatLibraryError(err, 'Không thể xóa tài liệu trên máy chủ. Vui lòng thử lại.');
+  }
 }
 
 /**
- * Tải xuống tài liệu thực (hỗ trợ Data URL và HTTP URL)
+ * Tải xuống hoặc mở liên kết tài liệu
  */
 export function triggerDocumentDownload(item: LibraryItem): void {
-  if (item.fileUrl && (item.fileUrl.startsWith('data:') || item.fileUrl.startsWith('http'))) {
+  if (item.fileUrl && (item.fileUrl.startsWith('https://') || item.fileUrl.startsWith('http://'))) {
     const a = document.createElement('a');
     a.href = item.fileUrl;
-    a.download = item.name;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     document.body.appendChild(a);

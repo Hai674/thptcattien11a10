@@ -56,37 +56,47 @@ export const AdminSettingsPage: React.FC = () => {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const config = {
-      className,
-      schoolName,
-      headTeacher,
-      schoolYear,
-      cohort,
-      slogan,
-      requireApproval,
+      className: className.trim(),
+      schoolName: schoolName.trim(),
+      headTeacher: headTeacher.trim(),
+      schoolYear: schoolYear.trim(),
+      cohort: cohort.trim(),
+      slogan: slogan.trim(),
+      requireApproval: Boolean(requireApproval),
     };
-    localStorage.setItem('11a10_class_settings', JSON.stringify(config));
-    if (isFirebaseConfigured) {
+    try {
+      if (!isFirebaseConfigured) {
+        throw new Error('Firebase chưa được cấu hình nên cài đặt chưa thể đồng bộ lên website.');
+      }
       await setDoc(doc(db, 'class_settings', '11A10'), {
         id: '11A10',
-        className: className.slice(0, 64),
-        schoolName: schoolName.slice(0, 120),
-        headTeacher: headTeacher.slice(0, 120),
-        schoolYear: schoolYear.slice(0, 32),
-        cohort: cohort.slice(0, 32),
-        slogan: slogan.slice(0, 200),
-        requireApproval: Boolean(requireApproval),
+        className: config.className.slice(0, 64),
+        schoolName: config.schoolName.slice(0, 120),
+        headTeacher: config.headTeacher.slice(0, 120),
+        schoolYear: config.schoolYear.slice(0, 32),
+        cohort: config.cohort.slice(0, 32),
+        slogan: config.slogan.slice(0, 200),
+        requireApproval: config.requireApproval,
         updatedAt: new Date().toISOString(),
       });
+      localStorage.setItem('11a10_class_settings', JSON.stringify(config));
+      toast.success('Đã lưu và đồng bộ cấu hình cài đặt chung của lớp 11A10');
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      toast.error(
+        code === 'permission-denied'
+          ? 'Tài khoản hiện tại không có quyền cập nhật cài đặt. Hãy đăng nhập bằng email quản trị.'
+          : err instanceof Error
+          ? err.message
+          : 'Không thể lưu cài đặt lên máy chủ.'
+      );
     }
-    toast.success('Đã lưu cấu hình cài đặt chung của lớp 11A10 thành công');
   };
 
   return (
     <div className="max-w-3xl space-y-6 animate-in fade-in duration-300">
-      <Card className="flex items-center gap-4 p-6 rounded-2xl">
-        <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
-          <Settings className="w-8 h-8" />
-        </div>
+      <Card className="flex items-start gap-3 p-6 rounded-2xl">
+        <Settings className="w-6 h-6 text-amber-400 mt-1 shrink-0" />
         <div>
           <h1 className="text-2xl font-extrabold text-white">Cài Đặt Hệ Thống Lớp Học</h1>
           <p className="text-xs text-stone-300 mt-1">

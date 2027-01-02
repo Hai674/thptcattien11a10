@@ -19,22 +19,25 @@ import {
 } from 'lucide-react';
 import {
   loadMembersFromStorage,
-  fetchMembersFromSupabase,
+  subscribeMembers,
+  upsertMemberToSupabase,
+  syncAllMembersToSupabase,
   saveMembersToStorage,
   downloadSampleMembersExcel,
   parseMembersFromExcel,
 } from '@/services/memberService';
+import { useAuth } from '@/hooks/useAuth';
 import { getGivenName, getAvatarGradient } from '@/utils/nameUtils';
 import { cn } from '@/utils/cn';
 import { toast } from 'sonner';
 
 export const MembersPage: React.FC = () => {
+  const { user, isAdmin } = useAuth();
   const [members, setMembers] = useState<Member[]>(() => loadMembersFromStorage());
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
 
-  // Modal thêm học sinh mới
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newFullName, setNewFullName] = useState('');
   const [newRole, setNewRole] = useState('Thành viên');
@@ -42,16 +45,13 @@ export const MembersPage: React.FC = () => {
   const [newPhone, setNewPhone] = useState('');
   const [newQuote, setNewQuote] = useState('');
   const [newHobbies, setNewHobbies] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetchMembersFromSupabase().then(setMembers);
-  }, []);
-
-  useEffect(() => {
-    saveMembersToStorage(members);
-  }, [members]);
+    return subscribeMembers(setMembers);
+  }, [user?.uid]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -63,39 +63,60 @@ export const MembersPage: React.FC = () => {
         toast.error('Tệp Excel không chứa danh sách hợp lệ');
         return;
       }
+      toast.loading('Đang đồng bộ danh sách lên máy chủ...', { id: 'members-upload' });
+      await syncAllMembersToSupabase(parsed, true);
       setMembers(parsed);
-      toast.success(`Đã nạp thành công ${parsed.length} học sinh từ tệp: ${file.name}`);
-    } catch (err: any) {
-      toast.error(err.message || 'Lỗi khi đọc tệp Excel');
+      saveMembersToStorage(parsed);
+      toast.success(`Đã đồng bộ ${parsed.length} học sinh từ tệp: ${file.name}`, {
+        id: 'members-upload',
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Lỗi khi đọc tệp Excel', {
+        id: 'members-upload',
+      });
     }
 
     if (e.target) e.target.value = '';
   };
 
-  const handleAddMember = (e: React.FormEvent) => {
+  const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFullName.trim()) {
+    const cleanName = newFullName.trim();
+    if (!cleanName) {
       toast.error('Vui lòng nhập họ và tên');
       return;
     }
 
     const newMember: Member = {
       id: `m-${Date.now()}`,
-      fullName: newFullName.trim(),
+      fullName: cleanName,
       role: newRole,
+      position: 'Học sinh',
       birthDate: newBirthDate.trim() || '01/01/2010',
       phone: newPhone.trim() || undefined,
       quote: newQuote.trim() || undefined,
-      hobbies: newHobbies ? newHobbies.split(/[,;]+/).map((s) => s.trim()) : [],
+      hobbies: newHobbies
+        ? newHobbies.split(/[,;]+/).map((s) => s.trim()).filter(Boolean)
+        : [],
     };
 
-    setMembers([newMember, ...members]);
-    setIsAddModalOpen(false);
-    setNewFullName('');
-    setNewPhone('');
-    setNewQuote('');
-    setNewHobbies('');
-    toast.success(`Đã thêm bạn ${newMember.fullName} vào danh sách lớp`);
+    setIsSaving(true);
+    try {
+      await upsertMemberToSupabase(newMember);
+      const next = [newMember, ...members];
+      setMembers(next);
+      saveMembersToStorage(next);
+      setIsAddModalOpen(false);
+      setNewFullName('');
+      setNewPhone('');
+      setNewQuote('');
+      setNewHobbies('');
+      toast.success(`Đã thêm và đồng bộ bạn ${newMember.fullName}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể thêm học sinh.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const filteredMembers = members.filter((m) => {
@@ -125,22 +146,17 @@ export const MembersPage: React.FC = () => {
         className="hidden"
       />
 
-      {/* Header Banner */}
-      <Card className="rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <Card className="rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-sans">
-              <GraduationCap className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
-              <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-extrabold tracking-tight text-stone-900 dark:text-white">
               Danh Sách Học Sinh 11A10
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-              Tổng số hiện tại: <strong className="text-red-700 dark:text-amber-300 font-semibold">{members.length} thành viên</strong>, hỗ trợ thêm thủ công hoặc nhập hàng loạt từ Excel
+              Tổng số hiện tại: <strong className="text-red-700 dark:text-amber-300 font-semibold">{members.length} thành viên</strong> • Năm học 2026 - 2027, THPT Cát Tiên.
+              {!user && ' Đăng nhập để xem danh sách đồng bộ mới nhất.'}
             </p>
           </div>
 
-          {/* Action buttons */}
           <div className="flex flex-wrap items-center gap-2.5">
             <GlassButton
               size="sm"
@@ -152,23 +168,27 @@ export const MembersPage: React.FC = () => {
               <span>Tải file Excel mẫu</span>
             </GlassButton>
 
-            <GlassButton
-              size="sm"
-              variant="primary"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Nạp từ Excel</span>
-            </GlassButton>
+            {isAdmin && (
+              <>
+                <GlassButton
+                  size="sm"
+                  variant="primary"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Nạp từ Excel</span>
+                </GlassButton>
 
-            <GlassButton
-              size="sm"
-              variant="default"
-              onClick={() => setIsAddModalOpen(true)}
-            >
-              <Plus className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
-              <span>Thêm bạn</span>
-            </GlassButton>
+                <GlassButton
+                  size="sm"
+                  variant="default"
+                  onClick={() => setIsAddModalOpen(true)}
+                >
+                  <Plus className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
+                  <span>Thêm bạn</span>
+                </GlassButton>
+              </>
+            )}
           </div>
       </Card>
 
@@ -298,7 +318,7 @@ export const MembersPage: React.FC = () => {
       {selectedMember && (
         <div
           onClick={() => setSelectedMember(null)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in"
         >
           <Card
             onClick={(e) => e.stopPropagation()}
@@ -371,11 +391,11 @@ export const MembersPage: React.FC = () => {
       {isAddModalOpen && (
         <div
           onClick={() => setIsAddModalOpen(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in"
         >
           <Card
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl relative max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg rounded-2xl p-5 sm:p-6 space-y-4 relative max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="font-bold text-white text-base">Thêm học sinh mới vào lớp 11A10</h3>
@@ -395,7 +415,7 @@ export const MembersPage: React.FC = () => {
                   onChange={(e) => setNewFullName(e.target.value)}
                   placeholder="Ví dụ: Nguyễn Văn A"
                   required
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -405,7 +425,7 @@ export const MembersPage: React.FC = () => {
                   <select
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value)}
-                    className="w-full h-10 bg-white/[0.06] border border-white/20 text-xs rounded-xl text-white px-3 backdrop-blur-md focus:border-white/40 focus:outline-none"
+                    className="w-full h-10 bg-white/[0.06] border border-white/20 text-xs rounded-xl text-white px-3 focus:border-white/40 focus:outline-none"
                   >
                     <option value="Thành viên" className="bg-slate-900 text-white">Thành viên</option>
                     <option value="Lớp trưởng" className="bg-slate-900 text-white">Lớp trưởng</option>
@@ -422,18 +442,18 @@ export const MembersPage: React.FC = () => {
                     value={newBirthDate}
                     onChange={(e) => setNewBirthDate(e.target.value)}
                     placeholder="DD/MM/YYYY"
-                    className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                    className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-slate-300">Số điện thoại liên lạc</label>
+                <label className="text-xs text-slate-300">Số điện thoại liên lạc (chỉ lưu nội bộ)</label>
                 <Input
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
                   placeholder="Ví dụ: 0912 345 678"
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -443,7 +463,7 @@ export const MembersPage: React.FC = () => {
                   value={newQuote}
                   onChange={(e) => setNewQuote(e.target.value)}
                   placeholder="Ví dụ: Thanh xuân rực rỡ..."
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -453,7 +473,7 @@ export const MembersPage: React.FC = () => {
                   value={newHobbies}
                   onChange={(e) => setNewHobbies(e.target.value)}
                   placeholder="Ví dụ: Đọc sách, Đá bóng, Ca hát"
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -463,16 +483,13 @@ export const MembersPage: React.FC = () => {
                   size="sm"
                   variant="secondary"
                   onClick={() => setIsAddModalOpen(false)}
+                  disabled={isSaving}
                 >
                   <span>Hủy</span>
                 </GlassButton>
-                <GlassButton
-                  type="submit"
-                  size="sm"
-                  variant="primary"
-                >
+                <GlassButton type="submit" size="sm" variant="primary" disabled={isSaving}>
                   <Plus className="w-3.5 h-3.5 text-white" />
-                  <span>Thêm vào danh sách</span>
+                  <span>{isSaving ? 'Đang lưu...' : 'Thêm vào danh sách'}</span>
                 </GlassButton>
               </div>
             </form>

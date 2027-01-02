@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Member } from '@/types';
 import {
   loadMembersFromStorage,
-  fetchMembersFromSupabase,
+  subscribeMembers,
   upsertMemberToSupabase,
   syncAllMembersToSupabase,
   deleteMemberFromSupabase,
@@ -10,11 +10,11 @@ import {
   downloadSampleMembersExcel,
   parseMembersFromExcel,
 } from '@/services/memberService';
-import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import { GlassButton } from '@/components/ui/glass-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import {
   GraduationCap,
   Plus,
@@ -28,10 +28,12 @@ import {
 import { toast } from 'sonner';
 
 export const AdminMembersPage: React.FC = () => {
+  const { user } = useAuth();
   const [members, setMembers] = useState<Member[]>(() => loadMembersFromStorage());
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [fullName, setFullName] = useState('');
@@ -42,12 +44,8 @@ export const AdminMembersPage: React.FC = () => {
   const [quote, setQuote] = useState('');
 
   useEffect(() => {
-    fetchMembersFromSupabase().then(setMembers);
-  }, []);
-
-  useEffect(() => {
-    saveMembersToStorage(members);
-  }, [members]);
+    return subscribeMembers(setMembers);
+  }, [user?.uid]);
 
   const filteredMembers = members.filter((m) =>
     m.fullName.toLowerCase().includes(search.toLowerCase())
@@ -59,12 +57,19 @@ export const AdminMembersPage: React.FC = () => {
 
     try {
       const parsed = await parseMembersFromExcel(file);
+      if (parsed.length === 0) {
+        toast.error('Tệp Excel không chứa danh sách học sinh hợp lệ.');
+        return;
+      }
+      toast.loading('Đang đồng bộ danh sách lên máy chủ...', { id: 'members-import' });
+      await syncAllMembersToSupabase(parsed, true);
       setMembers(parsed);
       saveMembersToStorage(parsed);
-      syncAllMembersToSupabase(parsed);
-      toast.success(`Đã nạp thành công ${parsed.length} học sinh từ tệp Excel!`);
-    } catch (err: any) {
-      toast.error(err.message || 'Lỗi khi đọc file Excel');
+      toast.success(`Đã đồng bộ ${parsed.length} học sinh từ tệp Excel`, { id: 'members-import' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Lỗi khi nhập file Excel', {
+        id: 'members-import',
+      });
     }
 
     if (e.target) e.target.value = '';
@@ -92,71 +97,84 @@ export const AdminMembersPage: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim()) {
+    const cleanName = fullName.trim();
+    if (!cleanName) {
       toast.error('Vui lòng nhập họ tên học sinh');
       return;
     }
 
-    if (editingId) {
-      setMembers((prev) => {
-        const next = prev.map((m) =>
-          m.id === editingId
-            ? { ...m, fullName, role, birthDate, phone, email, quote }
-            : m
-        );
-        const updated = next.find((m) => m.id === editingId);
-        if (updated) upsertMemberToSupabase(updated);
+    setIsSaving(true);
+    try {
+      if (editingId) {
+        const existing = members.find((m) => m.id === editingId);
+        if (!existing) {
+          toast.error('Không tìm thấy học sinh cần sửa');
+          return;
+        }
+        const updated: Member = {
+          ...existing,
+          fullName: cleanName,
+          role,
+          birthDate: birthDate.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          quote: quote.trim(),
+        };
+        await upsertMemberToSupabase(updated);
+        const next = members.map((m) => (m.id === editingId ? updated : m));
+        setMembers(next);
         saveMembersToStorage(next);
-        return next;
-      });
-      toast.success('Đã cập nhật hồ sơ học sinh thành công');
-    } else {
-      const newMember: Member = {
-        id: `m-${Date.now()}`,
-        fullName,
-        role,
-        position: 'Học sinh',
-        birthDate,
-        phone,
-        email,
-        quote,
-      };
-      setMembers((prev) => {
-        const next = [...prev, newMember];
-        upsertMemberToSupabase(newMember);
+        toast.success('Đã cập nhật và đồng bộ hồ sơ học sinh');
+      } else {
+        const newMember: Member = {
+          id: `m-${Date.now()}`,
+          fullName: cleanName,
+          role,
+          position: 'Học sinh',
+          birthDate: birthDate.trim() || '2010',
+          phone: phone.trim(),
+          email: email.trim(),
+          quote: quote.trim(),
+          hobbies: [],
+        };
+        await upsertMemberToSupabase(newMember);
+        const next = [...members, newMember];
+        setMembers(next);
         saveMembersToStorage(next);
-        return next;
-      });
-      toast.success('Đã thêm học sinh mới vào danh sách lớp 11A10');
+        toast.success('Đã thêm và đồng bộ học sinh mới');
+      }
+      setIsModalOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể lưu hồ sơ học sinh.');
+    } finally {
+      setIsSaving(false);
     }
-
-    setIsModalOpen(false);
   };
 
-  const handleDelete = (id: string, name: string) => {
-    if (confirm(`Bạn có chắc chắn muốn xóa học sinh "${name}" khỏi danh sách lớp không?`)) {
-      setMembers((prev) => {
-        const next = prev.filter((m) => m.id !== id);
-        saveMembersToStorage(next);
-        return next;
-      });
-      toast.success(`Đã xóa ${name}`);
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Bạn có chắc chắn muốn xóa học sinh "${name}" khỏi danh sách lớp không?`)) return;
+    try {
+      await deleteMemberFromSupabase(id);
+      const next = members.filter((m) => m.id !== id);
+      setMembers(next);
+      saveMembersToStorage(next);
+      toast.success(`Đã xóa ${name} trên máy chủ`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể xóa học sinh.');
     }
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
-            <GraduationCap className="w-8 h-8" />
-          </div>
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-2xl">
+        <div className="flex items-start gap-3">
+          <GraduationCap className="w-6 h-6 text-amber-400 mt-1 shrink-0" />
           <div>
             <h1 className="text-2xl font-extrabold text-white">Quản Lý Hồ Sơ Thành Viên 11A10</h1>
             <p className="text-xs text-stone-300 mt-1">
-              Cập nhật thông tin lý lịch, chức vụ Ban cán sự, số điện thoại
+              Cập nhật danh sách, chức vụ Ban cán sự và lời nhắn (SĐT/email chỉ lưu trên thiết bị này để bảo mật)
             </p>
           </div>
         </div>
@@ -169,27 +187,15 @@ export const AdminMembersPage: React.FC = () => {
             className="hidden"
             onChange={handleExcelUpload}
           />
-          <GlassButton
-            size="sm"
-            variant="success"
-            onClick={downloadSampleMembersExcel}
-          >
+          <GlassButton size="sm" variant="success" onClick={downloadSampleMembersExcel}>
             <Download className="w-4 h-4 text-white" />
             <span>Tải mẫu Excel</span>
           </GlassButton>
-          <GlassButton
-            size="sm"
-            variant="primary"
-            onClick={() => fileInputRef.current?.click()}
-          >
+          <GlassButton size="sm" variant="primary" onClick={() => fileInputRef.current?.click()}>
             <Upload className="w-4 h-4 text-white" />
             <span>Nạp Excel</span>
           </GlassButton>
-          <GlassButton
-            size="sm"
-            variant="default"
-            onClick={handleOpenCreate}
-          >
+          <GlassButton size="sm" variant="default" onClick={handleOpenCreate}>
             <Plus className="w-4 h-4 text-amber-400" />
             <span>Thêm bạn mới</span>
           </GlassButton>
@@ -215,7 +221,7 @@ export const AdminMembersPage: React.FC = () => {
                 <th className="p-4">Họ và tên</th>
                 <th className="p-4">Chức vụ lớp</th>
                 <th className="p-4">Ngày sinh</th>
-                <th className="p-4">Liên lạc</th>
+                <th className="p-4">Liên lạc (nội bộ)</th>
                 <th className="p-4 text-right">Thao tác</th>
               </tr>
             </thead>
@@ -227,9 +233,7 @@ export const AdminMembersPage: React.FC = () => {
                     {m.quote && <p className="text-[11px] text-stone-400 italic">"{m.quote}"</p>}
                   </td>
                   <td className="p-4">
-                    <span className="font-semibold text-amber-300">
-                      {m.role}
-                    </span>
+                    <span className="font-semibold text-amber-300">{m.role}</span>
                   </td>
                   <td className="p-4 text-slate-300">{m.birthDate || '-'}</td>
                   <td className="p-4 text-slate-300">
@@ -237,11 +241,7 @@ export const AdminMembersPage: React.FC = () => {
                     <p className="text-[11px] text-slate-400">{m.email || '-'}</p>
                   </td>
                   <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
-                    <GlassButton
-                      size="sm"
-                      variant="primary"
-                      onClick={() => handleOpenEdit(m)}
-                    >
+                    <GlassButton size="sm" variant="primary" onClick={() => handleOpenEdit(m)}>
                       <FileEdit className="w-3.5 h-3.5 text-white" />
                       <span>Sửa</span>
                     </GlassButton>
@@ -261,11 +261,11 @@ export const AdminMembersPage: React.FC = () => {
         </div>
       </Card>
 
-      {/* Modal chỉnh sửa/thêm thành viên Liquid Glass */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <Card className="p-6 max-w-md w-full shadow-2xl relative space-y-4 rounded-3xl">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <Card className="p-6 max-w-md w-full relative space-y-4 rounded-2xl">
             <button
+              type="button"
               onClick={() => setIsModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full bg-white/10 hover:bg-white/20 transition-colors"
             >
@@ -283,7 +283,7 @@ export const AdminMembersPage: React.FC = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Ví dụ: Nguyễn Văn A"
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                   required
                 />
               </div>
@@ -293,7 +293,7 @@ export const AdminMembersPage: React.FC = () => {
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-2 text-xs text-white backdrop-blur-md focus:border-white/40 focus:outline-none"
+                  className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-2 text-xs text-white focus:border-white/40 focus:outline-none"
                 >
                   <option value="Lớp trưởng" className="bg-slate-900 text-white">Lớp trưởng</option>
                   <option value="Lớp phó học tập" className="bg-slate-900 text-white">Lớp phó học tập</option>
@@ -315,27 +315,27 @@ export const AdminMembersPage: React.FC = () => {
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
                     placeholder="15/01/2010"
-                    className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                    className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-slate-300">Số điện thoại</Label>
+                  <Label className="text-slate-300">Số điện thoại (nội bộ)</Label>
                   <Input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="09xx xxx xxx"
-                    className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                    className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-slate-300">Địa chỉ Email</Label>
+                <Label className="text-slate-300">Địa chỉ Email (nội bộ)</Label>
                 <Input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="hocsinh@cattien.edu.vn"
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -345,7 +345,7 @@ export const AdminMembersPage: React.FC = () => {
                   value={quote}
                   onChange={(e) => setQuote(e.target.value)}
                   placeholder="Châm ngôn yêu thích..."
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -355,15 +355,12 @@ export const AdminMembersPage: React.FC = () => {
                   size="sm"
                   variant="secondary"
                   onClick={() => setIsModalOpen(false)}
+                  disabled={isSaving}
                 >
                   <span>Hủy</span>
                 </GlassButton>
-                <GlassButton
-                  type="submit"
-                  size="sm"
-                  variant="primary"
-                >
-                  <span>{editingId ? 'Lưu hồ sơ' : 'Thêm học sinh'}</span>
+                <GlassButton type="submit" size="sm" variant="primary" disabled={isSaving}>
+                  <span>{isSaving ? 'Đang lưu...' : editingId ? 'Lưu hồ sơ' : 'Thêm học sinh'}</span>
                 </GlassButton>
               </div>
             </form>

@@ -19,7 +19,7 @@ import {
   downloadSampleTimetableExcel,
   saveTimetableToStorage,
   loadTimetableFromStorage,
-  fetchTimetableFromSupabase,
+  subscribeTimetable,
   saveTimetableToSupabase,
   countTimetableSlots,
   clearSessionFromTimetable,
@@ -42,9 +42,7 @@ export const TimetablePage: React.FC = () => {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
   useEffect(() => {
-    fetchTimetableFromSupabase().then((remote) => {
-      if (remote) setTimetable(remote);
-    });
+    return subscribeTimetable(setTimetable);
   }, []);
 
   /**

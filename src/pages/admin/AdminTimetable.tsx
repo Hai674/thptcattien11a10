@@ -223,14 +223,12 @@ export const AdminTimetablePage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Tiêu đề trang */}
       <Card className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-6 rounded-2xl border border-white/10 bg-[#1A1614]">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
-            <Calendar className="w-8 h-8" />
-          </div>
+        <div className="flex items-start gap-3">
+          <Calendar className="w-6 h-6 text-amber-400 mt-1 shrink-0" />
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-baseline gap-2.5 flex-wrap">
               <h1 className="text-2xl font-bold text-white tracking-tight">Quản Lý Thời Khóa Biểu</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-sans font-bold bg-white/10 border border-white/20 text-white">
+              <span className="text-xs font-sans font-semibold text-amber-300">
                 Lớp {targetClass}
               </span>
             </div>
@@ -263,9 +261,7 @@ export const AdminTimetablePage: React.FC = () => {
         }`}
       >
         <div className="max-w-2xl mx-auto text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-white/[0.05] border border-white/10 text-amber-400 mx-auto flex items-center justify-center">
-            <FileSpreadsheet className="w-8 h-8" />
-          </div>
+          <FileSpreadsheet className="w-8 h-8 text-amber-400 mx-auto" />
 
           <div>
             <h3 className="text-lg font-bold text-white">
@@ -291,7 +287,6 @@ export const AdminTimetablePage: React.FC = () => {
 
           {/* Các nút bấm tải lên linh hoạt */}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            {/* Input file tự động gộp (cho phép chọn nhiều file cùng lúc) */}
             <input
               ref={autoFileInputRef}
               type="file"
@@ -307,13 +302,11 @@ export const AdminTimetablePage: React.FC = () => {
               size="default"
               variant="primary"
               onClick={() => autoFileInputRef.current?.click()}
-              className="shadow-lg shadow-blue-500/25"
             >
               <Upload className="w-4 h-4 text-white" />
               <span>Tải file TKB (Tự động gộp Sáng + Chiều)</span>
             </GlassButton>
 
-            {/* Input file riêng cho Sáng */}
             <input
               ref={morningFileInputRef}
               type="file"
@@ -334,7 +327,6 @@ export const AdminTimetablePage: React.FC = () => {
               <span>Chỉ cập nhật TKB Sáng</span>
             </GlassButton>
 
-            {/* Input file riêng cho Chiều */}
             <input
               ref={afternoonFileInputRef}
               type="file"
@@ -356,8 +348,7 @@ export const AdminTimetablePage: React.FC = () => {
             </GlassButton>
           </div>
 
-          {/* Trạng thái hiện tại của TKB - Tinh gọn, thanh lịch, không nền màu đằng sau chữ */}
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-6 px-4 py-2 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-slate-300 font-sans">
+          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-3 sm:gap-6 px-4 py-2 text-xs text-slate-300 font-sans">
             <div className="flex items-center gap-2">
               <Sun className="w-3.5 h-3.5 text-slate-400" />
               <span>Sáng: <strong className="text-white font-semibold">{currentStats.morning}</strong> tiết</span>
@@ -408,9 +399,8 @@ export const AdminTimetablePage: React.FC = () => {
             </button>
           </div>
 
-          {/* Nguồn tệp hiện tại - chỉ hiển thị khi có file và cho phép xóa/bỏ tệp bất kỳ lúc nào */}
           {timetable.fileName ? (
-            <div className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-400 font-sans max-w-xl mx-auto w-full">
+            <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 font-sans max-w-xl mx-auto w-full">
               <FileSpreadsheet className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span className="truncate">
                 Nguồn tệp: <span className="text-slate-200 font-medium">{timetable.fileName}</span>
@@ -428,7 +418,7 @@ export const AdminTimetablePage: React.FC = () => {
           ) : null}
 
           {uploadStatus && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-stone-300 text-xs">
+            <div className="inline-flex items-center gap-2 text-stone-300 text-xs">
               <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
               <span>{uploadStatus.message}</span>
             </div>

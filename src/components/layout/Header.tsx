@@ -15,7 +15,10 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { loadAnnouncementsFromStorage } from '@/services/announcementService';
+import {
+  loadAnnouncementsFromStorage,
+  subscribeAnnouncements,
+} from '@/services/announcementService';
 import { cn } from '@/utils/cn';
 
 interface HeaderProps {
@@ -36,10 +39,15 @@ export const Header: React.FC<HeaderProps> = ({
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [notiOpen, setNotiOpen] = useState(false);
+  const [announcements, setAnnouncements] = useState(() => loadAnnouncementsFromStorage());
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
   const notiRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return subscribeAnnouncements(setAnnouncements);
+  }, []);
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -83,7 +91,8 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const recentAnnouncements = loadAnnouncementsFromStorage().slice(0, 3);
+  const recentAnnouncements = announcements.slice(0, 3);
+  const hasUrgent = recentAnnouncements.some((item) => item.priority === 'urgent');
 
   return (
     <header
@@ -116,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-amber-500/40 dark:border-amber-400/35 bg-[#FBF8F3] dark:bg-stone-900 shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0 ring-2 ring-red-600/10 dark:ring-amber-400/15">
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-[#E7E0D6] dark:border-white/15 bg-[#FBF8F3] dark:bg-stone-900 shrink-0">
               <img
                 src="/logo-11a10.jpg"
                 alt="Huy hiệu lớp 11A10 THPT Cát Tiên"
@@ -127,12 +136,12 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div className="shrink-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-baseline gap-2">
                 <span className="font-display font-extrabold text-sm sm:text-base tracking-tight text-stone-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors whitespace-nowrap">
                   11A10
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-[0.06em] varsity-badge-pill text-red-800 dark:text-amber-300 whitespace-nowrap">
-                  <span>THPT CÁT TIÊN</span>
+                <span className="hidden sm:inline text-[11px] font-sans font-medium text-stone-500 dark:text-stone-400 whitespace-nowrap">
+                  THPT Cát Tiên
                 </span>
               </div>
               <p className="text-[10px] text-stone-500 dark:text-stone-400 hidden sm:block font-medium tracking-wide">
@@ -173,10 +182,10 @@ export const Header: React.FC<HeaderProps> = ({
             <Link to="/admin">
               <GlassButton
                 size="sm"
-                variant="purple"
-                contentClassName="flex items-center gap-1.5 text-xs font-semibold text-white"
+                variant="secondary"
+                contentClassName="flex items-center gap-1.5 text-xs font-semibold"
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-3.5 h-3.5 text-red-700 dark:text-amber-400" />
                 <span className="hidden sm:inline">Admin</span>
               </GlassButton>
             </Link>
@@ -195,7 +204,9 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Thông báo lớp học"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 dark:bg-amber-400 rounded-full ring-2 ring-white dark:ring-[#111218]" />
+              {hasUrgent && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 dark:bg-amber-400 rounded-full" />
+              )}
             </GlassButton>
 
             {notiOpen && (

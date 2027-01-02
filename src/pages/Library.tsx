@@ -24,7 +24,7 @@ import { getGivenName } from '@/utils/nameUtils';
 import { LibraryItem } from '@/types';
 import {
   loadLibraryFromStorage,
-  fetchLibraryFromSupabase,
+  subscribeLibraryItems,
   triggerDocumentDownload,
 } from '@/services/libraryService';
 import { BookOpen, Download, FileText } from 'lucide-react';
@@ -78,11 +78,11 @@ export const LibraryPage: React.FC = () => {
     return [];
   });
 
-  const [activeTab, setActiveTab] = useState<'photos' | 'documents'>('photos');
+  const [activeTab, setActiveTab] = useState<'photos' | 'documents'>('documents');
   const [libraryItems, setLibraryItems] = useState<LibraryItem[]>(() => loadLibraryFromStorage());
 
   useEffect(() => {
-    fetchLibraryFromSupabase().then(setLibraryItems);
+    return subscribeLibraryItems(setLibraryItems);
   }, []);
 
   // State tạo bài viết mới
@@ -163,7 +163,7 @@ export const LibraryPage: React.FC = () => {
     setNewCaption('');
     setUploadedImages([]);
     setIsSubmitting(false);
-    toast.success('Đã đăng khoảnh khắc kỷ niệm lên bảng tin lớp');
+    toast.success('Đã lưu bài viết kỷ niệm trên thiết bị này');
   };
 
   // Like / Unlike
@@ -352,7 +352,7 @@ export const LibraryPage: React.FC = () => {
             alt="Ảnh 4"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center text-white font-extrabold text-2xl transition-all group-hover:bg-black/50">
+          <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-extrabold text-2xl transition-all group-hover:bg-black/50">
             +{remaining + 1}
           </div>
         </div>
@@ -375,43 +375,30 @@ export const LibraryPage: React.FC = () => {
       />
 
       {/* Header Banner Thư viện */}
-      <Card className="p-6 sm:p-8 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <Card className="p-6 sm:p-8 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-blue-300 text-xs font-sans mb-2">
-            <Camera className="w-3.5 h-3.5 text-blue-400" />
-            <span>Kỷ Yếu Kỹ Thuật Số • 11A10</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Thư Viện &amp; Kho Lưu Trữ Lớp
           </h1>
           <p className="text-xs text-slate-300 mt-1">
-            Không gian chia sẻ hình ảnh kỷ niệm và tài liệu học tập niên khóa 2026 - 2027 THPT Cát Tiên
+            Tài liệu học tập đồng bộ chung và bảng ảnh kỷ niệm năm học 2026 - 2027, THPT Cát Tiên.
           </p>
         </div>
 
-        {posts.length > 0 && (
+        {activeTab === 'photos' && posts.length > 0 && (
           <Button
             variant="ghost"
             size="sm"
             onClick={handleClearDemoPosts}
             className="text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl"
-            title="Làm trống để đăng ảnh của riêng lớp"
+            title="Làm trống bảng tin ảnh cục bộ"
           >
             Làm trống bảng tin
           </Button>
         )}
       </Card>
 
-      {/* Chuyển đổi giữa Kỷ yếu ảnh và Kho tài liệu học tập */}
       <div className="flex items-center gap-2">
-        <GlassButton
-          size="sm"
-          variant={activeTab === 'photos' ? 'primary' : 'secondary'}
-          onClick={() => setActiveTab('photos')}
-        >
-          <Camera className="w-3.5 h-3.5" />
-          <span>Kỷ yếu &amp; Ảnh lớp ({posts.length})</span>
-        </GlassButton>
         <GlassButton
           size="sm"
           variant={activeTab === 'documents' ? 'primary' : 'secondary'}
@@ -420,25 +407,32 @@ export const LibraryPage: React.FC = () => {
           <BookOpen className="w-3.5 h-3.5" />
           <span>Tài liệu học tập ({libraryItems.length})</span>
         </GlassButton>
+        <GlassButton
+          size="sm"
+          variant={activeTab === 'photos' ? 'primary' : 'secondary'}
+          onClick={() => setActiveTab('photos')}
+        >
+          <Camera className="w-3.5 h-3.5" />
+          <span>Kỷ yếu &amp; Ảnh lớp ({posts.length})</span>
+        </GlassButton>
       </div>
 
       {activeTab === 'documents' ? (
         <div className="space-y-4">
           {libraryItems.length === 0 ? (
-            <Card className="p-12 text-center text-slate-400 rounded-3xl">
+            <Card className="p-12 text-center text-slate-400 rounded-2xl">
               Chưa có tài liệu học tập nào được Ban Cán Sự đăng tải.
             </Card>
           ) : (
             libraryItems.map((doc) => (
-              <Card key={doc.id} className="p-5 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="p-3 rounded-2xl bg-blue-500/15 text-blue-300 border border-blue-500/20 shrink-0">
-                    <FileText className="w-6 h-6" />
-                  </div>
+              <Card key={doc.id} className="p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <FileText className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <h3 className="font-bold text-white text-sm sm:text-base truncate">{doc.name}</h3>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      {doc.subject} • {doc.category} • Đăng bởi {doc.uploadedBy} ({String(doc.uploadedAt)})
+                      {doc.subject} • {doc.category} • Đăng bởi {doc.uploadedBy} (
+                      {doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString('vi-VN') : '-'})
                     </p>
                     {doc.description && (
                       <p className="text-xs text-slate-300 mt-1.5 line-clamp-2">{doc.description}</p>
@@ -450,7 +444,7 @@ export const LibraryPage: React.FC = () => {
                   variant="primary"
                   onClick={() => {
                     triggerDocumentDownload(doc);
-                    toast.success(`Đang tải xuống: ${doc.name}`);
+                    toast.success(`Đang mở tài liệu: ${doc.name}`);
                   }}
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -462,8 +456,11 @@ export const LibraryPage: React.FC = () => {
         </div>
       ) : (
         <>
-      {/* Hộp tạo bài viết phong cách Facebook */}
-      <Card className="p-5 sm:p-6 rounded-3xl space-y-4">
+      <div className="px-4 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-300">
+        Mục ảnh kỷ yếu hiện lưu tạm trên trình duyệt của thiết bị này (chưa đồng bộ lên máy chủ cho máy khác). Tài liệu học tập đã đồng bộ chung qua tab Tài liệu học tập.
+      </div>
+      {/* Hộp tạo bài viết */}
+      <Card className="p-5 sm:p-6 rounded-2xl space-y-4">
         <div className="flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-full overflow-hidden bg-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 border border-blue-500/30">
             {user?.photoURL ? (
@@ -479,7 +476,7 @@ export const LibraryPage: React.FC = () => {
               onChange={(e) => setNewCaption(e.target.value)}
               placeholder={`${user?.displayName || 'Bạn'} ơi, hôm nay lớp 11A10 có kỷ niệm hay bức ảnh nào đẹp muốn lưu lại không?`}
               rows={3}
-              className="w-full bg-white/[0.06] border border-white/20 rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-white/40 focus:bg-white/[0.09] shadow-inner backdrop-blur-md resize-none transition-all"
+              className="w-full bg-white/[0.06] border border-white/20 rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-white/40 focus:bg-white/[0.09] resize-none transition-colors"
             />
 
             {/* Danh sách ảnh đính kèm xem trước */}
@@ -693,7 +690,7 @@ export const LibraryPage: React.FC = () => {
                         if (e.key === 'Enter') handleAddComment(post.id);
                       }}
                       placeholder="Viết bình luận cho bạn bè..."
-                      className="flex-1 h-9 bg-white/[0.06] border border-white/20 rounded-xl px-3.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-white/40 backdrop-blur-md"
+              className="flex-1 h-9 bg-white/[0.06] border border-white/20 rounded-xl px-3.5 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-white/40"
                     />
                     <GlassButton
                       type="button"
@@ -717,7 +714,7 @@ export const LibraryPage: React.FC = () => {
       {activeLightbox && (
         <div
           onClick={() => setActiveLightbox(null)}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 select-none animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none animate-in fade-in"
         >
           {/* Nút đóng */}
           <button

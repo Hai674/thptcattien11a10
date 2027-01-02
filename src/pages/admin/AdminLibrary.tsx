@@ -1,13 +1,15 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { LibraryItem } from '@/types';
 import {
   loadLibraryFromStorage,
-  fetchLibraryFromSupabase,
-  addLibraryItemToStorage,
-  deleteLibraryItemFromStorage,
+  saveLibraryToStorage,
+  subscribeLibraryItems,
+  addLibraryItemToSupabase,
+  deleteLibraryItemFromSupabase,
   triggerDocumentDownload,
+  isValidLibraryUrl,
 } from '@/services/libraryService';
-import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import { GlassButton } from '@/components/ui/glass-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,104 +19,101 @@ import {
   Plus,
   Trash2,
   X,
-  UploadCloud,
   Download,
   FileText,
-  FileCheck,
+  Link2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export const AdminLibraryPage: React.FC = () => {
+  const { user } = useAuth();
   const [items, setItems] = useState<LibraryItem[]>(() => loadLibraryFromStorage());
-
-  React.useEffect(() => {
-    fetchLibraryFromSupabase().then(setItems);
-  }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Tài liệu');
   const [subject, setSubject] = useState('Toán');
   const [description, setDescription] = useState('');
-  const [fileDataUrl, setFileDataUrl] = useState<string>('');
-  const [fileSizeStr, setFileSizeStr] = useState<number>(1024000);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileUrl, setFileUrl] = useState('');
 
-  const handleFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  React.useEffect(() => {
+    return subscribeLibraryItems(setItems);
+  }, []);
 
-    if (!name.trim()) {
-      setName(file.name);
-    }
-    setFileSizeStr(file.size);
-
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const res = ev.target?.result as string;
-      if (res) {
-        setFileDataUrl(res);
-        toast.success(`Đã đính kèm tệp: ${file.name}`);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleUpload = (e: React.FormEvent) => {
+  const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
+    const cleanName = name.trim();
+    const cleanUrl = fileUrl.trim();
+    if (!cleanName) {
       toast.error('Vui lòng nhập tên tài liệu');
+      return;
+    }
+    if (!cleanUrl || !isValidLibraryUrl(cleanUrl)) {
+      toast.error('Vui lòng nhập đường dẫn bắt đầu bằng https:// hoặc http://');
       return;
     }
 
     const newItem: LibraryItem = {
       id: `lib-${Date.now()}`,
-      name: name.trim(),
+      name: cleanName,
       category,
       subject,
       description: description.trim(),
-      fileUrl: fileDataUrl || '#',
-      storagePath: `library/${category}/${name}`,
-      fileType: name.split('.').pop() || 'pdf',
-      fileSize: fileSizeStr,
-      uploadedBy: 'Ban Cán Sự (Admin)',
-      uploadedAt: new Date().toISOString().split('T')[0],
+      fileUrl: cleanUrl,
+      storagePath: `library/${category}/${cleanName}`,
+      fileType: cleanName.split('.').pop() || 'pdf',
+      fileSize: 0,
+      uploadedBy: user?.displayName || 'Ban Cán Sự (Admin)',
+      uploadedAt: new Date().toISOString(),
       downloads: 0,
     };
 
-    const next = addLibraryItemToStorage(newItem);
-    setItems(next);
-    toast.success(`Đã lưu "${newItem.name}" vào thư viện lớp 11A10!`);
-    setIsModalOpen(false);
-    setName('');
-    setDescription('');
-    setFileDataUrl('');
+    setIsSaving(true);
+    try {
+      await addLibraryItemToSupabase(newItem);
+      const next = [newItem, ...items];
+      setItems(next);
+      saveLibraryToStorage(next);
+      toast.success(`Đã đăng "${newItem.name}" lên thư viện lớp 11A10`);
+      setIsModalOpen(false);
+      setName('');
+      setDescription('');
+      setFileUrl('');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể đăng tài liệu.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleDelete = (id: string, fileName: string) => {
-    if (confirm(`Bạn có chắc chắn muốn xóa tệp "${fileName}" khỏi thư viện?`)) {
-      const next = deleteLibraryItemFromStorage(id);
+  const handleDelete = async (id: string, fileName: string) => {
+    if (!confirm(`Bạn có chắc chắn muốn xóa tệp "${fileName}" khỏi thư viện?`)) return;
+    try {
+      await deleteLibraryItemFromSupabase(id);
+      const next = items.filter((it) => it.id !== id);
       setItems(next);
-      toast.success('Đã xóa tệp tin thành công');
+      saveLibraryToStorage(next);
+      toast.success('Đã xóa tài liệu khỏi thư viện lớp');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể xóa tài liệu.');
     }
   };
 
   const handleDownload = (it: LibraryItem) => {
     triggerDocumentDownload(it);
-    toast.success(`Đang tải xuống: ${it.name}`);
+    toast.success(`Đang mở tài liệu: ${it.name}`);
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
-            <BookOpen className="w-8 h-8" />
-          </div>
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-2xl">
+        <div className="flex items-start gap-3">
+          <BookOpen className="w-6 h-6 text-amber-400 mt-1 shrink-0" />
           <div>
             <h1 className="text-2xl font-extrabold text-white">Quản Lý Thư Viện Tài Liệu</h1>
             <p className="text-xs text-slate-300 mt-1">
-              Đăng tải đề cương, bài tập ôn thi và quản lý kho học liệu lớp 11A10
+              Đăng tải liên kết đề cương, bài tập ôn thi (Google Drive, OneDrive, PDF) để mọi thiết bị đều tải được
             </p>
           </div>
         </div>
@@ -125,7 +124,7 @@ export const AdminLibraryPage: React.FC = () => {
           onClick={() => {
             setName('');
             setDescription('');
-            setFileDataUrl('');
+            setFileUrl('');
             setIsModalOpen(true);
           }}
         >
@@ -134,11 +133,11 @@ export const AdminLibraryPage: React.FC = () => {
         </GlassButton>
       </Card>
 
-      <Card className="shadow-2xl overflow-hidden p-0 rounded-3xl">
+      <Card className="overflow-hidden p-0 rounded-2xl">
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-left border-collapse text-xs min-w-[620px]">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.06] text-slate-300 uppercase font-semibold backdrop-blur-md">
+              <tr className="border-b border-white/10 bg-white/[0.06] text-slate-300 uppercase font-semibold">
                 <th className="p-4">Tên tài liệu / Tệp</th>
                 <th className="p-4">Phân loại</th>
                 <th className="p-4">Môn học</th>
@@ -165,19 +164,19 @@ export const AdminLibraryPage: React.FC = () => {
                       )}
                     </td>
                     <td className="p-4">
-                      <span className="font-semibold text-amber-300">
-                        {it.category}
-                      </span>
+                      <span className="font-semibold text-amber-300">{it.category}</span>
                     </td>
                     <td className="p-4 text-slate-300 font-medium">{it.subject || 'Chung'}</td>
                     <td className="p-4 text-slate-400">{it.uploadedBy}</td>
-                    <td className="p-4 text-slate-400 font-sans">{String(it.uploadedAt)}</td>
+                    <td className="p-4 text-slate-400 font-sans">
+                      {it.uploadedAt ? new Date(it.uploadedAt).toLocaleDateString('vi-VN') : '-'}
+                    </td>
                     <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
                       <GlassButton
                         size="sm"
                         variant="success"
                         onClick={() => handleDownload(it)}
-                        title="Tải tệp này về máy"
+                        title="Mở tài liệu"
                       >
                         <Download className="w-3.5 h-3.5 text-white" />
                         <span>Tải về</span>
@@ -199,11 +198,11 @@ export const AdminLibraryPage: React.FC = () => {
         </div>
       </Card>
 
-      {/* Modal tải lên tài liệu */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <Card className="p-6 max-w-md w-full relative space-y-4 rounded-2xl">
             <button
+              type="button"
               onClick={() => setIsModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-stone-400 hover:text-white rounded-full bg-white/10 hover:bg-white/20 transition-colors"
             >
@@ -211,44 +210,34 @@ export const AdminLibraryPage: React.FC = () => {
             </button>
 
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <UploadCloud className="w-5 h-5 text-amber-400" /> Thêm tài liệu học tập
+              <Link2 className="w-5 h-5 text-amber-400" /> Thêm tài liệu học tập
             </h3>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleFilePicked}
-              className="hidden"
-            />
-
             <form onSubmit={handleUpload} className="space-y-3.5">
-              <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-dashed border-white/20 flex items-center justify-between">
-                <div className="truncate mr-2">
-                  <p className="text-xs font-semibold text-stone-200 truncate">
-                    {fileDataUrl ? 'Đã chọn tệp đính kèm' : 'Chọn tệp từ máy (PDF, Word, TXT...)'}
-                  </p>
-                  <p className="text-[10px] text-stone-400">Dung lượng tối đa 15MB</p>
-                </div>
-                <GlassButton
-                  type="button"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  contentClassName="flex items-center gap-1 text-xs text-amber-200 font-medium px-2.5 py-1"
-                >
-                  {fileDataUrl ? <FileCheck className="w-3.5 h-3.5 text-emerald-400" /> : <UploadCloud className="w-3.5 h-3.5 text-amber-400" />}
-                  <span>{fileDataUrl ? 'Đổi tệp' : 'Duyệt tệp'}</span>
-                </GlassButton>
-              </div>
-
               <div className="space-y-1">
                 <Label className="text-slate-300">Tên tài liệu / Tiêu đề</Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ví dụ: De_Cuong_Toan_HK2_2026.pdf"
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  placeholder="Ví dụ: Đề cương Toán HK2 2026"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                   required
                 />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-slate-300">Đường dẫn chia sẻ (https://...)</Label>
+                <Input
+                  type="url"
+                  value={fileUrl}
+                  onChange={(e) => setFileUrl(e.target.value)}
+                  placeholder="https://drive.google.com/..."
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
+                  required
+                />
+                <p className="text-[11px] text-stone-400">
+                  Dùng link Google Drive, OneDrive hoặc file PDF công khai để mọi thiết bị đều mở được.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -257,7 +246,7 @@ export const AdminLibraryPage: React.FC = () => {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-2 text-xs text-white backdrop-blur-md focus:border-white/40 focus:outline-none"
+                    className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-2 text-xs text-white focus:border-white/40 focus:outline-none"
                   >
                     <option value="Tài liệu" className="bg-slate-900 text-white">Tài liệu</option>
                     <option value="Đề thi" className="bg-slate-900 text-white">Đề thi</option>
@@ -271,7 +260,7 @@ export const AdminLibraryPage: React.FC = () => {
                   <select
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-2 text-xs text-white backdrop-blur-md focus:border-white/40 focus:outline-none"
+                    className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-2 text-xs text-white focus:border-white/40 focus:outline-none"
                   >
                     <option value="Toán" className="bg-slate-900 text-white">Toán</option>
                     <option value="Ngữ Văn" className="bg-slate-900 text-white">Ngữ Văn</option>
@@ -294,7 +283,7 @@ export const AdminLibraryPage: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Mô tả nội dung tài liệu..."
-                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-xs rounded-xl text-white focus:border-white/40"
                 />
               </div>
 
@@ -304,15 +293,12 @@ export const AdminLibraryPage: React.FC = () => {
                   size="sm"
                   variant="secondary"
                   onClick={() => setIsModalOpen(false)}
+                  disabled={isSaving}
                 >
                   <span>Hủy</span>
                 </GlassButton>
-                <GlassButton
-                  type="submit"
-                  size="sm"
-                  variant="primary"
-                >
-                  <span>Đăng tải tài liệu</span>
+                <GlassButton type="submit" size="sm" variant="primary" disabled={isSaving}>
+                  <span>{isSaving ? 'Đang lưu...' : 'Đăng tải tài liệu'}</span>
                 </GlassButton>
               </div>
             </form>

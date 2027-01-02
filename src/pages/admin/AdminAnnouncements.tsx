@@ -3,11 +3,11 @@ import { Announcement } from '@/types';
 import {
   loadAnnouncementsFromStorage,
   saveAnnouncementsToStorage,
-  fetchAnnouncementsFromSupabase,
+  subscribeAnnouncements,
   upsertAnnouncementToSupabase,
   deleteAnnouncementFromSupabase,
 } from '@/services/announcementService';
-import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import { GlassButton } from '@/components/ui/glass-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +16,6 @@ import {
   Bell,
   Plus,
   Trash2,
-  Calendar,
   Flame,
   X,
   FileEdit,
@@ -24,23 +23,21 @@ import {
 import { toast } from 'sonner';
 
 export const AdminAnnouncementsPage: React.FC = () => {
+  const { user } = useAuth();
   const [announcements, setAnnouncements] = useState<Announcement[]>(() =>
     loadAnnouncementsFromStorage()
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [priority, setPriority] = useState<'normal' | 'urgent'>('normal');
 
   useEffect(() => {
-    fetchAnnouncementsFromSupabase().then(setAnnouncements);
+    return subscribeAnnouncements(setAnnouncements);
   }, []);
-
-  useEffect(() => {
-    saveAnnouncementsToStorage(announcements);
-  }, [announcements]);
 
   const handleOpenCreate = () => {
     setEditingId(null);
@@ -58,141 +55,147 @@ export const AdminAnnouncementsPage: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !content.trim()) {
+    const cleanTitle = title.trim();
+    const cleanContent = content.trim();
+    if (!cleanTitle || !cleanContent) {
       toast.error('Vui lòng nhập đầy đủ tiêu đề và nội dung');
       return;
     }
 
-    if (editingId) {
-      setAnnouncements((prev) => {
-        const updatedItem = prev.find((a) => a.id === editingId);
-        const next = prev.map((a) =>
-          a.id === editingId
-            ? { ...a, title, content, priority, updatedAt: new Date().toISOString() }
-            : a
-        );
-        if (updatedItem) {
-          upsertAnnouncementToSupabase({ ...updatedItem, title, content, priority, updatedAt: new Date().toISOString() });
+    setIsSaving(true);
+    try {
+      const now = new Date().toISOString();
+      if (editingId) {
+        const existing = announcements.find((a) => a.id === editingId);
+        if (!existing) {
+          toast.error('Không tìm thấy thông báo cần sửa');
+          return;
         }
+        const updatedItem: Announcement = {
+          ...existing,
+          title: cleanTitle,
+          content: cleanContent,
+          priority,
+          updatedAt: now,
+        };
+        await upsertAnnouncementToSupabase(updatedItem, false);
+        const next = announcements.map((a) => (a.id === editingId ? updatedItem : a));
+        setAnnouncements(next);
         saveAnnouncementsToStorage(next);
-        return next;
-      });
-      toast.success('Đã cập nhật thông báo thành công');
-    } else {
-      const newAnn: Announcement = {
-        id: `anc-${Date.now()}`,
-        title,
-        content,
-        priority,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        authorId: 'admin',
-        authorName: 'Ban Cán Sự 11A10',
-        views: 1,
-      };
-      setAnnouncements((prev) => {
-        const next = [newAnn, ...prev];
-        upsertAnnouncementToSupabase(newAnn);
+        toast.success('Đã cập nhật và đồng bộ thông báo');
+      } else {
+        const newAnn: Announcement = {
+          id: `anc-${Date.now()}`,
+          title: cleanTitle,
+          content: cleanContent,
+          priority,
+          createdAt: now,
+          updatedAt: now,
+          authorId: user?.uid || 'admin',
+          authorName: user?.displayName || 'Ban Cán Sự 11A10',
+          views: 0,
+        };
+        await upsertAnnouncementToSupabase(newAnn, true);
+        const next = [newAnn, ...announcements];
+        setAnnouncements(next);
         saveAnnouncementsToStorage(next);
-        return next;
-      });
-      toast.success('Đã xuất bản thông báo mới lên bảng tin lớp');
+        toast.success('Đã xuất bản thông báo mới lên website lớp');
+      }
+      setIsModalOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể lưu thông báo.');
+    } finally {
+      setIsSaving(false);
     }
-
-    setIsModalOpen(false);
   };
 
-  const handleDelete = (id: string, annTitle: string) => {
-    if (confirm(`Bạn có chắc chắn muốn xóa thông báo: "${annTitle}" không?`)) {
-      setAnnouncements((prev) => {
-        const next = prev.filter((a) => a.id !== id);
-        deleteAnnouncementFromSupabase(id);
-        saveAnnouncementsToStorage(next);
-        return next;
-      });
-      toast.success('Đã xóa thông báo thành công');
+  const handleDelete = async (id: string, annTitle: string) => {
+    if (!confirm(`Bạn có chắc chắn muốn xóa thông báo: "${annTitle}" không?`)) return;
+    try {
+      await deleteAnnouncementFromSupabase(id);
+      const next = announcements.filter((a) => a.id !== id);
+      setAnnouncements(next);
+      saveAnnouncementsToStorage(next);
+      toast.success('Đã xóa thông báo trên website lớp');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Không thể xóa thông báo.');
     }
   };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-amber-500/15 text-amber-300 rounded-2xl border border-amber-400/25">
-            <Bell className="w-8 h-8" />
-          </div>
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-2xl">
+        <div className="flex items-start gap-3">
+          <Bell className="w-6 h-6 text-amber-400 mt-1 shrink-0" />
           <div>
-            <h1 className="text-2xl font-extrabold text-white">Quản Lý Bảng Tin & Thông Báo</h1>
+            <h1 className="text-2xl font-extrabold text-white">Quản Lý Bảng Tin &amp; Thông Báo</h1>
             <p className="text-xs text-slate-300 mt-1">
               Soạn thảo, cập nhật hoặc gỡ bỏ thông báo gửi tới tập thể 11A10
             </p>
           </div>
         </div>
 
-        <GlassButton
-          onClick={handleOpenCreate}
-          size="sm"
-          variant="primary"
-        >
+        <GlassButton onClick={handleOpenCreate} size="sm" variant="primary">
           <Plus className="w-4 h-4 text-white" />
           <span>Tạo thông báo mới</span>
         </GlassButton>
       </Card>
 
-      {/* Danh sách thông báo */}
       <div className="space-y-3">
-        {announcements.map((item) => (
-          <Card key={item.id} className="shadow-lg">
-            <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-1.5 flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  {item.priority === 'urgent' ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-300">
-                      <Flame className="w-3 h-3 text-red-400" /> Khẩn cấp
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-slate-200 border border-white/15">
-                      Thường
-                    </span>
-                  )}
-                  <span className="text-[11px] text-slate-400">
-                    {new Date(item.createdAt).toLocaleDateString('vi-VN')} • Tác giả: {item.authorName}
-                  </span>
-                </div>
-                <h3 className="font-bold text-base text-white">{item.title}</h3>
-                <p className="text-xs text-slate-300 line-clamp-2">{item.content}</p>
-              </div>
-
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <GlassButton
-                  size="sm"
-                  variant="primary"
-                  onClick={() => handleOpenEdit(item)}
-                >
-                  <FileEdit className="w-3.5 h-3.5 text-white" />
-                  <span>Sửa</span>
-                </GlassButton>
-                <GlassButton
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => handleDelete(item.id, item.title)}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Xóa</span>
-                </GlassButton>
-              </div>
-            </CardContent>
+        {announcements.length === 0 ? (
+          <Card className="p-8 text-center text-xs text-slate-400">
+            Chưa có thông báo nào trên hệ thống.
           </Card>
-        ))}
+        ) : (
+          announcements.map((item) => (
+            <Card key={item.id}>
+              <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    {item.priority === 'urgent' ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-400">
+                        <Flame className="w-3 h-3" /> Khẩn cấp
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-slate-400">
+                        Thường
+                      </span>
+                    )}
+                    <span className="text-[11px] text-slate-400">
+                      {new Date(item.createdAt).toLocaleDateString('vi-VN')} • Tác giả: {item.authorName}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base text-white">{item.title}</h3>
+                  <p className="text-xs text-slate-300 line-clamp-2">{item.content}</p>
+                </div>
+
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <GlassButton size="sm" variant="primary" onClick={() => handleOpenEdit(item)}>
+                    <FileEdit className="w-3.5 h-3.5 text-white" />
+                    <span>Sửa</span>
+                  </GlassButton>
+                  <GlassButton
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => handleDelete(item.id, item.title)}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Xóa</span>
+                  </GlassButton>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
       </div>
 
-      {/* Modal soạn thảo thông báo */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <Card className="p-6 max-w-lg w-full shadow-2xl relative space-y-4 rounded-3xl">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <Card className="p-6 max-w-lg w-full relative space-y-4 rounded-2xl">
             <button
+              type="button"
               onClick={() => setIsModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full bg-white/10 hover:bg-white/20 transition-colors"
             >
@@ -210,7 +213,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Nhập tiêu đề thông báo..."
-                  className="bg-white/[0.06] border-white/20 text-sm text-white backdrop-blur-md focus:border-white/40"
+                  className="bg-white/[0.06] border-white/20 text-sm text-white focus:border-white/40"
                   required
                 />
               </div>
@@ -236,7 +239,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
                       onChange={() => setPriority('urgent')}
                       className="accent-red-600"
                     />
-                    Khẩn cấp (Gắn badge đỏ)
+                    Khẩn cấp
                   </label>
                 </div>
               </div>
@@ -248,7 +251,7 @@ export const AdminAnnouncementsPage: React.FC = () => {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Viết nội dung thông báo cho lớp..."
-                  className="w-full rounded-2xl border border-white/20 bg-white/[0.06] p-3.5 text-xs text-white backdrop-blur-md focus:outline-none focus:border-white/40 resize-none"
+                  className="w-full rounded-xl border border-white/20 bg-white/[0.06] p-3.5 text-xs text-white focus:outline-none focus:border-white/40 resize-none"
                   required
                 />
               </div>
@@ -259,15 +262,12 @@ export const AdminAnnouncementsPage: React.FC = () => {
                   size="sm"
                   variant="secondary"
                   onClick={() => setIsModalOpen(false)}
+                  disabled={isSaving}
                 >
                   <span>Hủy</span>
                 </GlassButton>
-                <GlassButton
-                  type="submit"
-                  size="sm"
-                  variant="primary"
-                >
-                  <span>{editingId ? 'Lưu thay đổi' : 'Phát hành thông báo'}</span>
+                <GlassButton type="submit" size="sm" variant="primary" disabled={isSaving}>
+                  <span>{isSaving ? 'Đang lưu...' : editingId ? 'Lưu thay đổi' : 'Phát hành thông báo'}</span>
                 </GlassButton>
               </div>
             </form>

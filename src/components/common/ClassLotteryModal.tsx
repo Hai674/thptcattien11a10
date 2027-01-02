@@ -281,9 +281,7 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
                   <X className="w-3.5 h-3.5" />
                 </button>
 
-                <div className="mx-auto w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
-                  <Trophy className="w-6 h-6" />
-                </div>
+                <Trophy className="w-8 h-8 mx-auto text-amber-400" />
 
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold font-sans tracking-wider uppercase">

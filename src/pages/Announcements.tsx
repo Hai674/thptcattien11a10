@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Announcement } from '@/types';
-import { loadAnnouncementsFromStorage, fetchAnnouncementsFromSupabase } from '@/services/announcementService';
+import { loadAnnouncementsFromStorage, subscribeAnnouncements } from '@/services/announcementService';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -24,7 +24,7 @@ export const AnnouncementsPage: React.FC = () => {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    fetchAnnouncementsFromSupabase().then(setAnnouncements);
+    return subscribeAnnouncements(setAnnouncements);
   }, []);
 
   const filteredList = announcements.filter((item) => {
@@ -38,11 +38,9 @@ export const AnnouncementsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header */}
-      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-3xl">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-red-600/10 dark:bg-amber-500/10 text-red-700 dark:text-amber-300 rounded-2xl border border-red-600/20 dark:border-amber-500/20">
-            <Bell className="w-8 h-8" />
-          </div>
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-2xl">
+        <div className="flex items-start gap-3">
+          <Bell className="w-6 h-6 text-red-700 dark:text-amber-300 mt-1 shrink-0" />
           <div>
             <h1 className="text-2xl md:text-3xl font-display font-extrabold text-stone-900 dark:text-white">Bảng Tin & Thông Báo Lớp</h1>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">

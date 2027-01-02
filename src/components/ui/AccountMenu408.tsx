@@ -194,8 +194,6 @@ export const AccountMenu408: React.FC<AccountMenu408Props> = ({
           )}
         </button>
 
-        <span className="u408-dot" aria-hidden="true" />
-
         <div
           id={menuId}
           className="u408-m"

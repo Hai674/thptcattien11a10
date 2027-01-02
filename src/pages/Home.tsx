@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { loadMembersFromStorage, fetchMembersFromSupabase } from '@/services/memberService';
+import { loadMembersFromStorage, subscribeMembers } from '@/services/memberService';
 import {
   loadAnnouncementsFromStorage,
-  fetchAnnouncementsFromSupabase,
+  subscribeAnnouncements,
 } from '@/services/announcementService';
+import { useAuth } from '@/hooks/useAuth';
 import { ClassHeroShowcase } from '@/components/common/ClassHeroShowcase';
 import { HoloTiltCard } from '@/components/common/HoloTiltCard';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -57,15 +58,19 @@ const ARENA_GAME_CHIPS = [
 
 export const Home: React.FC = () => {
   const context = useOutletContext<LayoutContextType>();
+  const { user } = useAuth();
   const [members, setMembers] = React.useState(() => loadMembersFromStorage());
   const [announcements, setAnnouncements] = React.useState<Announcement[]>(() =>
     loadAnnouncementsFromStorage()
   );
 
-  React.useEffect(() => {
-    fetchMembersFromSupabase().then(setMembers);
-    fetchAnnouncementsFromSupabase().then(setAnnouncements);
+  useEffect(() => {
+    return subscribeAnnouncements(setAnnouncements);
   }, []);
+
+  useEffect(() => {
+    return subscribeMembers(setMembers);
+  }, [user?.uid]);
 
   const bcsMembers = members.filter(
     (m) =>
@@ -162,7 +167,7 @@ export const Home: React.FC = () => {
                 <span className="text-[11px] font-medium whitespace-nowrap">Ban cán sự</span>
               </div>
               <p className="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-700 dark:text-amber-300 leading-none">
-                {bcsMembers.length || 4}
+                {bcsMembers.length}
               </p>
             </div>
 
@@ -203,7 +208,7 @@ export const Home: React.FC = () => {
                   key={chip.id}
                   to={`/vong-quay?game=${chip.id}`}
                   className={cn(
-                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-colors duration-150',
+                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors duration-150',
                     chip.color
                   )}
                 >
@@ -236,10 +241,8 @@ export const Home: React.FC = () => {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center">
-                <Bell className="w-4 h-4" />
-              </div>
+            <div className="flex items-center gap-2">
+              <Bell className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
               <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white tracking-tight">
                 Thông báo mới nhất
               </h2>
@@ -278,7 +281,7 @@ export const Home: React.FC = () => {
                         </p>
                       </div>
                       {item.priority === 'urgent' && (
-                        <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[10px] font-bold uppercase tracking-wide">
+                        <span className="shrink-0 text-[11px] font-bold text-rose-700 dark:text-rose-400">
                           Khẩn
                         </span>
                       )}
@@ -291,10 +294,8 @@ export const Home: React.FC = () => {
         </div>
 
         <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-rose-300 flex items-center justify-center">
-              <Compass className="w-4 h-4" />
-            </div>
+          <div className="flex items-center gap-2">
+            <Compass className="w-4 h-4 text-red-700 dark:text-amber-400 shrink-0" />
             <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white tracking-tight">
               Khám phá nhanh
             </h2>
@@ -303,11 +304,9 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <Link
               to="/thanh-vien"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-red-50/70 dark:hover:bg-red-500/10 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-stone-100 dark:hover:bg-white/[0.07] transition-colors space-y-2"
             >
-              <div className="w-9 h-9 rounded-xl bg-red-100/80 dark:bg-red-500/15 flex items-center justify-center text-red-700 dark:text-rose-400">
-                <Users className="w-4 h-4" />
-              </div>
+              <Users className="w-4 h-4 text-stone-600 dark:text-stone-300" />
               <div>
                 <p className="text-sm font-bold text-stone-900 dark:text-white">Thành viên</p>
                 <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">{members.length} học sinh</p>
@@ -316,11 +315,9 @@ export const Home: React.FC = () => {
 
             <Link
               to="/thu-vien"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-emerald-50/70 dark:hover:bg-emerald-500/10 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-stone-100 dark:hover:bg-white/[0.07] transition-colors space-y-2"
             >
-              <div className="w-9 h-9 rounded-xl bg-emerald-100/80 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-                <ImageIcon className="w-4 h-4" />
-              </div>
+              <ImageIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />
               <div>
                 <p className="text-sm font-bold text-stone-900 dark:text-white">Kỷ yếu &amp; Ảnh</p>
                 <p className="text-xs text-stone-500 dark:text-stone-400">Khoảnh khắc lớp</p>
@@ -329,11 +326,9 @@ export const Home: React.FC = () => {
 
             <Link
               to="/vong-quay"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-amber-50/70 dark:hover:bg-amber-500/10 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-stone-100 dark:hover:bg-white/[0.07] transition-colors space-y-2"
             >
-              <div className="w-9 h-9 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400">
-                <Gamepad2 className="w-4 h-4" />
-              </div>
+              <Gamepad2 className="w-4 h-4 text-stone-600 dark:text-stone-300" />
               <div>
                 <p className="text-sm font-bold text-stone-900 dark:text-white">Mini Game</p>
                 <p className="text-xs text-stone-500 dark:text-stone-400">Gọi tên ngẫu nhiên</p>
@@ -344,11 +339,9 @@ export const Home: React.FC = () => {
               href="https://www.tiktok.com/@11a10bomaylanhat"
               target="_blank"
               rel="noopener noreferrer"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-rose-50/70 dark:hover:bg-rose-500/10 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-stone-100 dark:hover:bg-white/[0.07] transition-colors space-y-2"
             >
-              <div className="w-9 h-9 rounded-xl bg-rose-100/80 dark:bg-rose-500/15 flex items-center justify-center text-rose-700 dark:text-rose-400">
-                <ExternalLink className="w-4 h-4" />
-              </div>
+              <ExternalLink className="w-4 h-4 text-stone-600 dark:text-stone-300" />
               <div>
                 <p className="text-sm font-bold text-stone-900 dark:text-white">TikTok lớp</p>
                 <p className="text-xs text-stone-500 dark:text-stone-400 truncate">@11a10bomaylanhat</p>
@@ -358,7 +351,7 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= ROW 4: BAN CÁN SỰ LỚP 11A10 ================= */}
+      {/* Row 4: Ban Cán Sự */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
@@ -391,10 +384,7 @@ export const Home: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {bcsMembers.slice(0, 4).map((member) => (
-              <HoloTiltCard
-                key={member.id}
-                className="p-5 text-center"
-              >
+              <HoloTiltCard key={member.id} className="p-5 text-center">
                 <div className="space-y-3">
                   <div className="relative inline-block mx-auto">
                     <div className="w-16 h-16 rounded-2xl bg-[#FFF1E6] dark:bg-amber-500/15 border border-[#C2410C]/20 dark:border-amber-400/25 text-[#9A3412] dark:text-amber-300 font-bold text-lg flex items-center justify-center select-none px-1 tracking-tight">
@@ -406,9 +396,9 @@ export const Home: React.FC = () => {
                     <h3 className="font-display font-bold text-base text-stone-900 dark:text-white">
                       {member.fullName}
                     </h3>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full varsity-badge-pill text-xs font-semibold text-red-800 dark:text-amber-300">
+                    <p className="mt-1 text-xs font-semibold text-red-800 dark:text-amber-300">
                       {member.role}
-                    </span>
+                    </p>
                   </div>
 
                   {member.quote && member.quote.trim() && (

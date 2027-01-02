@@ -58,7 +58,7 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 animate-in fade-in duration-200">
       {/* Ẩn các input file */}
       <input
         ref={autoInputRef}
@@ -104,10 +104,8 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-start gap-3.5 pr-8">
-          <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-400 shrink-0">
-            <FileSpreadsheet className="w-6 h-6" />
-          </div>
+        <div className="flex items-start gap-3 pr-8">
+          <FileSpreadsheet className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <h3 className="text-lg font-bold text-white tracking-tight">
               Cập nhật Thời khóa biểu từ Excel
@@ -132,9 +130,7 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
               : 'border-white/15 bg-white/[0.02] hover:border-amber-400/50 hover:bg-white/[0.04]'
           }`}
         >
-          <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-amber-400">
-            <Upload className="w-5 h-5" />
-          </div>
+          <Upload className="w-6 h-6 text-amber-400" />
           <div>
             <p className="text-xs sm:text-sm font-semibold text-white">
               Kéo &amp; thả file Excel (.xlsx) vào đây
@@ -149,9 +145,7 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
           <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
-                  <Sun className="w-4 h-4" />
-                </div>
+                <Sun className="w-4 h-4 text-amber-400 shrink-0" />
                 <div>
                   <h4 className="text-xs font-semibold text-white">Lịch Buổi Sáng</h4>
                   <p className="text-[10px] text-stone-400 font-sans">Tiết 1 - 5</p>
@@ -186,9 +180,7 @@ export const TimetableUploadModal: React.FC<TimetableUploadModalProps> = ({
           <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-orange-400/10 border border-orange-400/20 flex items-center justify-center text-orange-400">
-                  <Sunset className="w-4 h-4" />
-                </div>
+                <Sunset className="w-4 h-4 text-orange-400 shrink-0" />
                 <div>
                   <h4 className="text-xs font-semibold text-white">Lịch Buổi Chiều</h4>
                   <p className="text-[10px] text-stone-400 font-sans">Tiết 1 - 4</p>

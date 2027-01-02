@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/firebase/config';
 import { Timetable, ScheduleSlot } from '@/types';
 
@@ -1332,6 +1332,30 @@ export async function fetchTimetableFromSupabase(): Promise<Timetable | null> {
   }
 }
 
+export function subscribeTimetable(onData: (timetable: Timetable) => void): () => void {
+  if (!isFirebaseConfigured) return () => {};
+  return onSnapshot(
+    doc(db, 'timetables', '11A10'),
+    (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      if (!data?.schedule) return;
+      const remote: Timetable = {
+        classId: String(data.classId || '11A10'),
+        fileName: String(data.fileName || ''),
+        schedule: data.schedule,
+        updatedAt: String(data.updatedAt || new Date().toISOString()),
+        updatedBy: String(data.updatedBy || 'Ban Cán Sự 11A10'),
+      };
+      saveTimetableToStorage(remote);
+      onData(remote);
+    },
+    (err) => {
+      console.warn('Lỗi theo dõi thời khóa biểu Firestore:', err);
+    }
+  );
+}
+
 export async function saveTimetableToSupabase(timetable: Timetable): Promise<void> {
   if (!isFirebaseConfigured) {
     throw new Error('Firebase chưa được cấu hình nên thời khóa biểu chỉ được lưu trên thiết bị này.');
@@ -1342,7 +1366,7 @@ export async function saveTimetableToSupabase(timetable: Timetable): Promise<voi
       classId: '11A10',
       fileName: (timetable.fileName || '').slice(0, 240),
       schedule: timetable.schedule,
-      updatedAt: String(timetable.updatedAt || new Date().toISOString()),
+      updatedAt: String(timetable.updatedAt || new Date().toISOString()).slice(0, 64),
       updatedBy: (timetable.updatedBy || 'Ban Cán Sự 11A10').slice(0, 120),
     });
     saveTimetableToStorage(timetable);

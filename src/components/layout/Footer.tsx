@@ -34,7 +34,7 @@ export const Footer: React.FC = () => {
               <span className="font-display text-stone-900 dark:text-stone-100 font-extrabold">
                 Tập thể Lớp 11A10 • THPT Cát Tiên
               </span>
-              <span className="px-2 py-0.5 rounded-full varsity-badge-pill text-[10px] text-red-800 dark:text-amber-300 font-semibold">
+              <span className="text-[11px] text-red-700 dark:text-amber-300 font-medium">
                 Gắn kết &amp; Vươn xa
               </span>
             </div>

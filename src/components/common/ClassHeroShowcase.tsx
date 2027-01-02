@@ -6,7 +6,7 @@ import {
   Calendar,
   Clock,
 } from 'lucide-react';
-import { loadTimetableFromStorage, fetchTimetableFromSupabase } from '@/services/timetableExcelService';
+import { loadTimetableFromStorage, subscribeTimetable } from '@/services/timetableExcelService';
 import { INITIAL_TIMETABLE } from '@/data/mockData';
 import { ScheduleSlot, Timetable } from '@/types';
 import { GlassButton } from '@/components/ui/glass-button';
@@ -84,9 +84,7 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
   useEffect(() => {
     const data = loadTimetableFromStorage();
     if (data) setTimetable(data);
-    fetchTimetableFromSupabase().then((remote) => {
-      if (remote) setTimetable(remote);
-    });
+    return subscribeTimetable(setTimetable);
   }, []);
 
   const todaySchedule: Record<string, ScheduleSlot> = timetable.schedule[todayKey] || {};
@@ -202,32 +200,19 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
               </span>
             </div>
 
-            <div className="mt-2.5">
-              <div
-                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                  isOffDay
-                    ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-400/25'
-                    : livePeriodKey
-                    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-400/25'
-                    : isRecess
-                    ? 'bg-orange-50 dark:bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-200/80 dark:border-orange-400/25'
-                    : 'bg-stone-100 dark:bg-white/[0.06] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/10'
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isOffDay
-                      ? 'bg-amber-500'
-                      : livePeriodKey
-                      ? 'bg-emerald-600'
-                      : isRecess
-                      ? 'bg-orange-500'
-                      : 'bg-stone-400'
-                  }`}
-                />
-                <span className="truncate max-w-[290px]">{liveStatusText}</span>
-              </div>
-            </div>
+            <p
+              className={`mt-1.5 text-xs font-semibold truncate ${
+                isOffDay
+                  ? 'text-amber-700 dark:text-amber-300'
+                  : livePeriodKey
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : isRecess
+                  ? 'text-orange-700 dark:text-orange-300'
+                  : 'text-stone-500 dark:text-stone-400'
+              }`}
+            >
+              {liveStatusText}
+            </p>
           </div>
 
           {!isOffDay && hasAfternoon && (
@@ -257,9 +242,7 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
 
           {isOffDay ? (
             <div className="flex-1 flex flex-col items-center justify-center rounded-xl p-6 text-center space-y-3 bg-stone-50 dark:bg-white/[0.03] border border-stone-200/80 dark:border-white/[0.08]">
-              <div className="w-11 h-11 rounded-xl border border-stone-200 dark:border-white/10 text-red-700 dark:text-amber-300 flex items-center justify-center">
-                <Calendar className="w-5 h-5" />
-              </div>
+              <Calendar className="w-6 h-6 text-red-700 dark:text-amber-300" />
               <div>
                 <h3 className="font-display text-sm font-bold text-stone-900 dark:text-white">
                   {isWeekend ? 'Nghỉ cuối tuần' : 'Chưa có lịch học hôm nay'}
@@ -305,15 +288,13 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-sans text-[11px] font-bold border ${
-                          isLiveNow
-                            ? 'bg-red-700 dark:bg-amber-500 text-white border-red-700 dark:border-amber-400'
-                            : `${style.bg} ${style.text} border-stone-200/60 dark:border-white/10`
+                      <span
+                        className={`w-7 text-center shrink-0 font-sans text-[11px] font-bold tabular-nums ${
+                          isLiveNow ? 'text-red-700 dark:text-amber-300' : style.text
                         }`}
                       >
                         {p.num}
-                      </div>
+                      </span>
 
                       <div className="min-w-0 truncate">
                         <div className="flex items-center gap-2">
@@ -321,13 +302,12 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                             {subjectName}
                           </span>
                           {p.session === 'afternoon' && sessionFilter === 'all' && (
-                            <span className="text-[9px] font-sans px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">
+                            <span className="text-[10px] font-sans text-amber-700 dark:text-amber-300 font-medium">
                               Chiều
                             </span>
                           )}
                           {isLiveNow && (
-                            <span className="shrink-0 flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                            <span className="shrink-0 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                               Đang học
                             </span>
                           )}
@@ -346,7 +326,7 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                             <span className="hidden sm:inline">Xong</span>
                           </span>
                         ) : hasSubject ? (
-                          <span className="text-[10px] font-sans font-semibold text-stone-500 dark:text-stone-400 px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-white/[0.06]">
+                          <span className="text-[10px] font-sans font-medium text-stone-500 dark:text-stone-400">
                             {slot.room ? slot.room.replace('Phòng ', 'P.') : 'P.204'}
                           </span>
                         ) : null}

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { loadMembersFromStorage } from '@/services/memberService';
-import { loadAnnouncementsFromStorage } from '@/services/announcementService';
-import { loadLibraryFromStorage } from '@/services/libraryService';
-import { loadUsersFromStorage } from '@/services/userService';
+import { fetchMembersFromSupabase, loadMembersFromStorage } from '@/services/memberService';
+import { fetchAnnouncementsFromSupabase, loadAnnouncementsFromStorage } from '@/services/announcementService';
+import { fetchLibraryFromSupabase, loadLibraryFromStorage } from '@/services/libraryService';
+import { fetchUsersFromFirestore } from '@/services/userService';
+import { useAuth } from '@/hooks/useAuth';
 import { GlassButton } from '@/components/ui/glass-button';
 import { Card } from '@/components/ui/card';
 import {
@@ -11,21 +12,33 @@ import {
   Bell,
   BookOpen,
   Calendar,
-  Shield,
   ArrowRight,
-  TrendingUp,
   UserCheck,
-  Clock,
   Plus,
   CheckCircle2,
 } from 'lucide-react';
-import { toast } from 'sonner';
 
 export const AdminDashboard: React.FC = () => {
-  const members = loadMembersFromStorage();
-  const announcements = loadAnnouncementsFromStorage();
-  const libraryItems = loadLibraryFromStorage();
-  const [usersList] = useState(() => loadUsersFromStorage());
+  const { user } = useAuth();
+  const [members, setMembers] = useState(() => loadMembersFromStorage());
+  const [announcements, setAnnouncements] = useState(() => loadAnnouncementsFromStorage());
+  const [libraryItems, setLibraryItems] = useState(() => loadLibraryFromStorage());
+  const [usersList, setUsersList] = useState<Awaited<ReturnType<typeof fetchUsersFromFirestore>>>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchAnnouncementsFromSupabase().then((data) => active && setAnnouncements(data));
+    fetchLibraryFromSupabase().then((data) => active && setLibraryItems(data));
+    if (user?.uid) {
+      fetchMembersFromSupabase().then((data) => active && setMembers(data));
+      fetchUsersFromFirestore()
+        .then((data) => active && setUsersList(data))
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
+  }, [user?.uid]);
 
   const activeUsers = usersList.filter((u) => u.status !== 'blocked');
 
@@ -48,19 +61,13 @@ export const AdminDashboard: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link to="/admin/announcements">
-            <GlassButton
-              size="sm"
-              variant="primary"
-            >
+            <GlassButton size="sm" variant="primary">
               <Plus className="w-3.5 h-3.5 text-white" />
               <span>Tạo thông báo</span>
             </GlassButton>
           </Link>
           <Link to="/admin/timetable">
-            <GlassButton
-              size="sm"
-              variant="secondary"
-            >
+            <GlassButton size="sm" variant="secondary">
               <Calendar className="w-3.5 h-3.5 text-amber-400" />
               <span>Thời khóa biểu</span>
             </GlassButton>
@@ -91,22 +98,17 @@ export const AdminDashboard: React.FC = () => {
           {
             label: 'Tài khoản thành viên',
             value: `${activeUsers.length}`,
-            sub: 'Đăng ký kích hoạt tự động',
+            sub: 'Đồng bộ từ Firebase',
             icon: UserCheck,
             highlight: false,
           },
         ].map((stat, i) => {
           const Icon = stat.icon;
           return (
-            <Card
-              key={i}
-              className="p-5 space-y-3"
-            >
+            <Card key={i} className="p-5 space-y-3">
               <div className="flex items-center justify-between text-white/60">
                 <span className="text-xs font-sans">{stat.label}</span>
-                <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white/80">
-                  <Icon className="w-4 h-4" />
-                </div>
+                <Icon className="w-4 h-4 text-white/70" />
               </div>
               <div>
                 <h3 className={`text-2xl font-bold ${stat.highlight ? 'text-amber-400' : 'text-white'}`}>
