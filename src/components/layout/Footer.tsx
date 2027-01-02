@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 
 const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
   <svg
@@ -14,11 +15,11 @@ const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-stone-200/80 dark:border-white/[0.08] bg-white/60 dark:bg-[#0B0C11]/70 backdrop-blur-md text-stone-600 dark:text-stone-400 py-7 px-4 sm:px-6 md:px-8 pb-24 md:pb-7 text-xs relative z-10">
+    <footer className="border-t border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-[#141210] text-stone-600 dark:text-stone-400 py-7 px-4 sm:px-6 md:px-8 pb-24 md:pb-7 text-xs relative z-10">
       <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
         {/* Bên trái: Thông tin lớp */}
         <div className="flex items-center gap-3 justify-center md:justify-start">
-          <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 dark:border-amber-400/30 shadow-sm shrink-0 bg-white dark:bg-stone-900/80">
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-500/40 dark:border-amber-400/30 shrink-0 bg-white dark:bg-stone-900/80">
             <img
               src="/logo-11a10.jpg"
               alt="Logo Tập Thể Lớp 11A10"
@@ -70,9 +71,7 @@ export const Footer: React.FC = () => {
           <span className="text-xs font-sans font-semibold tracking-tight">
             @11a10bomaylanhat
           </span>
-          <span className="text-[11px] text-stone-400 group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors">
-            ↗
-          </span>
+          <ArrowUpRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-red-700 dark:group-hover:text-amber-300 transition-colors" />
         </a>
 
         {/* Tác giả */}

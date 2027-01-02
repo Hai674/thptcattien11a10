@@ -188,7 +188,7 @@ export const ClassChatWidget: React.FC = () => {
       {open ? (
         <section
           aria-label="Khung hỏi đáp lớp 11A10"
-          className="w-[min(360px,calc(100vw-24px))] h-[min(470px,calc(100vh-140px))] rounded-2xl border border-[#E7E0D6] dark:border-white/15 bg-white dark:bg-[#1A1614] text-stone-900 dark:text-stone-100 flex flex-col overflow-hidden shadow-lg"
+          className="w-[min(360px,calc(100vw-24px))] h-[min(470px,calc(100vh-140px))] rounded-2xl border border-[#E7E0D6] dark:border-white/15 bg-white dark:bg-[#1A1614] text-stone-900 dark:text-stone-100 flex flex-col overflow-hidden"
         >
           <header className="px-4 py-3 border-b border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">

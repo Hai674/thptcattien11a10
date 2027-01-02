@@ -17,44 +17,44 @@ interface TimetableGridProps {
 // 4. Hoạt động tập thể (Rose / Đỏ hồng)
 const SUBJECT_ACCENTS: Record<string, { dot: string; borderLeft: string; tag?: string }> = {
   // Khoa học Tự nhiên & Công nghệ
-  'Toán': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80' },
-  'CĐ Toán': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80', tag: 'CĐ' },
-  'Vật Lý': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80' },
-  'Lý': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80' },
-  'CĐ Lý': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80', tag: 'CĐ' },
-  'Hóa Học': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80' },
-  'Hóa': { dot: 'bg-sky-400', borderLeft: 'border-l-2 border-l-sky-400/80' },
-  'Sinh Học': { dot: 'bg-teal-400', borderLeft: 'border-l-2 border-l-teal-400/80' },
-  'Sinh': { dot: 'bg-teal-400', borderLeft: 'border-l-2 border-l-teal-400/80' },
-  'Tin Học': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
-  'Tin': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
-  'Công Nghệ': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
-  'CĐ Công nghệ': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80', tag: 'CĐ' },
-  'Công nghệ Nông nghiệp': { dot: 'bg-stone-500', borderLeft: 'border-l-2 border-l-stone-500/80' },
+  'Toán': { dot: 'bg-sky-500', borderLeft: '' },
+  'CĐ Toán': { dot: 'bg-sky-500', borderLeft: '', tag: 'CĐ' },
+  'Vật Lý': { dot: 'bg-sky-500', borderLeft: '' },
+  'Lý': { dot: 'bg-sky-500', borderLeft: '' },
+  'CĐ Lý': { dot: 'bg-sky-500', borderLeft: '', tag: 'CĐ' },
+  'Hóa Học': { dot: 'bg-sky-500', borderLeft: '' },
+  'Hóa': { dot: 'bg-sky-500', borderLeft: '' },
+  'Sinh Học': { dot: 'bg-teal-500', borderLeft: '' },
+  'Sinh': { dot: 'bg-teal-500', borderLeft: '' },
+  'Tin Học': { dot: 'bg-stone-500', borderLeft: '' },
+  'Tin': { dot: 'bg-stone-500', borderLeft: '' },
+  'Công Nghệ': { dot: 'bg-stone-500', borderLeft: '' },
+  'CĐ Công nghệ': { dot: 'bg-stone-500', borderLeft: '', tag: 'CĐ' },
+  'Công nghệ Nông nghiệp': { dot: 'bg-stone-500', borderLeft: '' },
 
   // Xã hội & Ngôn ngữ
-  'Ngữ Văn': { dot: 'bg-rose-500', borderLeft: 'border-l-2 border-l-rose-500/80' },
-  'Tiếng Anh': { dot: 'bg-emerald-500', borderLeft: 'border-l-2 border-l-emerald-500/80' },
-  'Lịch Sử': { dot: 'bg-orange-500', borderLeft: 'border-l-2 border-l-orange-500/80' },
-  'Sử': { dot: 'bg-orange-500', borderLeft: 'border-l-2 border-l-orange-500/80' },
-  'Địa Lý': { dot: 'bg-amber-500', borderLeft: 'border-l-2 border-l-amber-500/80' },
-  'Địa': { dot: 'bg-amber-500', borderLeft: 'border-l-2 border-l-amber-500/80' },
-  'KTPL': { dot: 'bg-orange-400', borderLeft: 'border-l-2 border-l-orange-400/80' },
-  'CĐ KTPL': { dot: 'bg-orange-400', borderLeft: 'border-l-2 border-l-orange-400/80', tag: 'CĐ' },
-  'GDCD': { dot: 'bg-lime-500', borderLeft: 'border-l-2 border-l-lime-500/80' },
-  'GDĐP': { dot: 'bg-amber-500', borderLeft: 'border-l-2 border-l-amber-500/80' },
+  'Ngữ Văn': { dot: 'bg-rose-500', borderLeft: '' },
+  'Tiếng Anh': { dot: 'bg-emerald-500', borderLeft: '' },
+  'Lịch Sử': { dot: 'bg-orange-500', borderLeft: '' },
+  'Sử': { dot: 'bg-orange-500', borderLeft: '' },
+  'Địa Lý': { dot: 'bg-amber-500', borderLeft: '' },
+  'Địa': { dot: 'bg-amber-500', borderLeft: '' },
+  'KTPL': { dot: 'bg-orange-400', borderLeft: '' },
+  'CĐ KTPL': { dot: 'bg-orange-400', borderLeft: '', tag: 'CĐ' },
+  'GDCD': { dot: 'bg-lime-500', borderLeft: '' },
+  'GDĐP': { dot: 'bg-amber-500', borderLeft: '' },
 
   // Thể chất & Kỹ năng
-  'Thể Dục': { dot: 'bg-amber-400', borderLeft: 'border-l-2 border-l-amber-400/80' },
-  'GDTC': { dot: 'bg-amber-400', borderLeft: 'border-l-2 border-l-amber-400/80' },
-  'GDQP-AN': { dot: 'bg-amber-400', borderLeft: 'border-l-2 border-l-amber-400/80' },
-  'GDQPAN': { dot: 'bg-amber-400', borderLeft: 'border-l-2 border-l-amber-400/80' },
-  'GDQP': { dot: 'bg-amber-400', borderLeft: 'border-l-2 border-l-amber-400/80' },
+  'Thể Dục': { dot: 'bg-amber-400', borderLeft: '' },
+  'GDTC': { dot: 'bg-amber-400', borderLeft: '' },
+  'GDQP-AN': { dot: 'bg-amber-400', borderLeft: '' },
+  'GDQPAN': { dot: 'bg-amber-400', borderLeft: '' },
+  'GDQP': { dot: 'bg-amber-400', borderLeft: '' },
 
   // Hoạt động & Sinh hoạt
-  'Chào cờ': { dot: 'bg-rose-400', borderLeft: 'border-l-2 border-l-rose-400/80' },
-  'Sinh hoạt lớp': { dot: 'bg-rose-400', borderLeft: 'border-l-2 border-l-rose-400/80', tag: 'GVCN' },
-  'HDTNHN': { dot: 'bg-rose-400', borderLeft: 'border-l-2 border-l-rose-400/80' },
+  'Chào cờ': { dot: 'bg-rose-500', borderLeft: '' },
+  'Sinh hoạt lớp': { dot: 'bg-rose-500', borderLeft: '', tag: 'GVCN' },
+  'HDTNHN': { dot: 'bg-rose-500', borderLeft: '' },
 };
 
 function getSubjectAccent(subject: string) {
@@ -64,8 +64,8 @@ function getSubjectAccent(subject: string) {
     if (s.includes(key.toLowerCase())) return val;
   }
   return {
-    dot: 'bg-slate-400',
-    borderLeft: 'border-l-2 border-l-slate-400/50',
+    dot: 'bg-stone-400',
+    borderLeft: '',
   };
 }
 
@@ -158,7 +158,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
             className="border-b border-white/[0.05] hover:bg-white/[0.02] transition-colors"
           >
             {/* Cột số tiết */}
-            <td className="p-3 text-center bg-white/[0.04] border-r border-white/10 w-24 sm:w-28 backdrop-blur-md">
+            <td className="p-3 text-center bg-white/[0.04] border-r border-white/10 w-24 sm:w-28">
               <span className="font-bold text-xs text-slate-200">
                 {p.name}
               </span>
@@ -181,7 +181,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                 >
                   {isEditing ? (
                     <div
-                      className="p-2.5 rounded-2xl bg-white/[0.12] border border-blue-400/50 space-y-1.5 shadow-2xl backdrop-blur-xl"
+                      className="p-2.5 rounded-xl bg-[#26201c] border border-amber-400/50 space-y-1.5"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <input
@@ -346,7 +346,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
 
       <div className="md:hidden flex items-center justify-between px-2 text-[10px] text-amber-600 dark:text-amber-300 font-sans">
         <span>Thời khóa biểu chi tiết</span>
-        <span>← Vuốt ngang để xem đủ tuần →</span>
+        <span>Vuốt ngang để xem đủ tuần</span>
       </div>
 
       <Card className="rounded-2xl p-0 overflow-hidden">
@@ -364,7 +364,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                       key={d.key}
                       className={`p-3 text-xs font-bold text-center border-l border-white/10 transition-colors ${
                         isCurrentDay
-                          ? 'bg-amber-500/[0.12] text-amber-200 font-extrabold border-t-2 border-t-amber-500'
+                          ? 'bg-amber-500/[0.15] text-amber-200 font-extrabold'
                           : 'text-stone-300'
                       }`}
                     >

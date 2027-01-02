@@ -36,11 +36,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="w-16 h-16 rounded-2xl overflow-hidden border border-white/15 shrink-0 hidden sm:block bg-stone-900">
             <img src="/logo-11a10.jpg" alt="Logo Lớp 11A10" className="w-full h-full object-cover" />
           </div>
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-amber-300 text-[11px] font-sans tracking-wider uppercase">
-              <Shield className="w-3.5 h-3.5 text-amber-400" />
-              <span>Lớp 11A10 • THPT Cát Tiên</span>
-            </div>
+          <div className="space-y-2">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
               Bảng điều khiển quản trị
             </h1>
@@ -134,14 +130,15 @@ export const AdminDashboard: React.FC = () => {
                 {activeUsers.length}
               </span>
             </h3>
-            <Link to="/admin/users" className="text-xs text-white/70 hover:text-white transition-colors">
-              Quản lý tài khoản →
+            <Link to="/admin/users" className="text-xs text-white/70 hover:text-white transition-colors inline-flex items-center gap-1">
+              <span>Quản lý tài khoản</span>
+              <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          <div className="space-y-2.5 text-xs">
+          <div className="divide-y divide-white/10 text-xs">
             {usersList.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-white/[0.04] border border-white/10 text-center text-white/60 space-y-2">
+              <div className="py-6 text-center text-white/60 space-y-2">
                 <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto" />
                 <p className="text-xs text-white/80 font-medium">Chưa có tài khoản nào được tạo</p>
                 <p className="text-[11px] text-white/50">Khi học sinh đăng ký tài khoản, danh sách sẽ hiển thị tại đây</p>
@@ -150,7 +147,7 @@ export const AdminDashboard: React.FC = () => {
               usersList.slice(0, 4).map((student) => (
                 <div
                   key={student.uid}
-                  className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between hover:bg-white/[0.08] transition-colors"
+                  className="py-3 px-2 -mx-2 rounded-xl flex items-center justify-between hover:bg-white/[0.04] transition-colors"
                 >
                   <div>
                     <p className="font-medium text-white">{student.displayName || 'Học sinh'}</p>
@@ -175,7 +172,6 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </Card>
 
-        {/* Lối tắt quản trị */}
         <Card className="p-6 space-y-4 h-full flex flex-col justify-between">
           <div className="space-y-4">
             <h3 className="font-semibold text-white text-sm pb-3 border-b border-white/10">
@@ -185,36 +181,36 @@ export const AdminDashboard: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <Link
                 to="/admin/announcements"
-                className="p-4 rounded-2xl bg-white/[0.06] border border-white/20 hover:bg-white/[0.12] hover:border-white/40 transition-all block group backdrop-blur-md shadow-sm"
+                className="p-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors block group"
               >
-                <Bell className="w-4 h-4 text-white/80 mb-2 group-hover:text-white transition-colors" />
+                <Bell className="w-4 h-4 text-amber-400 mb-2" />
                 <p className="font-medium text-white">Đăng thông báo</p>
                 <p className="text-[10px] text-white/60 mt-0.5">Bản tin học tập, nề nếp</p>
               </Link>
 
               <Link
                 to="/admin/members"
-                className="p-4 rounded-2xl bg-white/[0.06] border border-white/20 hover:bg-white/[0.12] hover:border-white/40 transition-all block group backdrop-blur-md shadow-sm"
+                className="p-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors block group"
               >
-                <Users className="w-4 h-4 text-white/80 mb-2 group-hover:text-white transition-colors" />
+                <Users className="w-4 h-4 text-amber-400 mb-2" />
                 <p className="font-medium text-white">Hồ sơ học sinh</p>
                 <p className="text-[10px] text-white/60 mt-0.5">{members.length} thành viên 11A10</p>
               </Link>
 
               <Link
                 to="/admin/library"
-                className="p-4 rounded-2xl bg-white/[0.06] border border-white/20 hover:bg-white/[0.12] hover:border-white/40 transition-all block group backdrop-blur-md shadow-sm"
+                className="p-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors block group"
               >
-                <BookOpen className="w-4 h-4 text-white/80 mb-2 group-hover:text-white transition-colors" />
+                <BookOpen className="w-4 h-4 text-amber-400 mb-2" />
                 <p className="font-medium text-white">Thư viện tài liệu</p>
                 <p className="text-[10px] text-white/60 mt-0.5">{libraryItems.length} tài liệu học tập</p>
               </Link>
 
               <Link
                 to="/admin/timetable"
-                className="p-4 rounded-2xl bg-white/[0.06] border border-white/20 hover:bg-white/[0.12] hover:border-white/40 transition-all block group backdrop-blur-md shadow-sm"
+                className="p-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors block group"
               >
-                <Calendar className="w-4 h-4 text-white/80 mb-2 group-hover:text-white transition-colors" />
+                <Calendar className="w-4 h-4 text-amber-400 mb-2" />
                 <p className="font-medium text-white">Thời khóa biểu</p>
                 <p className="text-[10px] text-white/60 mt-0.5">Chiều vào tiết lúc 14:00</p>
               </Link>

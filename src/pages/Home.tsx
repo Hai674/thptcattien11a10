@@ -86,12 +86,6 @@ export const Home: React.FC = () => {
           </div>
 
           <div className="relative z-10 space-y-5">
-            <div className="flex items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full varsity-badge-pill text-red-800 dark:text-amber-300 text-xs font-semibold">
-                <span>THPT Cát Tiên • Năm học 2026 - 2027</span>
-              </div>
-            </div>
-
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-3 min-w-0 flex-1">
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.35rem] font-extrabold tracking-tight leading-[1.06] text-stone-950 dark:text-white">
@@ -104,7 +98,7 @@ export const Home: React.FC = () => {
                 </h1>
 
                 <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed max-w-xl">
-                  Trang thông tin nội bộ của lớp 11A10: thời khóa biểu theo từng tiết học, bảng tin thông báo, danh sách thành viên và các trò chơi gọi tên trong giờ học.
+                  THPT Cát Tiên, năm học 2026-2027. Thời khóa biểu theo tiết học, bảng tin lớp, danh sách thành viên và trò chơi gọi tên.
                 </p>
               </div>
 
@@ -151,31 +145,31 @@ export const Home: React.FC = () => {
             </div>
           </div>
 
-          <div className="relative z-10 grid grid-cols-3 gap-2 sm:gap-3 pt-5 border-t border-stone-200/80 dark:border-white/10">
-            <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.08]">
-              <div className="flex items-center gap-1 sm:gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
+          <div className="relative z-10 grid grid-cols-3 divide-x divide-stone-200/80 dark:divide-white/10 pt-5 border-t border-stone-200/80 dark:border-white/10">
+            <div className="pr-3">
+              <div className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
                 <Users className="w-3.5 h-3.5 text-red-700 dark:text-rose-400 shrink-0" />
-                <span className="text-[10.5px] sm:text-[11px] font-medium whitespace-nowrap">Sĩ số lớp</span>
+                <span className="text-[11px] font-medium whitespace-nowrap">Sĩ số lớp</span>
               </div>
               <p className="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-white leading-none">
                 {members.length}
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.08]">
-              <div className="flex items-center gap-1 sm:gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
+            <div className="px-3">
+              <div className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
                 <Award className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span className="text-[10.5px] sm:text-[11px] font-medium whitespace-nowrap">Ban cán sự</span>
+                <span className="text-[11px] font-medium whitespace-nowrap">Ban cán sự</span>
               </div>
               <p className="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-red-700 dark:text-amber-300 leading-none">
                 {bcsMembers.length || 4}
               </p>
             </div>
 
-            <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-white/[0.04] border border-stone-200/70 dark:border-white/[0.08]">
-              <div className="flex items-center gap-1 sm:gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
+            <div className="pl-3">
+              <div className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400 mb-1">
                 <Bell className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
-                <span className="text-[10.5px] sm:text-[11px] font-medium whitespace-nowrap">Bản tin</span>
+                <span className="text-[11px] font-medium whitespace-nowrap">Bản tin</span>
               </div>
               <p className="font-display tabular-nums text-xl sm:text-2xl font-extrabold text-amber-700 dark:text-amber-400 leading-none">
                 {announcements.length}
@@ -192,17 +186,12 @@ export const Home: React.FC = () => {
       {/* Row 2: Mini game gọi tên */}
       <section className="rounded-2xl border border-[#E7E0D6] dark:border-white/10 bg-white dark:bg-[#1A1614] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-4 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-sans font-bold uppercase tracking-wide">
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>12 trò chơi gọi tên</span>
-          </div>
-
           <div className="space-y-1.5">
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-white tracking-tight">
               Mini Game gọi tên 11A10
             </h2>
             <p className="text-stone-600 dark:text-stone-300 text-xs sm:text-sm leading-relaxed">
-              Chọn một trò chơi bên dưới để gọi tên kiểm tra bài cũ trên điện thoại hoặc màn hình lớp học.
+              12 trò chơi để gọi tên kiểm tra bài cũ trên điện thoại hoặc màn hình lớp học.
             </p>
           </div>
 
@@ -243,13 +232,12 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= ROW 3: THÔNG BÁO + KHÁM PHÁ NHANH ================= */}
+      {/* Row 3: Thông báo & Khám phá nhanh */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Latest Announcements (Col 7) */}
-        <div className="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-400/25 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                 <Bell className="w-4 h-4" />
               </div>
               <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white tracking-tight">
@@ -265,7 +253,7 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="divide-y divide-stone-200/80 dark:divide-white/10">
             {latestAnnouncements.length === 0 ? (
               <p className="text-sm text-stone-500 dark:text-stone-400 py-6 text-center">
                 Chưa có thông báo mới.
@@ -275,7 +263,7 @@ export const Home: React.FC = () => {
                 <article key={item.id}>
                   <Link
                     to={`/thong-bao/${item.id}`}
-                    className="group block p-3.5 rounded-2xl bg-stone-50/90 dark:bg-white/[0.04] hover:bg-red-50/60 dark:hover:bg-white/[0.08] border border-stone-200/75 dark:border-white/[0.06] hover:border-red-300/70 dark:hover:border-amber-400/25 transition-all"
+                    className="group block py-3.5 px-2 -mx-2 rounded-xl hover:bg-stone-50 dark:hover:bg-white/[0.04] transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -302,10 +290,9 @@ export const Home: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Shortcuts Bento (Col 5) */}
         <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200/80 dark:border-red-400/25 text-red-700 dark:text-rose-300 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-rose-300 flex items-center justify-center">
               <Compass className="w-4 h-4" />
             </div>
             <h2 className="font-display text-lg font-bold text-stone-900 dark:text-white tracking-tight">
@@ -316,7 +303,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <Link
               to="/thanh-vien"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-red-50/80 dark:hover:bg-red-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-red-300/70 dark:hover:border-red-400/30 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-red-50/70 dark:hover:bg-red-500/10 transition-colors space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-red-100/80 dark:bg-red-500/15 flex items-center justify-center text-red-700 dark:text-rose-400">
                 <Users className="w-4 h-4" />
@@ -329,7 +316,7 @@ export const Home: React.FC = () => {
 
             <Link
               to="/thu-vien"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-emerald-300/70 dark:hover:border-emerald-400/30 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-emerald-50/70 dark:hover:bg-emerald-500/10 transition-colors space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-emerald-100/80 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                 <ImageIcon className="w-4 h-4" />
@@ -342,7 +329,7 @@ export const Home: React.FC = () => {
 
             <Link
               to="/vong-quay"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-amber-300/70 dark:hover:border-amber-400/30 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-amber-50/70 dark:hover:bg-amber-500/10 transition-colors space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-amber-100/80 dark:bg-amber-500/15 flex items-center justify-center text-amber-700 dark:text-amber-400">
                 <Gamepad2 className="w-4 h-4" />
@@ -357,7 +344,7 @@ export const Home: React.FC = () => {
               href="https://www.tiktok.com/@11a10bomaylanhat"
               target="_blank"
               rel="noopener noreferrer"
-              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-rose-50/80 dark:hover:bg-rose-500/10 border border-[#E7E0D6] dark:border-white/[0.08] hover:border-rose-300/70 dark:hover:border-rose-400/30 transition-colors space-y-2.5"
+              className="group p-4 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-rose-50/70 dark:hover:bg-rose-500/10 transition-colors space-y-2.5"
             >
               <div className="w-9 h-9 rounded-xl bg-rose-100/80 dark:bg-rose-500/15 flex items-center justify-center text-rose-700 dark:text-rose-400">
                 <ExternalLink className="w-4 h-4" />

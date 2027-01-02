@@ -352,7 +352,7 @@ export const ProfilePage: React.FC = () => {
                 <span>Ghi chú &amp; Châm ngôn cá nhân (Bio)</span>
               </div>
               {bio ? (
-                <p className="text-sm sm:text-base text-white font-medium italic leading-relaxed pl-2 border-l-2 border-[var(--accent-text)] ml-0.5">
+                <p className="text-sm sm:text-base text-white font-medium italic leading-relaxed">
                   “{bio}”
                 </p>
               ) : (
@@ -384,7 +384,7 @@ export const ProfilePage: React.FC = () => {
       {/* ================= 2 CỘT THÔNG TIN HỒ SƠ & BẢO MẬT ================= */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Cột trái: Cập nhật thông tin học sinh */}
-        <Card className="text-white shadow-2xl rounded-3xl bg-slate-950/70 border border-white/10 backdrop-blur-2xl">
+        <Card className="text-white rounded-2xl bg-[#1A1614] border border-white/10">
           <CardContent className="p-6 space-y-5">
             <div className="flex items-center gap-2 pb-3 border-b border-white/10">
               <UserIcon className="w-4 h-4 text-[var(--accent-text)]" />
@@ -521,7 +521,7 @@ export const ProfilePage: React.FC = () => {
         </Card>
 
         {/* Cột phải: Bảo mật & Đổi mật khẩu */}
-        <Card className="text-white shadow-2xl rounded-3xl bg-slate-950/70 border border-white/10 backdrop-blur-2xl">
+        <Card className="text-white rounded-2xl bg-[#1A1614] border border-white/10">
           <CardContent className="p-6 space-y-5">
             <div className="flex items-center gap-2 pb-3 border-b border-white/10">
               <Lock className="w-4 h-4 text-[var(--accent-text)]" />

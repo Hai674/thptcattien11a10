@@ -284,7 +284,7 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
               </Link>
             </div>
           ) : (
-            <div className="space-y-2 max-h-[280px] overflow-y-auto pr-1">
+            <div className="divide-y divide-stone-200/70 dark:divide-white/[0.08] max-h-[280px] overflow-y-auto pr-1">
               {displayedPeriods.map((p) => {
                 const slot = todaySchedule[p.key];
                 const hasSubject = Boolean(slot && slot.subject && slot.subject.trim());
@@ -296,12 +296,12 @@ export const ClassHeroShowcase: React.FC<ClassHeroShowcaseProps> = () => {
                 return (
                   <div
                     key={p.key}
-                    className={`flex items-center justify-between p-2.5 rounded-xl transition-colors duration-150 border ${
+                    className={`flex items-center justify-between py-2.5 px-2 -mx-2 rounded-xl transition-colors duration-150 ${
                       isLiveNow
-                        ? 'bg-red-50/90 dark:bg-red-500/15 border-red-500/50 dark:border-amber-400/50'
+                        ? 'bg-red-50/90 dark:bg-red-500/15'
                         : hasSubject
-                        ? 'bg-stone-50 dark:bg-white/[0.04] border-stone-200/75 dark:border-white/[0.08] hover:border-red-300/70 dark:hover:border-amber-400/25'
-                        : 'bg-stone-50/40 dark:bg-white/[0.02] border-stone-200/40 dark:border-white/[0.04] opacity-55'
+                        ? 'hover:bg-stone-50 dark:hover:bg-white/[0.04]'
+                        : 'opacity-55'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">

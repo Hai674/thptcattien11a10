@@ -130,24 +130,19 @@ export const ClassLotteryModal: React.FC<ClassLotteryModalProps> = ({ isOpen, on
         </button>
 
         <div className="space-y-1 sm:space-y-1.5 pt-1">
-          <div className="flex items-center justify-center gap-3 sm:gap-4">
-            <span className="inline-flex items-center gap-1.5 text-stone-400 text-[10px] sm:text-xs font-sans">
-              <span>Bốc thăm &amp; gọi tên 11A10</span>
-            </span>
-            <Link
-              to="/vong-quay"
-              onClick={onClose}
-              className="text-[10px] sm:text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 font-medium transition-colors"
-            >
-              <Maximize2 className="w-3 h-3" />
-              <span>Mở toàn màn hình</span>
-            </Link>
-          </div>
           <h2 className="font-display text-base sm:text-2xl font-bold text-white">
             Chọn ngẫu nhiên học sinh lên bảng
           </h2>
           <p className="text-[10px] sm:text-xs text-stone-400 max-w-md mx-auto">
-            Thẻ bài, Vòng quay, Xèng số, Đua vịt và UFO
+            Thẻ bài, Vòng quay, Xèng số, Đua vịt và UFO •{' '}
+            <Link
+              to="/vong-quay"
+              onClick={onClose}
+              className="text-amber-400 hover:text-amber-300 inline-flex items-center gap-1 font-medium transition-colors"
+            >
+              <Maximize2 className="w-3 h-3" />
+              <span>Mở toàn màn hình</span>
+            </Link>
           </p>
         </div>
 

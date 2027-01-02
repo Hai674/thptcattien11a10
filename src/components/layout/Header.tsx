@@ -12,6 +12,7 @@ import {
   X,
   Dices,
   Gamepad2,
+  ArrowRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { loadAnnouncementsFromStorage } from '@/services/announcementService';
@@ -93,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({
           : '-translate-y-full opacity-0 pointer-events-none'
       )}
     >
-      <div className="max-w-[1440px] mx-auto h-14 sm:h-[60px] rounded-2xl px-2.5 sm:px-4 flex items-center justify-between gap-2 bg-white/85 dark:bg-[#111218]/85 backdrop-blur-xl backdrop-saturate-150 border border-stone-200/85 dark:border-white/[0.09] shadow-[0_10px_30px_-14px_rgba(120,53,15,0.12)] dark:shadow-[0_14px_38px_-14px_rgba(0,0,0,0.8)]">
+      <div className="max-w-[1440px] mx-auto h-14 sm:h-[60px] rounded-2xl px-2.5 sm:px-4 flex items-center justify-between gap-2 bg-white dark:bg-[#1A1614] border border-[#E7E0D6] dark:border-white/10">
         {/* Trái: Menu mobile & Brand Crest */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
@@ -198,13 +199,13 @@ export const Header: React.FC<HeaderProps> = ({
             </GlassButton>
 
             {notiOpen && (
-              <div className="absolute right-0 top-full mt-2.5 w-[min(328px,calc(100vw-24px))] rounded-2xl p-3.5 z-50 bg-white/95 dark:bg-[#13141c]/95 backdrop-blur-2xl border border-stone-200 dark:border-white/15 shadow-[0_22px_50px_-15px_rgba(28,25,23,0.22)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.85)] text-stone-900 dark:text-stone-100 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 top-full mt-2.5 w-[min(328px,calc(100vw-24px))] rounded-2xl p-3.5 z-50 bg-white dark:bg-[#1A1614] border border-[#E7E0D6] dark:border-white/15 text-stone-900 dark:text-stone-100">
                 <div className="flex items-center justify-between pb-2.5 border-b border-stone-200/80 dark:border-white/10 mb-2.5">
                   <h4 className="font-display font-bold text-xs text-stone-900 dark:text-white">
                     Bảng tin lớp học
                   </h4>
                   <span className="text-[10px] text-red-700 dark:text-amber-300 font-sans font-semibold">
-                    2026–2027
+                    2026-2027
                   </span>
                 </div>
                 <div className="space-y-1.5 text-xs">
@@ -218,7 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
                         key={item.id}
                         to={`/thong-bao/${item.id}`}
                         onClick={() => setNotiOpen(false)}
-                        className="block p-2.5 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-red-50/70 dark:hover:bg-white/[0.08] transition-all border border-stone-200/70 dark:border-white/5 hover:border-red-200 dark:hover:border-amber-400/25"
+                        className="block p-2.5 rounded-xl bg-stone-50 dark:bg-white/[0.04] hover:bg-red-50/70 dark:hover:bg-white/[0.08] transition-colors"
                       >
                         <p className="font-semibold text-stone-900 dark:text-white truncate">
                           {item.title}
@@ -232,9 +233,10 @@ export const Header: React.FC<HeaderProps> = ({
                   <Link
                     to="/thong-bao"
                     onClick={() => setNotiOpen(false)}
-                    className="block text-center pt-1.5 text-[11px] text-red-700 dark:text-amber-300 hover:underline font-semibold"
+                    className="flex items-center justify-center gap-1 pt-1.5 text-[11px] text-red-700 dark:text-amber-300 hover:underline font-semibold"
                   >
-                    Xem tất cả thông báo →
+                    <span>Xem tất cả thông báo</span>
+                    <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
               </div>

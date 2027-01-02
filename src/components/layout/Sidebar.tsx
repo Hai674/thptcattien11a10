@@ -102,11 +102,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className={cn(
           'fixed left-0 top-0 h-screen z-40 shrink-0 flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
           isOpen
-            ? 'translate-x-0 w-64 p-4 bg-[#FBF8F3]/95 dark:bg-[#0D0E13]/95 backdrop-blur-2xl shadow-2xl z-50 border-r border-stone-200 dark:border-white/10'
+            ? 'translate-x-0 w-64 p-4 bg-[#FBF8F3] dark:bg-[#141210] z-50 border-r border-stone-200 dark:border-white/10'
             : '-translate-x-full md:translate-x-0',
           !isOpen && isCollapsed
-            ? 'bg-white/75 dark:bg-[#0D0E13]/85 backdrop-blur-xl border-r border-stone-200/80 dark:border-white/[0.07] w-[72px] p-2.5'
-            : 'md:bg-white/80 md:dark:bg-[#0D0E13]/85 md:backdrop-blur-xl md:border-r md:border-stone-200/80 md:dark:border-white/[0.07] md:w-64 md:p-4'
+            ? 'bg-white dark:bg-[#141210] border-r border-stone-200/80 dark:border-white/[0.08] w-[72px] p-2.5'
+            : 'md:bg-white md:dark:bg-[#141210] md:border-r md:border-stone-200/80 md:dark:border-white/[0.08] md:w-64 md:p-4'
         )}
       >
         <div className="space-y-4">

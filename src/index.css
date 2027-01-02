@@ -189,7 +189,7 @@
 .glass-card {
   position: relative;
   isolation: isolate;
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   overflow: hidden;
   transition: border-color 0.2s ease, background-color 0.2s ease;
   -webkit-tap-highlight-color: transparent;

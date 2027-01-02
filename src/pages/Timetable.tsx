@@ -11,6 +11,8 @@ import {
   RotateCcw,
   FileSpreadsheet,
   X,
+  Check,
+  Pencil,
 } from 'lucide-react';
 import {
   processMultipleTimetableFiles,
@@ -166,20 +168,15 @@ export const TimetablePage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300 pb-20">
       {/* Page Header */}
-      <Card className="rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-        <div className="space-y-2.5 max-w-xl">
-          <div className="inline-flex items-center gap-2 text-red-700 dark:text-amber-300 text-xs font-sans font-semibold">
-            <Calendar className="w-3.5 h-3.5 text-red-600 dark:text-amber-400" />
-            <span>Năm học 2026 - 2027 • THPT Cát Tiên</span>
-          </div>
-
+      <Card className="rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="space-y-2 max-w-xl">
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white">
             Thời Khóa Biểu Lớp 11A10
           </h1>
 
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 flex items-center gap-2">
             <FileSpreadsheet className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>Đọc trực tiếp từ file TKB toàn trường (hỗ trợ Sáng &amp; Chiều riêng biệt)</span>
+            <span>Năm học 2026-2027, THPT Cát Tiên. Đọc trực tiếp từ file TKB Sáng và Chiều.</span>
           </p>
         </div>
 
@@ -215,9 +212,10 @@ export const TimetablePage: React.FC = () => {
                 size="sm"
                 variant="secondary"
                 onClick={() => setIsEditable(!isEditable)}
-                contentClassName="px-3 py-1.5 text-xs"
+                contentClassName="flex items-center gap-1.5 px-3 py-1.5 text-xs"
               >
-                <span>{isEditable ? '✓ Xong sửa' : '✎ Sửa trực tiếp'}</span>
+                {isEditable ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                <span>{isEditable ? 'Xong sửa' : 'Sửa trực tiếp'}</span>
               </GlassButton>
               {isEditable && (
                 <GlassButton
