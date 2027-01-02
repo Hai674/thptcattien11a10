@@ -192,13 +192,14 @@ export const AdminTimetablePage: React.FC = () => {
 
   const handleClearAll = async () => {
     if (window.confirm('Bạn có chắc muốn làm trống toàn bộ Thời khóa biểu cả sáng và chiều?')) {
+      const emptyNow = { ...EMPTY_TIMETABLE, updatedAt: new Date().toISOString() };
       try {
-        await saveTimetableToSupabase(EMPTY_TIMETABLE);
+        await saveTimetableToSupabase(emptyNow);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');
         return;
       }
-      setTimetable(EMPTY_TIMETABLE);
+      setTimetable(emptyNow);
       setUploadStatus(null);
       toast.success('Đã xóa toàn bộ thời khóa biểu');
     }

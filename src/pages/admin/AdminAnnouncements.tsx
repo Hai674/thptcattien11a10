@@ -81,9 +81,11 @@ export const AdminAnnouncementsPage: React.FC = () => {
           updatedAt: now,
         };
         await upsertAnnouncementToSupabase(updatedItem, false);
-        const next = announcements.map((a) => (a.id === editingId ? updatedItem : a));
-        setAnnouncements(next);
-        saveAnnouncementsToStorage(next);
+        setAnnouncements((prev) => {
+          const next = prev.map((a) => (a.id === editingId ? updatedItem : a));
+          saveAnnouncementsToStorage(next);
+          return next;
+        });
         toast.success('Đã cập nhật và đồng bộ thông báo');
       } else {
         const newAnn: Announcement = {
@@ -98,9 +100,11 @@ export const AdminAnnouncementsPage: React.FC = () => {
           views: 0,
         };
         await upsertAnnouncementToSupabase(newAnn, true);
-        const next = [newAnn, ...announcements];
-        setAnnouncements(next);
-        saveAnnouncementsToStorage(next);
+        setAnnouncements((prev) => {
+          const next = prev.some((a) => a.id === newAnn.id) ? prev : [newAnn, ...prev];
+          saveAnnouncementsToStorage(next);
+          return next;
+        });
         toast.success('Đã xuất bản thông báo mới lên website lớp');
       }
       setIsModalOpen(false);

@@ -248,12 +248,28 @@ function formatMemberError(err: unknown, fallback: string): Error {
   return new Error(fallback);
 }
 
+export function mergeLocalContacts(remoteMembers: Member[], localMembers: Member[]): Member[] {
+  const localById = new Map(localMembers.map((m) => [m.id, m]));
+  return remoteMembers.map((m) => {
+    const prev = localById.get(m.id);
+    if (!prev || (!prev.phone && !prev.email)) return m;
+    return {
+      ...m,
+      phone: m.phone || prev.phone,
+      email: m.email || prev.email,
+    };
+  });
+}
+
 export async function fetchMembersFromSupabase(): Promise<Member[]> {
   const local = loadMembersFromStorage();
   if (!isFirebaseConfigured || !auth.currentUser) return local;
   try {
     const snap = await getDocs(collection(db, 'members'));
-    const mapped = snap.docs.map((d) => mapMemberDoc(d.id, d.data()));
+    const mapped = mergeLocalContacts(
+      snap.docs.map((d) => mapMemberDoc(d.id, d.data())),
+      local
+    );
     saveMembersToStorage(mapped);
     return mapped;
   } catch (err) {
@@ -267,7 +283,10 @@ export function subscribeMembers(onData: (members: Member[]) => void): () => voi
   return onSnapshot(
     collection(db, 'members'),
     (snap) => {
-      const mapped = snap.docs.map((d) => mapMemberDoc(d.id, d.data()));
+      const mapped = mergeLocalContacts(
+        snap.docs.map((d) => mapMemberDoc(d.id, d.data())),
+        loadMembersFromStorage()
+      );
       saveMembersToStorage(mapped);
       onData(mapped);
     },

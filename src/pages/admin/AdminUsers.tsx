@@ -130,6 +130,10 @@ export const AdminUsersPage: React.FC = () => {
         </div>
       )}
 
+      <div className="px-4 py-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 text-xs text-amber-200">
+        Lưu ý: Quyền ghi Firestore hiện chỉ mở cho 2 email quản trị gốc đã xác minh trong firestore.rules (nongvanhai2007210@gmail.com, hainong2010@gmail.com). Tài khoản khác dù đổi thành ADMIN ở đây vẫn sẽ bị chặn ghi cho tới khi cập nhật rule.
+      </div>
+
       <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 w-fit">
         {[
           { id: 'all', label: `Tất cả (${usersList.length})`, color: 'text-white' },

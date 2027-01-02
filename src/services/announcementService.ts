@@ -163,7 +163,14 @@ export async function upsertAnnouncementToSupabase(
     throw new Error('Firebase chưa được cấu hình nên thông báo chưa thể đồng bộ lên website.');
   }
   try {
-    await setDoc(doc(db, 'announcements', a.id), toAnnouncementFirestoreDoc(a, isCreate));
+    const ref = doc(db, 'announcements', a.id);
+    // Guard against editing a locally seeded doc (e.g., cached views: 37) that doesn't exist in Firestore yet.
+    let treatAsCreate = isCreate;
+    if (!treatAsCreate) {
+      const existing = await getDoc(ref);
+      if (!existing.exists()) treatAsCreate = true;
+    }
+    await setDoc(ref, toAnnouncementFirestoreDoc(a, treatAsCreate));
   } catch (err) {
     console.error('Lỗi đồng bộ thông báo lên Firestore:', err);
     throw formatSyncError(err, 'Không thể đồng bộ thông báo lên máy chủ. Vui lòng thử lại.');

@@ -72,9 +72,11 @@ export const AdminLibraryPage: React.FC = () => {
     setIsSaving(true);
     try {
       await addLibraryItemToSupabase(newItem);
-      const next = [newItem, ...items];
-      setItems(next);
-      saveLibraryToStorage(next);
+      setItems((prev) => {
+        const next = prev.some((it) => it.id === newItem.id) ? prev : [newItem, ...prev];
+        saveLibraryToStorage(next);
+        return next;
+      });
       toast.success(`Đã đăng "${newItem.name}" lên thư viện lớp 11A10`);
       setIsModalOpen(false);
       setName('');

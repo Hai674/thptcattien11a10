@@ -82,8 +82,9 @@ export function buildUpstreamPayload(
   return {
     model: (model || DEFAULT_MODEL).trim() || DEFAULT_MODEL,
     messages: [{ role: 'system', content: systemParts.join('\n') }, ...messages],
+    stream: false,
     temperature: 0.5,
-    max_tokens: 800,
+    max_tokens: 1500,
   };
 }
 
@@ -141,6 +142,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Accept: 'application/json',
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify(payload),

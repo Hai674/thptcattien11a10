@@ -107,21 +107,24 @@ export const ClassChatWidget: React.FC = () => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [synced, setSynced] = useState(false);
+  const lastSyncedRef = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const ensureFreshContext = async () => {
+    if (Date.now() - lastSyncedRef.current < 30_000) return;
+    lastSyncedRef.current = Date.now();
+    await Promise.allSettled([
+      fetchTimetableFromSupabase(),
+      fetchAnnouncementsFromSupabase(),
+    ]);
+  };
 
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
-    if (!synced) {
-      setSynced(true);
-      Promise.allSettled([
-        fetchTimetableFromSupabase(),
-        fetchAnnouncementsFromSupabase(),
-      ]);
-    }
-  }, [open, synced]);
+    void ensureFreshContext();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -147,6 +150,7 @@ export const ClassChatWidget: React.FC = () => {
     setLoading(true);
 
     try {
+      await ensureFreshContext();
       const response = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -123,9 +123,13 @@ export const AdminMembersPage: React.FC = () => {
           quote: quote.trim(),
         };
         await upsertMemberToSupabase(updated);
-        const next = members.map((m) => (m.id === editingId ? updated : m));
-        setMembers(next);
-        saveMembersToStorage(next);
+        setMembers((prev) => {
+          const next = prev.some((m) => m.id === editingId)
+            ? prev.map((m) => (m.id === editingId ? updated : m))
+            : [...prev, updated];
+          saveMembersToStorage(next);
+          return next;
+        });
         toast.success('Đã cập nhật và đồng bộ hồ sơ học sinh');
       } else {
         const newMember: Member = {
@@ -140,9 +144,13 @@ export const AdminMembersPage: React.FC = () => {
           hobbies: [],
         };
         await upsertMemberToSupabase(newMember);
-        const next = [...members, newMember];
-        setMembers(next);
-        saveMembersToStorage(next);
+        setMembers((prev) => {
+          const next = prev.some((m) => m.id === newMember.id)
+            ? prev.map((m) => (m.id === newMember.id ? { ...m, phone: newMember.phone, email: newMember.email } : m))
+            : [...prev, newMember];
+          saveMembersToStorage(next);
+          return next;
+        });
         toast.success('Đã thêm và đồng bộ học sinh mới');
       }
       setIsModalOpen(false);

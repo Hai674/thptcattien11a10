@@ -40,9 +40,13 @@ export const TimetablePage: React.FC = () => {
 
   const [isEditable, setIsEditable] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const isEditableRef = React.useRef(false);
+  isEditableRef.current = isEditable;
 
   useEffect(() => {
-    return subscribeTimetable(setTimetable);
+    return subscribeTimetable((remote) => {
+      if (!isEditableRef.current) setTimetable(remote);
+    });
   }, []);
 
   /**
@@ -101,9 +105,10 @@ export const TimetablePage: React.FC = () => {
 
   const handleClearAll = async () => {
     if (window.confirm('Bạn có chắc chắn muốn làm trống toàn bộ thời khóa biểu để nạp hoặc nhập lại từ đầu?')) {
+      const emptyNow = { ...EMPTY_TIMETABLE, updatedAt: new Date().toISOString() };
       try {
-        await saveTimetableToSupabase(EMPTY_TIMETABLE);
-        setTimetable(EMPTY_TIMETABLE);
+        await saveTimetableToSupabase(emptyNow);
+        setTimetable(emptyNow);
         toast.success('Đã làm trống và đồng bộ thời khóa biểu');
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Không thể đồng bộ thời khóa biểu.');

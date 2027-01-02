@@ -36,10 +36,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (user.status === 'blocked') {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-[#060913] text-slate-100">
-        <div className="max-w-md w-full glass-panel p-6 rounded-3xl shadow-2xl border border-white/15 text-center">
-          <div className="w-14 h-14 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <ShieldAlert className="w-8 h-8" />
-          </div>
+        <div className="max-w-md w-full glass-panel p-6 rounded-2xl border border-white/15 text-center">
+          <ShieldAlert className="w-8 h-8 text-red-500 mx-auto mb-3" />
           <h2 className="text-xl font-bold text-foreground mb-2">Tài khoản tạm thời bị khóa</h2>
           <p className="text-sm text-muted-foreground mb-6">
             Tài khoản <span className="font-semibold text-foreground">{user.displayName || user.email}</span> đã bị tạm khóa. Vui lòng liên hệ Ban cán sự lớp 11A10 để được hỗ trợ

@@ -63,28 +63,29 @@ export function safeSetItem(key: string, value: string): boolean {
 export function getProfileOverrides(identifier?: string | null): Partial<User> {
   if (typeof window === 'undefined') return {};
   try {
-    let result: Partial<User> = {};
+    if (identifier) {
+      const raw = localStorage.getItem(OVERRIDES_STORAGE_KEY);
+      if (!raw) return {};
+      try {
+        const map = JSON.parse(raw);
+        const cleanId = identifier.toLowerCase();
+        if (map[cleanId] && typeof map[cleanId] === 'object') {
+          return { ...map[cleanId] };
+        }
+      } catch {}
+      return {};
+    }
+
     const activeRaw = localStorage.getItem(ACTIVE_PROFILE_KEY);
     if (activeRaw) {
       try {
         const parsedActive = JSON.parse(activeRaw);
         if (parsedActive && typeof parsedActive === 'object') {
-          result = { ...parsedActive };
+          return { ...parsedActive };
         }
       } catch {}
     }
-
-    const raw = localStorage.getItem(OVERRIDES_STORAGE_KEY);
-    if (raw && identifier) {
-      try {
-        const map = JSON.parse(raw);
-        const cleanId = identifier.toLowerCase();
-        if (map[cleanId]) {
-          result = { ...result, ...map[cleanId] };
-        }
-      } catch {}
-    }
-    return result;
+    return {};
   } catch {
     return {};
   }
@@ -369,6 +370,7 @@ export async function signOut(): Promise<void> {
     sessionStorage.setItem('just_logged_out', 'true');
   } catch {}
   localStorage.removeItem('auth_user_11a10');
+  localStorage.removeItem(ACTIVE_PROFILE_KEY);
   useAuthStore.getState().clearUser();
 
   if (isFirebaseConfigured) {
